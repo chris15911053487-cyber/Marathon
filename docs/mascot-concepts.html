@@ -1,0 +1,229 @@
+<title>追光仔形象提案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700&family=Noto+Sans+SC:wght@900&display=swap">
+<style>
+/* 布局：深色提案页，顶部说明 + 5 张形象卡片（手机单列，宽屏两列） */
+:root {
+  --bg: #f3f5fa; --surface: #ffffff; --surface-2: #f6f7fb; --ink: #0e1a33; --muted: #66728c; --line: #e3e8f1;
+  --night: #0b1838; --night-2: #142a5c; --night-ink: #f2f5ff; --night-muted: #9fb0d6;
+  --glow: #ff7a3d; --gold: #ffc65a;
+  --font-ui: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Noto Sans SC", "PingFang SC", sans-serif;
+  --font-num: "Barlow Condensed", "DIN Alternate", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #080f22; --surface: #121c35; --surface-2: #17223f; --ink: #eaf0fb; --muted: #95a3bf; --line: #223050; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #080f22; --surface: #121c35; --surface-2: #17223f; --ink: #eaf0fb; --muted: #95a3bf; --line: #223050; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 var(--font-ui); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 16px; padding-block: 0 48px; }
+
+.hero {
+  margin: 16px 0 24px; padding: 28px 22px; border-radius: 24px; color: var(--night-ink); position: relative; overflow: hidden;
+  background: radial-gradient(70% 120% at 100% 0%, rgba(255, 122, 61, 0.5), transparent 60%), linear-gradient(150deg, var(--night-2), var(--night));
+}
+.hero .eyebrow { margin: 0; font-size: 12px; letter-spacing: 0.18em; color: var(--gold); }
+.hero h1 { margin: 6px 0 8px; font-family: var(--font-display); font-weight: 900; font-size: clamp(26px, 6vw, 38px); line-height: 1.2; text-wrap: balance; }
+.hero p { margin: 0; max-width: 62ch; color: var(--night-muted); }
+.hero .common { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.hero .common span { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+.grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+.card { background: var(--surface); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 24px rgba(14, 26, 51, 0.08); min-width: 0; }
+.stage {
+  position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center;
+  background: radial-gradient(50% 60% at 50% 55%, rgba(255, 198, 90, 0.28), transparent 70%), var(--night);
+}
+.stage svg { width: min(62%, 240px); height: auto; overflow: visible; }
+.stage .letter { position: absolute; left: 16px; top: 12px; font-family: var(--font-num); font-style: italic; font-size: 34px; color: var(--gold); line-height: 1; }
+.stage .mini { position: absolute; right: 14px; bottom: 12px; display: flex; gap: 6px; align-items: flex-end; }
+.stage .mini span { font-size: 10px; color: var(--night-muted); }
+.stage .mini svg { width: 34px; }
+.body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+.body h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 22px; line-height: 1.3; }
+.body h2 small { font-family: var(--font-ui); font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 6px; }
+.body p { margin: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags span { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
+.pc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; }
+.pc div { background: var(--surface-2); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.pc b { display: block; font-size: 12px; color: var(--glow); }
+.prompt { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.prompt-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 6px 12px; background: var(--surface-2); font-size: 12px; color: var(--muted); }
+.prompt-head button { border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(120deg, #ff6a3d, #ffc65a); }
+.prompt pre { margin: 0; padding: 10px 12px; font: 12.5px/1.6 var(--font-ui); white-space: pre-wrap; word-break: break-word; max-height: 168px; overflow-y: auto; }
+
+.how { margin-top: 24px; background: var(--surface); border-radius: 22px; padding: 18px 20px; }
+.how h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 900; font-size: 19px; }
+.how ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.how code { font-size: 13px; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+.note { margin-top: 12px; font-size: 13px; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">2026 光谷马拉松 · 追光五十年</p>
+    <h1>吉祥物形象提案：5 个方向</h1>
+    <p>这是方向草图，用来挑选造型思路，不是终稿。每版都附了一段 AI 绘图提示词，复制到即梦、可灵、Midjourney 等工具里，可以生成 3D 精修效果图。选定方向后，再出四个姿势（站立、挥手、欢呼、指路），替换进小程序。</p>
+    <div class="common"><span>统一配色：夜蓝 + 晨光橙金</span><span>统一元素：跑步发带</span><span>Q 版二头身</span><span>适合做徽章、周边、表情包</span></div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="how">
+    <h2>怎么用这些提示词</h2>
+    <ol>
+      <li>选一个方向，点「复制」，粘贴到 AI 绘图工具里。中文提示词适合即梦、可灵、文心一格；英文适合 Midjourney。</li>
+      <li>每次生成 4 张，挑造型最好的一张，再用「参考图」功能保持角色一致，补齐其余姿势：<code>站立</code> <code>挥手</code> <code>欢呼</code> <code>指路</code>。</li>
+      <li>导出透明底 PNG（至少 512×512），放进 <code>h5/assets/</code>，在 <code>data.js</code> 的 <code>mascot.images</code> 里填路径，原型里所有位置会自动换成新形象。</li>
+    </ol>
+    <p class="note">提醒：AI 生成的形象用于商用前，要确认所用平台对生成内容的商用授权，并做一次商标近似检索，避免和已有 IP 撞脸。</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  // 公共部件
+  const shadow = '<ellipse cx="100" cy="188" rx="44" ry="7" fill="#000" opacity="0.25"/>';
+  const band = (y, x1, x2) => `<path d="M${x1} ${y} Q100 ${y - 14} ${x2} ${y} L${x2 + 1} ${y + 11} Q100 ${y - 3} ${x1 - 1} ${y + 11} Z" fill="#2f5bff"/><path d="M${x2} ${y + 2} l18 -6 -5 14 z" fill="#2f5bff"/>`;
+  const eyes = (y, dx, r) => `<ellipse cx="${100 - dx}" cy="${y}" rx="${r * 0.78}" ry="${r}" fill="#0b1838"/><ellipse cx="${100 + dx}" cy="${y}" rx="${r * 0.78}" ry="${r}" fill="#0b1838"/><circle cx="${100 - dx + r * 0.3}" cy="${y - r * 0.35}" r="${r * 0.32}" fill="#fff"/><circle cx="${100 + dx + r * 0.3}" cy="${y - r * 0.35}" r="${r * 0.32}" fill="#fff"/>`;
+  const blush = (y, dx) => `<ellipse cx="${100 - dx}" cy="${y}" rx="7" ry="4" fill="#ff5d6c" opacity="0.4"/><ellipse cx="${100 + dx}" cy="${y}" rx="7" ry="4" fill="#ff5d6c" opacity="0.4"/>`;
+  const smile = (y) => `<path d="M92 ${y} Q100 ${y + 8} 108 ${y}" fill="none" stroke="#0b1838" stroke-width="3.5" stroke-linecap="round"/>`;
+  const shoes = (y) => `<ellipse cx="82" cy="${y}" rx="13" ry="8" fill="#ff7a3d"/><ellipse cx="118" cy="${y}" rx="13" ry="8" fill="#ff7a3d"/><path d="M72 ${y + 2} H92 M108 ${y + 2} H128" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  const grad = (id, a, b, c) => `<radialGradient id="${id}" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stop-color="${a}"/><stop offset="0.5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+
+  const CONCEPTS = [
+    {
+      key: "A", name: "追光仔", alias: "光点",
+      idea: "一滴向上燃起的光。最直接对应「追光」主题，也是原型里现在用的占位形象的精修方向。",
+      tags: ["光", "温暖", "元气", "最易识别"],
+      pros: "造型极简，缩小到地图图标也认得出；做毛绒、徽章成本低。",
+      cons: "「光点、火苗」类形象比较常见，需要靠发带、表情做出差异。",
+      svg: (id) => `<defs>${grad(id, "#fff6d6", "#ffc65a", "#ff7a3d")}</defs>${shadow}
+        <g fill="none" stroke="#ff7a3d" stroke-width="9" stroke-linecap="round"><path d="M52 128 q-16 8 -14 26"/><path d="M148 122 q22 -12 26 -38"/></g>
+        ${shoes(176)}
+        <path d="M100 14 C126 50 156 74 156 118 A56 56 0 0 1 44 118 C44 74 74 50 100 14 Z" fill="url(#${id})"/>
+        ${band(96, 46, 154)}${eyes(128, 19, 9)}${blush(144, 34)}${smile(146)}
+        <g fill="#fff3c9"><path d="M168 40 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g>`,
+      prompt: "一个原创可爱3D卡通吉祥物「追光仔」，身体是一滴向上燃起的光（水滴形火苗），橙金色渐变发光，头戴蓝色跑步发带，大眼睛，红晕，开心挥手，穿橙色跑鞋，Q版二头身，圆润饱满，泡泡玛特盲盒风格，C4D渲染，柔和体积光，深蓝夜空背景，正面全身，高清细节\n\nOriginal cute 3D mascot, a teardrop-shaped flame of warm orange-gold glowing light, blue running headband, big shiny eyes, rosy cheeks, waving, orange sneakers, chibi proportions, designer toy style, soft volumetric lighting, deep navy background, full body front view --ar 1:1",
+    },
+    {
+      key: "B", name: "纤纤", alias: "光纤精灵",
+      idea: "头发是一束光纤，发梢发光。呼应 1976 年中国第一根光纤，是光谷最独有的故事。",
+      tags: ["光纤", "灵动", "科技感", "故事性强"],
+      pros: "辨识度高，「发光的光纤头发」别人很难撞脸；跑起来头发飘动，动效好看。",
+      cons: "发丝细节多，缩小后要简化成 3 到 5 根；毛绒周边工艺稍复杂。",
+      svg: (id) => `<defs>${grad(id, "#ffffff", "#dbe6ff", "#8fa8ff")}</defs>${shadow}
+        <g fill="none" stroke-linecap="round" stroke-width="5">
+          <path d="M100 64 C96 40 80 26 64 14" stroke="#ffc65a"/><path d="M100 62 C100 38 100 22 102 6" stroke="#ffd98a"/>
+          <path d="M100 64 C108 40 124 26 140 16" stroke="#ffc65a"/><path d="M98 66 C86 50 66 44 48 40" stroke="#ffb347"/><path d="M102 66 C116 50 136 46 154 44" stroke="#ffb347"/>
+        </g>
+        <g fill="#fff6d6"><circle cx="64" cy="14" r="6"/><circle cx="102" cy="6" r="6"/><circle cx="140" cy="16" r="6"/><circle cx="48" cy="40" r="5"/><circle cx="154" cy="44" r="5"/></g>
+        <g fill="none" stroke="#8fa8ff" stroke-width="9" stroke-linecap="round"><path d="M58 128 q-18 -4 -22 -22"/><path d="M142 128 q18 6 22 24"/></g>
+        ${shoes(176)}
+        <rect x="52" y="60" width="96" height="112" rx="48" fill="url(#${id})"/>
+        ${band(84, 54, 146)}${eyes(112, 18, 8.5)}${blush(128, 32)}${smile(128)}
+        <rect x="80" y="142" width="40" height="22" rx="4" fill="#fff" stroke="#2f5bff" stroke-width="2"/><text x="100" y="158" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-style="italic" font-weight="700" font-size="16" fill="#0b1838">42</text>`,
+      prompt: "一个原创可爱3D卡通吉祥物「纤纤」，胶囊形白色圆润身体，头顶的头发是一束发光的光纤，五根细丝向上散开，发梢是金色光点，头戴蓝色跑步发带，胸前别着号码布「42」，大眼睛，奔跑姿态，橙色跑鞋，Q版二头身，泡泡玛特风格，C4D渲染，发丝自发光，深蓝夜空背景，正面全身\n\nOriginal cute 3D mascot, white capsule-shaped body, hair made of a bundle of glowing optical fibers fanning upward with golden light dots at the tips, blue running headband, race bib number 42, big eyes, running pose, orange sneakers, chibi, designer toy style, self-illuminated fibers, deep navy background, full body --ar 1:1",
+    },
+    {
+      key: "C", name: "芯宝", alias: "芯片小跑者",
+      idea: "方圆的芯片身体，脸是一块小屏幕，四周引脚变成小手小脚。把「光芯屏端网」的芯和屏装在一个形象里。",
+      tags: ["芯", "屏", "憨萌", "可换表情"],
+      pros: "脸是屏幕，表情可以随意切换，做小程序动效和表情包非常方便。",
+      cons: "偏「机器人」，温度感稍弱；需要靠配色和表情找回亲和力。",
+      svg: (id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4fb8"/><stop offset="1" stop-color="#142a5c"/></linearGradient></defs>${shadow}
+        <path d="M100 34 V18" stroke="#ffc65a" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="14" r="7" fill="#ffc65a"/><circle cx="100" cy="14" r="13" fill="#ffc65a" opacity="0.25"/>
+        <g stroke="#ffc65a" stroke-width="6" stroke-linecap="round"><path d="M46 70 H34 M46 92 H34 M46 114 H34 M154 70 H166 M154 92 H166 M154 114 H166"/></g>
+        <g fill="none" stroke="#ffc65a" stroke-width="8" stroke-linecap="round"><path d="M46 132 q-18 2 -24 -14"/><path d="M154 132 q18 -2 24 -18"/></g>
+        ${shoes(178)}
+        <rect x="46" y="34" width="108" height="130" rx="30" fill="url(#${id})"/>
+        ${band(52, 48, 152)}
+        <rect x="62" y="72" width="76" height="58" rx="14" fill="#0b1838"/><rect x="62" y="72" width="76" height="58" rx="14" fill="none" stroke="#ffc65a" stroke-opacity="0.5" stroke-width="2"/>
+        <g fill="#ffc65a"><rect x="78" y="88" width="12" height="14" rx="3"/><rect x="110" y="88" width="12" height="14" rx="3"/></g>
+        <path d="M88 112 Q100 122 112 112" fill="none" stroke="#ffc65a" stroke-width="4" stroke-linecap="round"/>
+        <g fill="#ffc65a" opacity="0.8"><rect x="70" y="142" width="14" height="6" rx="2"/><rect x="93" y="142" width="14" height="6" rx="2"/><rect x="116" y="142" width="14" height="6" rx="2"/></g>`,
+      prompt: "一个原创可爱3D卡通吉祥物「芯宝」，身体是圆角方形的深蓝色芯片，两侧金色引脚像小手，脸是一块黑色小屏幕，屏幕上显示金色像素风笑脸，头顶一根小天线顶着发光灯泡，头戴蓝色跑步发带，奔跑姿态，橙色跑鞋，Q版，憨萌，泡泡玛特风格，C4D渲染，金属与磨砂质感，深蓝背景，正面全身\n\nOriginal cute 3D mascot, rounded-square navy microchip body with golden pins like tiny arms, face is a small black screen showing a golden pixel-style smile, tiny antenna with a glowing bulb, blue running headband, running pose, orange sneakers, chibi, designer toy style, matte and metallic materials, deep navy background, full body --ar 1:1",
+    },
+    {
+      key: "D", name: "莲莲", alias: "马蹄莲宝宝",
+      idea: "以终点未来科技城「马蹄莲」为灵感，白色花瓣像兜帽包住圆脸，头顶是金色花蕊。寓意跑向未来。",
+      tags: ["终点地标", "柔和", "治愈", "城市名片"],
+      pros: "和光谷的真实地标绑定，有城市名片意义；形象柔和，女性和亲子人群接受度高。",
+      cons: "「马蹄莲」这个地标，外地跑者未必认得，需要配一句故事说明；运动感要靠动作补足。",
+      svg: (id) => `<defs>${grad(id, "#ffffff", "#f4f1ea", "#d9e4f2")}</defs>${shadow}
+        <path d="M100 150 V176" stroke="#3aa76d" stroke-width="10" stroke-linecap="round"/>
+        <path d="M100 168 q-24 -2 -34 -20" fill="#3aa76d"/>
+        <g fill="none" stroke="#f0e9dc" stroke-width="9" stroke-linecap="round"><path d="M60 130 q-18 -6 -20 -26"/><path d="M140 130 q20 -8 24 -30"/></g>
+        ${shoes(180)}
+        <path d="M100 10 C150 14 172 70 160 116 C150 154 118 166 96 162 C58 156 40 122 44 90 C48 54 70 22 100 10 Z" fill="url(#${id})"/>
+        <path d="M100 10 C88 32 84 52 88 70" fill="none" stroke="#e2d8c4" stroke-width="3"/>
+        <circle cx="100" cy="110" r="40" fill="#ffe3c8"/>
+        <path d="M100 18 C110 26 112 46 104 62 C98 50 94 32 100 18 Z" fill="#ffc65a"/>
+        ${band(78, 58, 142)}${eyes(108, 15, 8)}${blush(124, 27)}${smile(124)}`,
+      prompt: "一个原创可爱3D卡通吉祥物「莲莲」，造型灵感来自马蹄莲花：洁白的大花瓣像兜帽一样包住圆圆的脸，头顶露出一根金色花蕊，绿色花茎变成小围巾，头戴蓝色跑步发带，大眼睛红晕，开心奔跑，橙色跑鞋，Q版二头身，温柔治愈，泡泡玛特风格，C4D渲染，柔光，深蓝夜空背景，正面全身\n\nOriginal cute 3D mascot inspired by a calla lily: a large white petal wraps the round face like a hood, a golden spadix on top, green stem as a little scarf, blue running headband, big eyes, rosy cheeks, happily jogging, orange sneakers, chibi, gentle and healing, designer toy style, soft light, deep navy background, full body --ar 1:1",
+    },
+    {
+      key: "E", name: "萤萤", alias: "追光萤火虫",
+      idea: "萤火虫自己会发光，又总在夜里追着光飞。尾部是一盏小灯，跑得越远越亮。",
+      tags: ["追光", "夜跑", "生态", "动效友好"],
+      pros: "「追光」寓意自然，尾灯可以直接做成打卡进度（越打卡越亮）；夜跑活动也能用。",
+      cons: "昆虫形象有人会排斥，需要画得足够圆萌，弱化昆虫特征。",
+      svg: (id) => `<defs>${grad(id, "#fffbe6", "#ffe07a", "#ffb347")}</defs>${shadow}
+        <circle cx="100" cy="150" r="40" fill="#ffc65a" opacity="0.25"/>
+        <g fill="#cfe0ff" opacity="0.55" stroke="#9fb7ff" stroke-width="2"><ellipse cx="58" cy="96" rx="26" ry="16" transform="rotate(-30 58 96)"/><ellipse cx="142" cy="96" rx="26" ry="16" transform="rotate(30 142 96)"/></g>
+        <g fill="none" stroke="#142a5c" stroke-width="4" stroke-linecap="round"><path d="M86 34 C80 20 70 14 60 14"/><path d="M114 34 C120 20 130 14 140 14"/></g>
+        <circle cx="60" cy="14" r="7" fill="#ffc65a"/><circle cx="140" cy="14" r="7" fill="#ffc65a"/>
+        ${shoes(180)}
+        <ellipse cx="100" cy="146" rx="32" ry="28" fill="url(#${id})"/>
+        <path d="M76 140 H124 M78 154 H122" stroke="#ff9a3d" stroke-width="3" opacity="0.6"/>
+        <circle cx="100" cy="84" r="50" fill="#1e3a8a"/>
+        ${band(62, 52, 148)}
+        <circle cx="82" cy="88" r="14" fill="#fff"/><circle cx="118" cy="88" r="14" fill="#fff"/>
+        ${eyes(90, 17, 8.5)}${blush(106, 34)}${smile(108).replace('#0b1838', '#fff')}`,
+      prompt: "一个原创可爱3D卡通吉祥物「萤萤」，一只圆滚滚的萤火虫，深蓝色圆头大眼睛，两根触角顶着金色小光球，透明的小翅膀，圆肚子尾部是一盏发光的暖黄色小灯，头戴蓝色跑步发带，奔跑姿态，橙色跑鞋，Q版二头身，非常圆萌、弱化昆虫特征，泡泡玛特风格，C4D渲染，尾灯自发光，深蓝夜空背景，正面全身\n\nOriginal cute 3D mascot, a chubby round firefly with a navy round head and big eyes, two antennae tipped with golden light orbs, small translucent wings, round belly with a glowing warm-yellow tail lamp, blue running headband, running pose, orange sneakers, chibi, very cute with minimal insect features, designer toy style, glowing tail, deep navy background, full body --ar 1:1",
+    },
+  ];
+
+  const grid = document.getElementById("grid");
+  CONCEPTS.forEach((c) => {
+    const id = "g" + c.key;
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="stage">
+        <span class="letter">${c.key}</span>
+        <svg viewBox="0 0 200 200" role="img" aria-label="方向 ${c.key}：${c.name}草图">${c.svg(id)}</svg>
+        <div class="mini"><span>地图上</span><svg viewBox="0 0 200 200" aria-hidden="true">${c.svg(id + "m")}</svg></div>
+      </div>
+      <div class="body">
+        <h2>${c.name}<small>${c.alias}</small></h2>
+        <p>${c.idea}</p>
+        <div class="tags">${c.tags.map((t) => `<span>${t}</span>`).join("")}</div>
+        <div class="pc"><div><b>优点</b>${c.pros}</div><div><b>要注意</b>${c.cons}</div></div>
+        <div class="prompt">
+          <div class="prompt-head"><span>AI 绘图提示词（中文 + 英文）</span><button type="button" id="copy${c.key}">复制</button></div>
+          <pre id="prompt${c.key}"></pre>
+        </div>
+      </div>`;
+    grid.append(card);
+    card.querySelector("pre").textContent = c.prompt;
+    const btn = card.querySelector("button");
+    btn.addEventListener("click", () => {
+      const pre = card.querySelector("pre");
+      const done = () => { btn.textContent = "已复制"; setTimeout(() => (btn.textContent = "复制"), 1500); };
+      const fallback = () => {
+        const r = document.createRange();
+        r.selectNodeContents(pre);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        btn.textContent = "已选中，按复制";
+      };
+      try { navigator.clipboard.writeText(c.prompt).then(done, fallback); } catch (e) { fallback(); }
+    });
+  });
+})();
+</script>

@@ -1,0 +1,170 @@
+<title>光谷马拉松卡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700&family=Noto+Sans+SC:wght@900&display=swap">
+<link rel="stylesheet" href="style.css">
+
+<div class="app" id="app">
+  <!-- 碰卡激活页：真实场景下手机碰 NFC 卡后直接打开本页 -->
+  <section class="splash" id="splash" hidden>
+    <div class="splash-inner">
+      <div class="splash-mascot" id="splashMascot">
+        <p class="speech">我是追光仔，陪你跑完 42.195 公里！</p>
+      </div>
+      <p class="eyebrow">2026 光谷马拉松 · 追光五十年</p>
+      <div class="nfc-card" id="nfcCard">
+        <div class="nfc-card-top">
+          <span class="nfc-logo">GGM</span>
+          <svg class="nfc-waves" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7c2.5 2.5 2.5 7.5 0 10M11 5c3.6 3.6 3.6 10.4 0 14M15 3c4.7 4.7 4.7 13.3 0 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="nfc-card-km">42.195<small>KM</small></div>
+        <div class="nfc-card-foot">OPTICS VALLEY MARATHON · 1976–2026</div>
+      </div>
+      <h1 class="splash-title">碰一碰<br>开启你的<em>追光</em>之旅</h1>
+      <p class="splash-sub">从一根光纤的起点，跑进一座创新之城。激活后，沿 42.195 公里赛道打卡「光芯屏端网」，听每一站的追光故事，还能和「马拉松世界的我」聊天。</p>
+      <button class="btn btn-primary btn-block" id="activateBtn" type="button">模拟碰卡激活</button>
+      <p class="proto-note">原型演示：真实卡片碰触后会自动完成这一步</p>
+    </div>
+  </section>
+
+  <main class="views" id="views">
+    <!-- 智能体 -->
+    <section class="view view-chat" id="view-chat" data-view="chat">
+      <header class="chat-hero">
+        <div class="chat-hero-top">
+          <span class="avatar avatar-sm" id="chatAvatar"></span>
+          <div>
+            <div class="topbar-title">马拉松世界的我</div>
+            <div class="topbar-sub" id="aiMode">连接中…</div>
+          </div>
+        </div>
+        <div class="hero-stats" id="heroStats"></div>
+        <div class="hero-mascot" id="heroMascot"></div>
+      </header>
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="composer" id="composer">
+        <label class="sr-only" for="chatInput">输入问题</label>
+        <input id="chatInput" type="text" autocomplete="off" placeholder="问问马拉松的事…" maxlength="300">
+        <button class="btn btn-primary" id="sendBtn" type="submit">发送</button>
+      </form>
+    </section>
+
+    <!-- 线路 -->
+    <section class="view view-route" id="view-route" data-view="route" hidden>
+      <div class="map-stage">
+        <svg class="map" id="map" role="img" aria-label="光谷马拉松追光地图（示意图）" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <header class="map-top">
+        <div>
+          <div class="topbar-title">追光地图</div>
+          <div class="topbar-sub"><span id="routeSummary"></span></div>
+        </div>
+        <div class="progress-pill" id="progressPill"></div>
+      </header>
+      <div class="map-compass" aria-hidden="true">↑ 东 · 示意图</div>
+      <p class="map-hint" id="mapHint">拖动地图探索 · 双指缩放</p>
+      <div class="map-tools">
+        <button type="button" id="locateBtn" aria-label="回到追光仔所在位置">◎</button>
+        <button type="button" id="zoomIn" aria-label="放大">+</button>
+        <button type="button" id="zoomOut" aria-label="缩小">−</button>
+        <button type="button" id="zoomReset" aria-label="查看全程">全程</button>
+      </div>
+      <div class="rail" id="rail" aria-label="全部站点"></div>
+      <!-- 点位详情底部弹层（放在线路页内，不盖住 Tab 栏） -->
+      <section class="sheet" id="sheet" hidden role="dialog" aria-labelledby="sheetTitle">
+        <div class="sheet-grip"></div>
+        <div class="sheet-body" id="sheetBody"></div>
+      </section>
+    </section>
+
+    <!-- 我的 -->
+    <section class="view view-me" id="view-me" data-view="me" hidden>
+      <header class="topbar"><div class="topbar-title">我的</div></header>
+      <div class="scroll me-scroll">
+        <div class="profile">
+          <div class="profile-row">
+            <span class="avatar avatar-lg" id="meAvatar"></span>
+            <div class="profile-main">
+              <label class="sr-only" for="nickname">昵称</label>
+              <input class="nickname" id="nickname" type="text" maxlength="12">
+              <div class="card-status" id="cardStatus"></div>
+            </div>
+          </div>
+          <div class="avatar-gen">
+            <label class="btn btn-ghost" for="photoInput" id="photoLabel">拍照生成我的形象</label>
+            <input id="photoInput" type="file" accept="image/*" capture="user" class="sr-only">
+            <p class="hint">演示版用扁平滤镜处理照片；正式版接入 AI 形象生成。照片只在本机处理，不会上传。</p>
+          </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <h2 class="section-h">成就徽章</h2>
+        <div class="badges" id="badges"></div>
+
+        <div class="section-row">
+          <h2 class="section-h">我的跑马记录 <span class="rec-count" id="recordsCount"></span></h2>
+          <button class="btn btn-ghost btn-sm" id="addRecordBtn" type="button">添加记录</button>
+        </div>
+        <form class="record-form" id="recordForm" hidden novalidate>
+          <div class="field field-wide">
+            <label for="recRace">赛事名称</label>
+            <input id="recRace" type="text" maxlength="30" placeholder="例如 2026 光谷马拉松">
+          </div>
+          <div class="field">
+            <label for="recCategory">项目</label>
+            <select id="recCategory">
+              <option>全程</option>
+              <option>半程</option>
+              <option>10 公里</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="recTime">成绩（时:分:秒）</label>
+            <input id="recTime" type="text" inputmode="numeric" placeholder="4:12:36" maxlength="8">
+          </div>
+          <div class="field field-wide">
+            <label for="recDate">比赛日期</label>
+            <input id="recDate" type="date">
+          </div>
+          <p class="form-error field-wide" id="recError" hidden></p>
+          <div class="form-actions field-wide">
+            <button class="btn btn-text" id="recCancel" type="button">取消</button>
+            <button class="btn btn-primary" type="submit">保存记录</button>
+          </div>
+        </form>
+        <ul class="records" id="records"></ul>
+        <p class="hint">智能体会读取这些记录，可以问它「帮我分析一下我的成绩」。</p>
+
+        <button class="btn btn-text" id="resetBtn" type="button">重置演示数据</button>
+        <p class="hint" id="resetHint" hidden>再点一次确认重置</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button type="button" data-tab="chat" class="tab is-active">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>智能体</span>
+    </button>
+    <button type="button" data-tab="route" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-5 5-4 5-9S5 6 9 4h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5" cy="20" r="1.6" fill="currentColor"/><circle cx="19" cy="4" r="1.6" fill="currentColor"/></svg>
+      <span>线路</span>
+    </button>
+    <button type="button" data-tab="me" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+
+
+  <div class="celebrate" id="celebrate" hidden role="status"></div>
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="data.js"></script>
+<script src="mascot.js"></script>
+<script src="app.js"></script>
