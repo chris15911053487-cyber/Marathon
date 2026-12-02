@@ -12,14 +12,14 @@
 ## Docker 部署
 
 ```bash
-docker compose up -d --build     # 默认映射到 http://<服务器>:8080
+docker compose up -d --build     # 默认映射到 http://<服务器>:3301
 ```
 
 或者：
 
 ```bash
 docker build -t marathon-h5 .
-docker run -d --name marathon-h5 -p 8080:80 --restart unless-stopped marathon-h5
+docker run -d --name marathon-h5 -p 3301:80 --restart unless-stopped marathon-h5
 ```
 
 健康检查：`GET /healthz` 返回 `ok`。

@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 部署
 
-Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:8080/`（夜色版）和 `:8080/bib`（号码布版），健康检查 `/healthz`。`Dockerfile` 在构建时给 `h5/*.html` 补上 `<!doctype>` 和 `<head>`（源文件按 Artifact 约定不写），nginx 配置在 `deploy/nginx.conf`。新增页面要同时加进 Dockerfile 的 for 循环。独立部署没有 `window.claude`，智能体走 `localReply` 本地回答。
+Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/`（夜色版）和 `:3301/bib`（号码布版），健康检查 `/healthz`。`Dockerfile` 在构建时给 `h5/*.html` 补上 `<!doctype>` 和 `<head>`（源文件按 Artifact 约定不写），nginx 配置在 `deploy/nginx.conf`。新增页面要同时加进 Dockerfile 的 for 循环。独立部署没有 `window.claude`，智能体走 `localReply` 本地回答。
 
 代码仓库：git@github.com:chris15911053487-cyber/Marathon.git（公开仓库，main 分支）。
 

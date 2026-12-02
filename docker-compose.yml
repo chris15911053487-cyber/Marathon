@@ -4,5 +4,5 @@ services:
     image: marathon-h5:latest
     container_name: marathon-h5
     ports:
-      - "8080:80"
+      - "3301:80"
     restart: unless-stopped
