@@ -114,6 +114,7 @@
       runAsMe: () => state.runAsMe !== false,
       setRunAsMe: (v) => { state.runAsMe = v; save(); },
       avatarURL: () => state.avatar,
+      onYear: (y) => openHistory("hx-timeline", y),
     });
   }
 
@@ -268,6 +269,9 @@
   // ---------- 回顾面板（长卷页里）：本届、历届、追光五十年、报道、展望 ----------
   const H = D.history;
   const goStation = (id) => { closeHistory(); switchTab("route"); journey.goTo(id); };
+  const goYearSign = (y) => { closeHistory(); switchTab("route"); journey.showYear(y); }; // 站点之间的年份小路标
+  // 大事记在长卷上的位置：point 指定的站点，或路牌上有这一年的站点
+  const stationOf = (x) => (x.point && points.find((q) => q.id === x.point)) || points.find((q) => (q.milestones || []).some((m) => +m.y === x.y));
   function renderHistory() {
     const cur = H.editions.find((e) => e.current) || H.editions[0];
     const past = H.editions.filter((e) => !e.current);
@@ -278,13 +282,14 @@
     ]);
     const tlList = el("ol", { class: "tl" });
     const fillTimeline = (dec) => tlList.replaceChildren(...H.timeline.filter((x) => dec == null || Math.floor(x.y / 10) * 10 === dec).map((x) => {
-      const p = x.point && points.find((q) => q.id === x.point);
+      const p = stationOf(x);
       return el("li", { class: "tl-item" + (x.race ? " is-race" : ""), "data-year": String(x.y) }, [
         el("span", { class: "tl-year", text: String(x.y) }),
         el("div", { class: "tl-body" }, [
           el("p", { text: x.t }),
           x.img ? el("img", { src: `assets/journey/history/${x.img}.jpg`, alt: `${x.y} 年历史照片`, loading: "lazy" }) : null,
-          p ? el("button", { type: "button", class: "tl-go", text: `在长卷里看「${p.tag}」 →`, onclick: () => goStation(p.id) }) : null,
+          p ? el("button", { type: "button", class: "tl-go", text: `在长卷里看「${p.tag}」 →`, onclick: () => goStation(p.id) })
+            : x.km != null ? el("button", { type: "button", class: "tl-go", text: `在长卷 ${fmtKm(x.km)} km 路边看 →`, onclick: () => goYearSign(x.y) }) : null,
         ].filter(Boolean)),
       ]);
     }));
@@ -908,6 +913,11 @@
     if (HISTORY_Q.test(q)) {
       const past = /历届|往届|上一届|去年/.test(q), yr = YEAR_Q.exec(q);
       acts.push({ label: past ? "打开历届回顾" : yr ? `在时间轴里看 ${yr[1]} 年` : "打开追光五十年", run: () => openHistory(past ? "hx-editions" : "hx-timeline", yr && yr[1]) });
+      // 这一年在长卷上的位置：站点路牌或路边年份小路标
+      const ent = yr && H.timeline.find((x) => x.y === +yr[1]);
+      const sp = ent && stationOf(ent);
+      if (sp) acts.unshift({ label: `在长卷里看「${sp.tag}」`, run: () => goStation(sp.id) });
+      else if (ent && ent.km != null) acts.unshift({ label: `在长卷里看 ${ent.y} 年路标`, run: () => goYearSign(ent.y) });
     }
     return acts.slice(0, 2);
   }

@@ -25,12 +25,13 @@ Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/
 - `data.js`：全部业务数据。赛事信息、起终点和「追光五十年」主题来自 `docs/` 里的长江日报文章（2026-11-15 开跑，全程 42.195 km，华科南大门 → 未来科技城「马蹄莲」）。
   - `points`：长卷沿途 14 站，按里程排列，含「光芯屏端网」五站。`confirmed: true` 的位置（起点、光谷广场、生态大走廊、半程大悦城、终点）取自官方赛道图，其余为示意，待甲方确认。`milestones`（大事记）和 `stats`（滚动数字）摘自甲方《追光 50 年》长卷；企业冠名位（`sponsor`）、企业信息和跑马记录是示例。`aliases` 供智能体识别地点。
   - `course`：按官方赛道图描的折线 `[x, y, km]`，用于长卷顶部小地图。
-  - `history`：长卷页里的回顾面板。`editions` 历届赛事目前只有本届（往届资料待主办方提供，按同样字段加入即可显示）；`timeline` 是 1976–2026 追光五十年大事记，按甲方长卷原文完整收录（含领导考察条目，不要删减），`img` 对应 `assets/journey/history/` 的照片（从长卷裁出），`point` 对应长卷站点；`news` 来自长江日报文章。
+  - `history`：长卷页里的回顾面板。`editions` 历届赛事目前只有本届（往届资料待主办方提供，按同样字段加入即可显示）；`timeline` 是 1976–2026 追光五十年大事记，按甲方长卷原文完整收录（含领导考察条目，不要删减），`img` 对应 `assets/journey/history/` 的照片（从长卷裁出），`point` 对应长卷站点；`km` 表示这一年没做成站点路牌，在长卷该里程的路边立年份小路标。52 条全部能在长卷上找到：34 条在站点路牌（`points[].milestones`，每站最多 3 块，文字是缩写），18 条是路边小路标；`news` 来自长江日报文章。
   - `merch`：「文创」Tab。`items` 前四件（绘本、宣纸卷轴、徽章、帆布袋，`real: true`）和 `where` 购买渠道来自长江日报文章；「NFC 跑者卡」是示意（`real: false`）。`mock` 决定效果图画法（`app.js` 的 `MOCKS`），`photo` 填实拍图路径后替换效果图；`custom: true` 的可以叠用户形象做定制预览。价格文章没提，不要编。
   - `leisure`：长卷背面的光谷休闲指南（甲方《城市休闲指南图》去掉图例），`spots` 的 `xy` 是底图缩放到 1600×465 时的像素，对准图上原有的编号标记。
 - 视觉为「夜色追光」版（`index.html` + `style.css`）。曾有「号码布 · 追光护照」日间版（`bib.html` + `bib.css`）和竖版 SVG 闯关地图，已删除，需要时可从 git 历史找回。
-- `journey.js` + `journey.css`：「跑进光谷长卷」引擎（对应 12-03 会议的「长轴地图」），`GGM_JOURNEY.mount(root, opt)` 在 root 里画出正面长卷和背面休闲指南，返回 `goTo(km|站点id)`、`showLeisure({cat, code})`、`showScroll()`、`refresh()`。原型线路页和 `journey.html` 共用。类名、CSS 变量都带 `jr-` 前缀，避免和 `style.css` 冲突。
+- `journey.js` + `journey.css`：「跑进光谷长卷」引擎（对应 12-03 会议的「长轴地图」），`GGM_JOURNEY.mount(root, opt)` 在 root 里画出正面长卷和背面休闲指南，返回 `goTo(km|站点id)`、`showYear(年份)`、`showLeisure({cat, code})`、`showScroll()`、`refresh()`。原型线路页和 `journey.html` 共用。类名、CSS 变量都带 `jr-` 前缀，避免和 `style.css` 冲突。
   - 正面：追光仔固定在画面左侧，远景/中景/赛道/前景按 `F` 里的系数视差移动，天色随里程变化。跑进区域时地标从灰色「长」出来（`reveal`），大事记路牌逐块立起（`.jr-bb`），卡片数字滚动（`countUp`）。自动跑速度 `AUTO_V`，到站停留 `STOP_MS` + 每条大事记 `STOP_PER`。
+  - 年份小路标（`YM`，来自 `history.timeline` 里带 `km` 的条目）：画在赛道层，往前跑过时点亮，并在追光仔右上方弹出卡片约 2.6 秒；轻点路标（`endDrag` 里按位移判断轻点，再用 `elementFromPoint` 找路标）卡片会停住，卡片上「在回顾里看」回调 `opt.onYear`。`showYear(y)` 跑到路标并打开卡片。
   - 背面：底图横向滑动，类别筛选，点标记弹出地点卡片。正反面翻转在翻到一半时切换可见性，不用 `backface-visibility`。
   - 尺寸跟随 root（`ResizeObserver` 重建），root 不可见时主循环跳过；`bottomInset` 给原型的悬浮 Tab 栏让位。
   - 换人跑：传了 `runner`（返回用户形象的跑步 SVG）就显示切换按钮，`runAsMe` / `setRunAsMe` 读写选择。用户形象的手脚类名是 `pa1/pa2/pl1/pl2`，动画在 `journey.css`。
@@ -44,7 +45,7 @@ Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/
   - 智能体：在 Artifact 里通过 `window.claude.use("sample")` 调大模型（提示词在 `buildPrompt`，把长卷站点和休闲指南地点拼进去）；拿不到能力时（本地打开、用户拒绝）退回 `localReply` 关键词规则。回答后 `actionsFor` 从问题和回答里认出站点（`findPoint`）或休闲地点/类别（`findLeisure`），在回答下面加跳转按钮：跑到长卷某站，或翻到背面选中地点——对应会上「智能体能指出内容在画卷中的位置」。
   - 形象：「我的」页三种方式——拍照（`flatten` 在本机 canvas 里按亮度量化成 4 色，正式版替换为 AI 形象生成接口）、描述生成、做题（`setLook` 写入 `state.look` 并把 SVG 头像存进 `state.avatar`）。生成后长卷里默认是用户自己在跑（`state.runAsMe`）。
   - 描述生成：输入框 + 6 个示例想法（`IDEAS`）→ `openGen` 打开全屏层 `#genLayer`：先播约 1.6 秒「正在画」，同时 `genCandidates` 出 4 个候选（有大模型时让模型按人设列表回 JSON 数组并合法化，失败或不够就用 `AV.generate` 补齐）→ 2×2 选一个、可「换一批」→ 改名字和人设后确认，写入 `state.persona = {name, bio}`。人设显示在「我的」页，并拼进智能体提示词（`contextText`）。`goGenerate(text)` 供智能体、文创页跳转。
-  - 回顾面板（长卷页内的 `#historyPanel`，由 HUD 右侧「追光五十年」按钮打开，HUD 用 `padding-right` 给按钮让位）：`renderHistory` 渲染本届、历届、追光五十年时间轴（年代筛选、照片、跳到长卷站点，跳转时自动关闭面板）、新闻、展望，以及去文创页的入口；`openHistory(sectionId, year)` 供智能体按钮跳转，带 `year` 时滚到时间轴的那一年。
+  - 回顾面板（长卷页内的 `#historyPanel`，由 HUD 右侧「追光五十年」按钮打开，HUD 用 `padding-right` 给按钮让位）：`renderHistory` 渲染本届、历届、追光五十年时间轴（年代筛选、照片、跳到长卷站点，跳转时自动关闭面板）、新闻、展望，以及去文创页的入口；`openHistory(sectionId, year)` 供智能体按钮跳转，带 `year` 时滚到时间轴的那一年。时间轴每条都能跳回长卷：`stationOf` 找到站点路牌就跑到站点，否则 `journey.showYear` 跑到路边小路标；问某年时智能体也会给出这两种按钮之一。
   - 文创页（`renderMerch`）：头图、产品网格（左上角标「效果图 / 示意 / 实拍」）、`openMerch(id)` 底部弹层（介绍、规格、购买渠道；绘本手风琴折页、卷轴展开有动画）、「用我的形象定制」（`renderCustom` 把 `state.avatar` + 昵称 + 卡号叠到跑者卡/帆布袋/徽章效果图上，没有形象时引导去生成；「生成同款效果图」原型只弹 toast）、购买渠道（线上商城是占位）。效果图用 CSS/SVG 拼，长卷横条是 `assets/merch/scroll.jpg`（甲方长卷压到高 600）。
   - 智能体联动：问文创（`MERCH_Q`）→ 跳文创页，点名某件（`findMerch`）直接打开弹层；问历史或年份（`HISTORY_Q`）→ 打开回顾面板；想生成角色（`GEN_Q`）→ 按钮「去生成…」并预填描述（`genText`）。
   - 长卷页：`initJourney` 挂载长卷，打卡、详情、问追光仔通过回调接到 `checkIn` / `openPoint` / `ask`。
