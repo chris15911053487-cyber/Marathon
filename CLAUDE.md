@@ -23,6 +23,7 @@ Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/
 
 - `data.js`：全部业务数据（赛事、点位、跑马记录）。赛事信息、起终点和「追光五十年」主题来自 `docs/` 里的长江日报文章（2026-11-15 开跑，全程 42.195 km，华科南大门 → 未来科技城「马蹄莲」，一路向东经高新大道）。中间 7 个点位是按「光芯屏端网」设计的主题章节，`confirmed` 不为 true 的点位里程是方案，待甲方按真实赛道确认；企业冠名位（`sponsor`）和跑马记录是示例。`xy` 是闯关地图的世界坐标（360×1240，自下而上 = 自西向东，不按比例）。
 - 视觉为「夜色追光」版（`index.html` + `style.css`）。曾有「号码布 · 追光护照」日间版（`bib.html` + `bib.css`），已于 2026-12-05 删除，需要时可从 git 历史找回。`app.js` 里地图配色仍可通过在其之前设置的 `window.GGM_THEME.map` 覆盖，可配置项见 `const C`。
+- `journey.html`：「跑进光谷长卷」沉浸式地图效果演示（对应 12-03 会议的「长轴地图」），独立页面，不依赖 `data.js`/`app.js`，数据写在页内 `ZONES`（沿途区域）和 `COURSE`（按官方赛道图描的折线）。追光仔固定在画面左侧，远景/中景/赛道/前景按 `F` 里的系数视差移动，天色随里程变化；自动跑速度 `AUTO_V`、每站停留 `STOP_MS`；地址加 `#km=21` 直接跳到某里程。地标图片在 `assets/journey/`，来自甲方长卷素材。**只在本地维护，不发布/更新到 claude.ai 在线 Artifact。**
 - `mascot.js`：吉祥物「追光仔」，一滴向上燃起的光、戴蓝色跑步发带，用 SVG 直接绘制（定稿方向见 `docs/mascot-concepts.html` 的 A 版）。`data.js` 的 `mascot.images` 填图片路径可覆盖 SVG。姿势：idle / wave / cheer / point。`GGM_MASCOT.html()` 用于页面，`svgGroup()` 用于地图。
 - `app.js`：单个 IIFE，原生 JS + DOM，无框架。状态（卡号、昵称、头像、打卡记录）存 `localStorage` 的 `ggm-proto-v0`，仅原型用。
   - 碰卡激活：`#splash`，未绑定卡时显示；正式版由 NFC 链接直达并完成绑定。
