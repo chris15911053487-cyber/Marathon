@@ -10,6 +10,8 @@
 //   onAsk        (text) => 点「问追光仔」，把问题交给智能体
 //   progress     () => 「3/14」这类打卡进度文字
 //   bottomInset  底部被页面其他元素（如 Tab 栏）盖住的高度，地面和按钮会让出这一块
+//   runner       () => 用户自己的跑步形象 SVG（avatar.js 的 runner），没有形象时返回 null
+//   runAsMe / setRunAsMe   读写「长卷里用我的形象跑」，配合 runner 使用；avatarURL () => 切换按钮上显示的头像
 // 返回 { goTo(km|id), showLeisure({cat, code}), showScroll(), refresh() }
 (function () {
   "use strict";
@@ -55,7 +57,7 @@
           <div class="jr-ground jr-road" data-r="roadBg"></div>
           <div class="jr-ground jr-walk" data-r="walk"></div>
           <div class="jr-layer" data-r="road"></div>
-          <div class="jr-hero" data-r="hero"><div class="jr-hero-flip">${RUNNER}</div></div>
+          <div class="jr-hero" data-r="hero"><div class="jr-hero-flip" data-r="heroFlip">${RUNNER}</div></div>
           <div class="jr-bubble" data-r="bubble"></div>
           <div class="jr-layer" data-r="fore"></div>
         </div>
@@ -76,6 +78,7 @@
           <button type="button" class="jr-btn primary" data-r="autoBtn" aria-pressed="false"></button>
           <button type="button" class="jr-btn" data-r="resetBtn" aria-label="回到起点">${ICON.reset}</button>
           <button type="button" class="jr-btn" data-r="flipBtn">${ICON.flip}吃喝玩乐</button>
+          <button type="button" class="jr-btn jr-me" data-r="meBtn" hidden></button>
         </div>
       </div>
       <div class="jr-face jr-back">
@@ -429,8 +432,29 @@
       else if (b.dataset.act === "ask") opt.onAsk(`给我讲讲「${z.name}」`);
     });
 
-    // 打卡状态变了：地标标签、小地图、卡片按钮
+    // 谁在跑：追光仔，或用户自己的形象
+    let runnerHTML = null;
+    const MASCOT_ICON = '<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 14 C126 50 156 74 156 118 A56 56 0 0 1 44 118 C44 74 74 50 100 14 Z" fill="#ffc65a"/><path d="M46 96 Q100 82 154 96 L155 107 Q100 93 45 107 Z" fill="#2f5bff"/><circle cx="82" cy="128" r="8" fill="#0b1838"/><circle cx="118" cy="128" r="8" fill="#0b1838"/></svg>';
+    function applyRunner() {
+      const mine = opt.runner ? opt.runner() : null;
+      const me = !!mine && (!opt.runAsMe || opt.runAsMe());
+      const html = me ? mine : RUNNER;
+      if (html !== runnerHTML) { R.heroFlip.innerHTML = html; runnerHTML = html; }
+      R.meBtn.hidden = !mine;
+      if (!mine) return;
+      // 按钮显示「换成谁」
+      const pic = opt.avatarURL && opt.avatarURL();
+      R.meBtn.innerHTML = me ? MASCOT_ICON + "追光仔" : (pic ? `<img src="${esc(pic)}" alt="">` : "") + "我来跑";
+      R.meBtn.setAttribute("aria-label", me ? "换追光仔来跑" : "换成我的形象来跑");
+    }
+    R.meBtn.addEventListener("click", () => {
+      if (opt.setRunAsMe) opt.setRunAsMe(!(opt.runAsMe ? opt.runAsMe() : true));
+      applyRunner();
+    });
+
+    // 打卡状态、形象变了：地标标签、小地图、卡片按钮、跑步形象
     function refresh() {
+      applyRunner();
       if (app) {
         P.forEach((z, i) => {
           const done = opt.isChecked(z.id);

@@ -62,6 +62,12 @@
       </section>
     </section>
 
+    <!-- 回顾：本届、历届、追光五十年、报道、文创，由 app.js 的 renderHistory 填充 -->
+    <section class="view view-history" id="view-history" data-view="history" hidden>
+      <header class="topbar"><div class="topbar-title">回顾</div></header>
+      <div class="scroll history-scroll" id="historyBody"></div>
+    </section>
+
     <!-- 我的 -->
     <section class="view view-me" id="view-me" data-view="me" hidden>
       <header class="topbar"><div class="topbar-title">我的</div></header>
@@ -76,9 +82,27 @@
             </div>
           </div>
           <div class="avatar-gen">
-            <label class="btn btn-ghost" for="photoInput" id="photoLabel">拍照生成我的形象</label>
-            <input id="photoInput" type="file" accept="image/*" capture="user" class="sr-only">
-            <p class="hint">演示版用扁平滤镜处理照片；正式版接入 AI 形象生成。照片只在本机处理，不会上传。</p>
+            <div class="gen-tabs" id="genTabs" role="tablist" aria-label="生成形象的方式">
+              <button type="button" role="tab" class="gen-tab is-on" data-gen="photo" aria-selected="true">拍照</button>
+              <button type="button" role="tab" class="gen-tab" data-gen="text" aria-selected="false">一句话</button>
+              <button type="button" role="tab" class="gen-tab" data-gen="quiz" aria-selected="false">做题</button>
+            </div>
+            <div class="gen-pane" data-pane="photo">
+              <label class="btn btn-ghost" for="photoInput" id="photoLabel">拍照生成我的形象</label>
+              <input id="photoInput" type="file" accept="image/*" capture="user" class="sr-only">
+              <p class="hint">演示版用扁平滤镜处理照片；正式版接入 AI 形象生成。照片只在本机处理，不会上传。</p>
+            </div>
+            <div class="gen-pane" data-pane="text" hidden>
+              <form class="gen-text" id="lookForm">
+                <label class="sr-only" for="lookText">描述你的样子</label>
+                <input id="lookText" type="text" maxlength="60" autocomplete="off" placeholder="例如：马尾、戴墨镜、穿蓝色跑衣">
+                <button class="btn btn-primary btn-sm" type="submit">生成</button>
+              </form>
+              <p class="hint" id="lookHint">不想上传照片？说说你的样子就行。</p>
+            </div>
+            <div class="gen-pane" data-pane="quiz" hidden>
+              <div class="quiz" id="quiz"></div>
+            </div>
           </div>
         </div>
 
@@ -137,6 +161,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-5 5-4 5-9S5 6 9 4h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5" cy="20" r="1.6" fill="currentColor"/><circle cx="19" cy="4" r="1.6" fill="currentColor"/></svg>
       <span>线路</span>
     </button>
+    <button type="button" data-tab="history" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>回顾</span>
+    </button>
     <button type="button" data-tab="me" class="tab">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       <span>我的</span>
@@ -151,5 +179,6 @@
 
 <script src="data.js"></script>
 <script src="mascot.js"></script>
+<script src="avatar.js"></script>
 <script src="journey.js"></script>
 <script src="app.js"></script>
