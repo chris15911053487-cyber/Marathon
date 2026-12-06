@@ -193,6 +193,8 @@ button, input, select { font: inherit; color: inherit; }
   padding: 7px 14px; font-size: 13px; cursor: pointer; box-shadow: var(--shadow-sm);
 }
 .chip:hover { border-color: var(--glow); }
+.msg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 0 40px; }
+.chip-go { border-color: var(--glow); color: var(--glow); font-weight: 700; }
 .composer {
   display: flex; gap: 8px; align-items: center; margin: 0 16px 92px;
   background: var(--surface); border-radius: 999px; padding: 6px 6px 6px 16px; box-shadow: var(--shadow);
@@ -200,82 +202,10 @@ button, input, select { font: inherit; color: inherit; }
 .composer input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 8px 0; outline: none; }
 .composer .btn { padding: 10px 18px; }
 
-/* ---------- 追光地图（全屏闯关式） ---------- */
+/* ---------- 线路页：长卷，样式在 journey.css ---------- */
 .view-route { background: var(--night); overflow: hidden; }
-.map-stage { position: absolute; inset: 0; background: var(--night); }
-.map { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
-.map:active { cursor: grabbing; }
-.map .pin { cursor: pointer; }
-.map .pin-glyph { font-family: var(--font-display); font-weight: 900; font-size: 15px; pointer-events: none; }
-.map .station-label {
-  font-size: 11px; font-weight: 700; fill: #fff; pointer-events: none;
-  paint-order: stroke; stroke: var(--night); stroke-width: 4px; stroke-linejoin: round;
-}
-.map .km-label { font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 12px; fill: var(--gold); paint-order: stroke; stroke: var(--night); stroke-width: 3px; }
-.map .map-label { font-size: 10px; fill: var(--night-muted); letter-spacing: 0.15em; }
-.map .road-label { font-size: 11px; letter-spacing: 0.4em; fill: rgba(159, 176, 214, 0.55); }
-.map .bubble-text { font-size: 12px; font-weight: 700; fill: var(--night); }
-.mascot-marker { pointer-events: none; }
-.mascot-bob { animation: bob 1.8s ease-in-out infinite; }
-.mascot-marker.is-walking .mascot-bob { animation: hop 0.32s ease-in-out infinite; }
-@keyframes bob { 50% { transform: translateY(-5px); } }
-@keyframes hop { 50% { transform: translateY(-9px); } }
-
-.map-top {
-  position: absolute; left: 0; right: 0; top: 0; z-index: 5;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 16px 16px 36px; color: var(--night-ink); pointer-events: none;
-  background: linear-gradient(var(--night) 30%, rgba(11, 24, 56, 0));
-}
-.map-top .topbar-sub { color: var(--night-muted); }
-.progress-pill {
-  flex: none; font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 22px;
-  background: rgba(255, 255, 255, 0.1); color: #fff; border-radius: 999px; padding: 4px 14px;
-  border: 1px solid rgba(255, 198, 90, 0.4);
-}
-.progress-pill small { font-family: var(--font-ui); font-style: normal; font-weight: 400; font-size: 12px; color: var(--night-muted); margin-left: 4px; }
-.map-compass {
-  position: absolute; left: 16px; top: 84px; z-index: 5; font-size: 11px; color: var(--gold);
-  border: 1px solid rgba(255, 198, 90, 0.35); border-radius: 999px; padding: 2px 8px; background: rgba(11, 24, 56, 0.6);
-}
-.map-hint {
-  position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 5; margin: 0;
-  font-size: 12px; color: #fff; background: rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 4px 12px;
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: none; white-space: nowrap;
-}
-.map-tools { position: absolute; right: 12px; bottom: 196px; z-index: 5; display: flex; flex-direction: column; gap: 6px; }
-.map-tools button {
-  min-width: 38px; height: 38px; padding: 0 8px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; cursor: pointer;
-  background: rgba(11, 24, 56, 0.75); color: #fff; font-size: 18px; line-height: 1;
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-}
-.map-tools #locateBtn { color: var(--gold); }
-.map-tools #zoomReset { font-size: 12px; }
-.map-tools button:disabled { opacity: 0.4; cursor: default; }
-
-/* 底部站点卡片条 */
-.rail {
-  position: absolute; left: 0; right: 0; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 5;
-  display: flex; gap: 10px; overflow-x: auto; padding: 4px 16px 8px; scroll-snap-type: x mandatory; scrollbar-width: none;
-}
-.rail::-webkit-scrollbar { display: none; }
-.rail-card {
-  flex: none; width: 168px; scroll-snap-align: start; cursor: pointer; text-align: left;
-  display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px;
-  background: rgba(20, 42, 92, 0.82); color: #fff; border: 1px solid rgba(255, 255, 255, 0.1);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-}
-.rail-card.is-current { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 18px rgba(255, 198, 90, 0.35); }
-.rail-glyph {
-  flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-  font-family: var(--font-display); font-weight: 900; font-size: 18px;
-  background: var(--night); color: var(--gold); box-shadow: inset 0 0 0 1.5px rgba(255, 198, 90, 0.5);
-}
-.rail-card.is-done .rail-glyph { background: var(--light); color: #fff; box-shadow: none; }
-.rail-main { min-width: 0; display: flex; flex-direction: column; }
-.rail-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rail-sub { font-size: 11px; color: var(--night-muted); }
-.view-route.has-sheet .rail, .view-route.has-sheet .map-tools, .view-route.has-sheet .map-hint { display: none; }
+.view-route.has-sheet .jr-controls { display: none; }
+@keyframes bob { 50% { transform: translateY(-5px); } } /* 启动页、聊天页的吉祥物 */
 
 /* ---------- 点位详情 ---------- */
 .sheet {
@@ -461,5 +391,5 @@ button, input, select { font: inherit; color: inherit; }
 .celebrate-title { margin: 12px 0 0; font-family: var(--font-display); font-size: 22px; font-weight: 900; }
 .celebrate-sub { margin: 4px 0 0; font-size: 13px; color: var(--night-muted); }
 @media (prefers-reduced-motion: reduce) {
-  .mascot-bob, .mascot-marker.is-walking .mascot-bob, .splash-mascot .mascot, .hero-mascot .mascot, .celebrate, .celebrate-card { animation: none; }
+  .splash-mascot .mascot, .hero-mascot .mascot, .celebrate, .celebrate-card { animation: none; }
 }

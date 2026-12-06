@@ -17,20 +17,27 @@ Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/
 
 ## H5 原型（h5/）
 
-本地运行：`python3 -m http.server 8000 -d h5`，手机宽度打开 http://localhost:8000 。语法检查：`node --check h5/app.js`。
+本地运行：`python3 -m http.server 8000 -d h5`，手机宽度打开 http://localhost:8000 。语法检查：`node --check h5/app.js h5/journey.js`。
 
-在线预览发布为 claude.ai Artifact：https://claude.ai/artifact/1ttuSA4gq2ASRSNvzPkmT8 。改完后用 Artifact 工具重新发布 `h5/index.html`，并把 `style.css`、`data.js`、`mascot.js`、`app.js` 放进 `files`（以后加了 `assets/` 图片也要一并放进去），能力声明 `capabilities: {sample: {}}`。`index.html` 按 Artifact 约定不写 `<!doctype>/<html>/<head>/<body>`（发布时自动包裹）。
+在线预览发布为 claude.ai Artifact：https://claude.ai/artifact/1ttuSA4gq2ASRSNvzPkmT8 。改完后用 Artifact 工具重新发布 `h5/index.html`，并把 `style.css`、`journey.css`、`data.js`、`mascot.js`、`journey.js`、`app.js` 和 `assets/journey/` 下的图片放进 `files`，能力声明 `capabilities: {sample: {}}`。`index.html` 按 Artifact 约定不写 `<!doctype>/<html>/<head>/<body>`（发布时自动包裹）。
 
-- `data.js`：全部业务数据（赛事、点位、跑马记录）。赛事信息、起终点和「追光五十年」主题来自 `docs/` 里的长江日报文章（2026-11-15 开跑，全程 42.195 km，华科南大门 → 未来科技城「马蹄莲」，一路向东经高新大道）。中间 7 个点位是按「光芯屏端网」设计的主题章节，`confirmed` 不为 true 的点位里程是方案，待甲方按真实赛道确认；企业冠名位（`sponsor`）和跑马记录是示例。`xy` 是闯关地图的世界坐标（360×1240，自下而上 = 自西向东，不按比例）。
-- 视觉为「夜色追光」版（`index.html` + `style.css`）。曾有「号码布 · 追光护照」日间版（`bib.html` + `bib.css`），已于 2026-12-05 删除，需要时可从 git 历史找回。`app.js` 里地图配色仍可通过在其之前设置的 `window.GGM_THEME.map` 覆盖，可配置项见 `const C`。
-- `journey.html`：「跑进光谷长卷」沉浸式地图效果演示（对应 12-03 会议的「长轴地图」），独立页面，不依赖 `data.js`/`app.js`，数据写在页内 `ZONES`（沿途区域）和 `COURSE`（按官方赛道图描的折线）。追光仔固定在画面左侧，远景/中景/赛道/前景按 `F` 里的系数视差移动，天色随里程变化；自动跑速度 `AUTO_V`、每站停留 `STOP_MS`；地址加 `#km=21` 直接跳到某里程。地标图片在 `assets/journey/`，来自甲方长卷素材。**只在本地维护，不发布/更新到 claude.ai 在线 Artifact。**
-- `mascot.js`：吉祥物「追光仔」，一滴向上燃起的光、戴蓝色跑步发带，用 SVG 直接绘制（定稿方向见 `docs/mascot-concepts.html` 的 A 版）。`data.js` 的 `mascot.images` 填图片路径可覆盖 SVG。姿势：idle / wave / cheer / point。`GGM_MASCOT.html()` 用于页面，`svgGroup()` 用于地图。
+- `data.js`：全部业务数据。赛事信息、起终点和「追光五十年」主题来自 `docs/` 里的长江日报文章（2026-11-15 开跑，全程 42.195 km，华科南大门 → 未来科技城「马蹄莲」）。
+  - `points`：长卷沿途 14 站，按里程排列，含「光芯屏端网」五站。`confirmed: true` 的位置（起点、光谷广场、生态大走廊、半程大悦城、终点）取自官方赛道图，其余为示意，待甲方确认。`milestones`（大事记）和 `stats`（滚动数字）摘自甲方《追光 50 年》长卷；企业冠名位（`sponsor`）、企业信息和跑马记录是示例。`aliases` 供智能体识别地点。
+  - `course`：按官方赛道图描的折线 `[x, y, km]`，用于长卷顶部小地图。
+  - `leisure`：长卷背面的光谷休闲指南（甲方《城市休闲指南图》去掉图例），`spots` 的 `xy` 是底图缩放到 1600×465 时的像素，对准图上原有的编号标记。
+- 视觉为「夜色追光」版（`index.html` + `style.css`）。曾有「号码布 · 追光护照」日间版（`bib.html` + `bib.css`）和竖版 SVG 闯关地图，已删除，需要时可从 git 历史找回。
+- `journey.js` + `journey.css`：「跑进光谷长卷」引擎（对应 12-03 会议的「长轴地图」），`GGM_JOURNEY.mount(root, opt)` 在 root 里画出正面长卷和背面休闲指南，返回 `goTo(km|站点id)`、`showLeisure({cat, code})`、`showScroll()`、`refresh()`。原型线路页和 `journey.html` 共用。类名、CSS 变量都带 `jr-` 前缀，避免和 `style.css` 冲突。
+  - 正面：追光仔固定在画面左侧，远景/中景/赛道/前景按 `F` 里的系数视差移动，天色随里程变化。跑进区域时地标从灰色「长」出来（`reveal`），大事记路牌逐块立起（`.jr-bb`），卡片数字滚动（`countUp`）。自动跑速度 `AUTO_V`，到站停留 `STOP_MS` + 每条大事记 `STOP_PER`。
+  - 背面：底图横向滑动，类别筛选，点标记弹出地点卡片。正反面翻转在翻到一半时切换可见性，不用 `backface-visibility`。
+  - 尺寸跟随 root（`ResizeObserver` 重建），root 不可见时主循环跳过；`bottomInset` 给原型的悬浮 Tab 栏让位。
+- `journey.html`：长卷独立演示页（全屏、带开场页），地址加 `#km=21` 直接跳到某里程。**只在本地维护，不发布/更新到 claude.ai 在线 Artifact。**
+- `mascot.js`：吉祥物「追光仔」，一滴向上燃起的光、戴蓝色跑步发带，用 SVG 直接绘制（定稿方向见 `docs/mascot-concepts.html` 的 A 版）。`data.js` 的 `mascot.images` 填图片路径可覆盖 SVG。姿势：idle / wave / cheer / point。`GGM_MASCOT.html()` 用于页面。长卷里奔跑的追光仔是 `journey.js` 里单独画的跑步版（`RUNNER`）。
 - `app.js`：单个 IIFE，原生 JS + DOM，无框架。状态（卡号、昵称、头像、打卡记录）存 `localStorage` 的 `ggm-proto-v0`，仅原型用。
   - 碰卡激活：`#splash`，未绑定卡时显示；正式版由 NFC 链接直达并完成绑定。
-  - 智能体：在 Artifact 里通过 `window.claude.use("sample")` 调大模型（提示词在 `buildPrompt`，把赛道资料拼进去）；拿不到能力时（本地打开、用户拒绝）退回 `localReply` 关键词规则。
+  - 智能体：在 Artifact 里通过 `window.claude.use("sample")` 调大模型（提示词在 `buildPrompt`，把长卷站点和休闲指南地点拼进去）；拿不到能力时（本地打开、用户拒绝）退回 `localReply` 关键词规则。回答后 `actionsFor` 从问题和回答里认出站点（`findPoint`）或休闲地点/类别（`findLeisure`），在回答下面加跳转按钮：跑到长卷某站，或翻到背面选中地点——对应会上「智能体能指出内容在画卷中的位置」。
   - 拍照形象：`flatten` 在本机 canvas 里按亮度量化成 4 色，正式版替换为 AI 形象生成接口。
-  - 追光地图（线路页）：全屏，SVG 通过改 `viewBox` 实现拖动、惯性、双指/滚轮缩放（`clampView` 按屏幕比例限制范围）。相邻站点用 S 形三次曲线连接，`segEls` 是隐藏的分段路径，`pointAtKm` 靠它把里程换算成曲线上的坐标（里程标、吉祥物行走都用它）。静态底图在 `initMap` 里只画一次，`renderMap` 只重画「点亮」的赛道和站点；吉祥物站在 `currentStation()`（选中站 > 最后打卡站 > 起点），换站时沿曲线走过去。底部 `rail` 是站点卡片条。
-  - 打卡：原型直接打卡，正式版需校验定位。点位详情未打卡时只显示引子和「打卡后解锁」清单（`lockedPanel`），打卡后显示故事、企业介绍、本届参赛、企业动态（`pointDetail`）——对应甲方「打卡之后显示详细介绍」。
+  - 线路页：`initJourney` 挂载长卷，打卡、详情、问追光仔通过回调接到 `checkIn` / `openPoint` / `ask`。
+  - 打卡：在长卷区域卡片上点「打卡点亮」，原型直接打卡，正式版需校验定位。点位详情未打卡时只显示引子和「打卡后解锁」清单（`lockedPanel`），打卡后显示故事、大事记、企业介绍、本届参赛、企业动态（`pointDetail`）——对应甲方「打卡之后显示详细介绍」。
   - 跑马记录：存在 `state.records`，首次加载用 `data.js` 的示例记录（`sample: true`）初始化，可添加/删除，按项目标「个人最好」；记录会拼进智能体提示词（`recordsText`）。
 
 ## 项目概要

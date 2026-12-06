@@ -2,6 +2,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700&family=Noto+Sans+SC:wght@900&display=swap">
+<link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="style.css">
 
 <div class="app" id="app">
@@ -52,25 +53,8 @@
 
     <!-- 线路 -->
     <section class="view view-route" id="view-route" data-view="route" hidden>
-      <div class="map-stage">
-        <svg class="map" id="map" role="img" aria-label="光谷马拉松追光地图（示意图）" preserveAspectRatio="xMidYMid meet"></svg>
-      </div>
-      <header class="map-top">
-        <div>
-          <div class="topbar-title">追光地图</div>
-          <div class="topbar-sub"><span id="routeSummary"></span></div>
-        </div>
-        <div class="progress-pill" id="progressPill"></div>
-      </header>
-      <div class="map-compass" aria-hidden="true">↑ 东 · 示意图</div>
-      <p class="map-hint" id="mapHint">拖动地图探索 · 双指缩放</p>
-      <div class="map-tools">
-        <button type="button" id="locateBtn" aria-label="回到追光仔所在位置">◎</button>
-        <button type="button" id="zoomIn" aria-label="放大">+</button>
-        <button type="button" id="zoomOut" aria-label="缩小">−</button>
-        <button type="button" id="zoomReset" aria-label="查看全程">全程</button>
-      </div>
-      <div class="rail" id="rail" aria-label="全部站点"></div>
+      <!-- 长卷（正面）+ 光谷休闲指南（背面），由 journey.js 画 -->
+      <div class="journey" id="journey"></div>
       <!-- 点位详情底部弹层（放在线路页内，不盖住 Tab 栏） -->
       <section class="sheet" id="sheet" hidden role="dialog" aria-labelledby="sheetTitle">
         <div class="sheet-grip"></div>
@@ -167,4 +151,5 @@
 
 <script src="data.js"></script>
 <script src="mascot.js"></script>
+<script src="journey.js"></script>
 <script src="app.js"></script>
