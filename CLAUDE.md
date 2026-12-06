@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 部署
 
-Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/`（夜色版）和 `:3301/bib`（号码布版），健康检查 `/healthz`。`Dockerfile` 在构建时给 `h5/*.html` 补上 `<!doctype>` 和 `<head>`（源文件按 Artifact 约定不写），nginx 配置在 `deploy/nginx.conf`。新增页面要同时加进 Dockerfile 的 for 循环。独立部署没有 `window.claude`，智能体走 `localReply` 本地回答。
+Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/`，健康检查 `/healthz`。`Dockerfile` 在构建时给 `h5/*.html` 补上 `<!doctype>` 和 `<head>`（源文件按 Artifact 约定不写），nginx 配置在 `deploy/nginx.conf`。新增页面要同时加进 Dockerfile 的 for 循环。独立部署没有 `window.claude`，智能体走 `localReply` 本地回答。
 
 代码仓库：git@github.com:chris15911053487-cyber/Marathon.git（公开仓库，main 分支）。
 
@@ -22,10 +22,7 @@ Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/
 在线预览发布为 claude.ai Artifact：https://claude.ai/artifact/1ttuSA4gq2ASRSNvzPkmT8 。改完后用 Artifact 工具重新发布 `h5/index.html`，并把 `style.css`、`data.js`、`mascot.js`、`app.js` 放进 `files`（以后加了 `assets/` 图片也要一并放进去），能力声明 `capabilities: {sample: {}}`。`index.html` 按 Artifact 约定不写 `<!doctype>/<html>/<head>/<body>`（发布时自动包裹）。
 
 - `data.js`：全部业务数据（赛事、点位、跑马记录）。赛事信息、起终点和「追光五十年」主题来自 `docs/` 里的长江日报文章（2026-11-15 开跑，全程 42.195 km，华科南大门 → 未来科技城「马蹄莲」，一路向东经高新大道）。中间 7 个点位是按「光芯屏端网」设计的主题章节，`confirmed` 不为 true 的点位里程是方案，待甲方按真实赛道确认；企业冠名位（`sponsor`）和跑马记录是示例。`xy` 是闯关地图的世界坐标（360×1240，自下而上 = 自西向东，不按比例）。
-- 两套视觉共用 `data.js`、`mascot.js`、`app.js`，只换页面和样式：
-  - `index.html` + `style.css`：「夜色追光」版，在线预览 https://claude.ai/artifact/1ttuSA4gq2ASRSNvzPkmT8
-  - `bib.html` + `bib.css`：「号码布 · 追光护照」日间版，在线预览 https://claude.ai/artifact/46xi8fNtSpefWvH4QYuGcX 。地图配色通过页面里在 `app.js` 之前设置的 `window.GGM_THEME.map` 覆盖（`route: "course"` 为官方赛道图画法，`stampPins` 为印章式站点），可配置项见 `app.js` 里的 `const C`。
-  - 改 `app.js` 后两版都要检查并重新发布；静态部分的 id 必须两版一致。
+- 视觉为「夜色追光」版（`index.html` + `style.css`）。曾有「号码布 · 追光护照」日间版（`bib.html` + `bib.css`），已于 2026-12-05 删除，需要时可从 git 历史找回。`app.js` 里地图配色仍可通过在其之前设置的 `window.GGM_THEME.map` 覆盖，可配置项见 `const C`。
 - `mascot.js`：吉祥物「追光仔」，一滴向上燃起的光、戴蓝色跑步发带，用 SVG 直接绘制（定稿方向见 `docs/mascot-concepts.html` 的 A 版）。`data.js` 的 `mascot.images` 填图片路径可覆盖 SVG。姿势：idle / wave / cheer / point。`GGM_MASCOT.html()` 用于页面，`svgGroup()` 用于地图。
 - `app.js`：单个 IIFE，原生 JS + DOM，无框架。状态（卡号、昵称、头像、打卡记录）存 `localStorage` 的 `ggm-proto-v0`，仅原型用。
   - 碰卡激活：`#splash`，未绑定卡时显示；正式版由 NFC 链接直达并完成绑定。
