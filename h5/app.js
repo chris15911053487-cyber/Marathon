@@ -11,8 +11,9 @@
 
   // ---------- 状态（原型阶段存在本机浏览器里） ----------
   const sampleRecords = () => D.records.map((r, i) => ({ ...r, id: "sample" + i, sample: true }));
-  // avatar：头像图片（照片处理结果或 look 画出的 SVG）；look：一句话/做题得到的外观参数；runAsMe：长卷里用自己的形象跑
-  const freshState = () => ({ card: null, nickname: "跑者", avatar: null, look: null, runAsMe: true, checked: {}, records: sampleRecords() });
+  // avatar：头像图片（照片处理结果或 look 画出的 SVG）；look：描述生成/做题得到的外观参数；runAsMe：长卷里用自己的形象跑
+  // persona：描述生成时选定的角色 { name, bio }
+  const freshState = () => ({ card: null, nickname: "跑者", avatar: null, look: null, persona: null, runAsMe: true, checked: {}, records: sampleRecords() });
   let state = load();
   function load() {
     let s = freshState();
@@ -89,14 +90,16 @@
     document.querySelectorAll(".view").forEach((v) => (v.hidden = v.dataset.view !== name));
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === name));
     if (!$("sheet").hidden) closeSheet();
+    if (!$("merchSheet").hidden) closeMerch();
     if (name === "me") renderMe();
+    if (name === "merch") renderMerch();
   }
   $("tabbar").addEventListener("click", (e) => {
     const b = e.target.closest(".tab");
     if (b) switchTab(b.dataset.tab);
   });
 
-  // ---------- 线路页：journey.js 画长卷（正面）和光谷休闲指南（背面） ----------
+  // ---------- 长卷页：journey.js 画长卷（正面）和光谷休闲指南（背面） ----------
   let journey = null;
   function initJourney() {
     journey = window.GGM_JOURNEY.mount($("journey"), {
@@ -224,7 +227,13 @@
     $("sheet").hidden = true;
     $("view-route").classList.remove("has-sheet");
   }
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("genLayer").hidden) closeGen();
+    else if (!$("sheet").hidden) closeSheet();
+    else if (!$("merchSheet").hidden) closeMerch();
+    else if (!$("historyPanel").hidden) closeHistory();
+  });
 
   function checkIn(id) {
     if (state.checked[id]) return;
@@ -256,9 +265,9 @@
     celebrateTimer = setTimeout(() => (box.hidden = true), 1800);
   }
 
-  // ---------- 回顾：本届、历届、追光五十年、报道、文创 ----------
+  // ---------- 回顾面板（长卷页里）：本届、历届、追光五十年、报道、展望 ----------
   const H = D.history;
-  const goStation = (id) => { switchTab("route"); journey.goTo(id); };
+  const goStation = (id) => { closeHistory(); switchTab("route"); journey.goTo(id); };
   function renderHistory() {
     const cur = H.editions.find((e) => e.current) || H.editions[0];
     const past = H.editions.filter((e) => !e.current);
@@ -270,7 +279,7 @@
     const tlList = el("ol", { class: "tl" });
     const fillTimeline = (dec) => tlList.replaceChildren(...H.timeline.filter((x) => dec == null || Math.floor(x.y / 10) * 10 === dec).map((x) => {
       const p = x.point && points.find((q) => q.id === x.point);
-      return el("li", { class: "tl-item" + (x.race ? " is-race" : "") }, [
+      return el("li", { class: "tl-item" + (x.race ? " is-race" : ""), "data-year": String(x.y) }, [
         el("span", { class: "tl-year", text: String(x.y) }),
         el("div", { class: "tl-body" }, [
           el("p", { text: x.t }),
@@ -316,11 +325,9 @@
           el("span", { text: "比赛当天在这里滚动更新现场图文，需接入主办方新闻源。" }),
         ]),
       ]),
-      section("hx-merch", "纪念文创", "「追光五十年」系列", [
-        el("div", { class: "hx-merch" }, H.merch.items.map((m) => el("div", { class: "hx-merch-item" }, [
-          el("span", { class: "hx-merch-size", text: m.size }), el("b", { text: m.name }), el("span", { text: m.text }),
-        ]))),
-        el("p", { class: "hint", text: H.merch.where }),
+      el("button", { type: "button", class: "hx-card hx-link", onclick: () => { closeHistory(); switchTab("merch"); } }, [
+        el("b", { text: "看「追光五十年」纪念文创 →" }),
+        el("span", { text: "绘本、宣纸卷轴、徽章、帆布袋，还能用你的形象定制" }),
       ]),
       section("hx-next", "展望", null, [
         el("div", { class: "hx-card hx-next" }, [
@@ -331,10 +338,177 @@
       ]),
     );
   }
-  function openHistory(sectionId) {
-    switchTab("history");
-    const t = sectionId && $(sectionId);
+  // year：滚到时间轴里那一年（时间轴被年代筛选过时先切回「全部」）
+  function openHistory(sectionId, year) {
+    switchTab("route");
+    $("historyPanel").hidden = false;
+    $("view-route").classList.add("has-history");
+    const yearSel = `#historyBody .tl-item[data-year="${year}"]`;
+    if (year && !document.querySelector(yearSel)) document.querySelector("#historyBody .tl-filter .chip").click();
+    const t = (year && document.querySelector(yearSel)) || (sectionId && $(sectionId));
     if (t) requestAnimationFrame(() => t.scrollIntoView({ behavior: "smooth", block: "start" }));
+    else $("historyBody").scrollTop = 0;
+  }
+  function closeHistory() {
+    $("historyPanel").hidden = true;
+    $("view-route").classList.remove("has-history");
+  }
+  $("historyOpen").addEventListener("click", () => { if (!$("sheet").hidden) closeSheet(); openHistory(); });
+  $("historyClose").addEventListener("click", closeHistory);
+
+  // ---------- 文创（第三板块）：产品网格、详情弹层、用我的形象定制 ----------
+  const M = D.merch;
+  const SCROLL_IMG = "assets/merch/scroll.jpg", SCROLL_RATIO = 5901 / 600; // 长卷压缩横条的宽高比
+  const glyphLit = (g) => points.some((p) => p.glyph === g && state.checked[p.id]);
+  const avatarImg = (cls) => state.avatar ? el("img", { class: cls, src: state.avatar, alt: "我的形象" }) : null;
+  // 效果图：用 CSS/SVG 拼，不画写实照片。opt.big 用于详情弹层，opt.me 叠上用户形象
+  const MOCKS = {
+    // 绘本：长卷切成几页，折起来是手风琴，点一下展开
+    book(opt) {
+      const n = opt.big ? 8 : 6, h = opt.big ? 150 : 84, w = Math.round(h * SCROLL_RATIO / n);
+      const book = el("div", { class: "mk-book", style: `--h:${h}px;--w:${w}px` }, Array.from({ length: n }, (_, i) =>
+        el("span", { class: "mk-page", style: `background-image:url(${SCROLL_IMG});background-size:auto ${h}px;background-position:${-i * w}px 0` })));
+      if (opt.big) {
+        const wrap = el("div", { class: "mk-book-wrap" }, [book]);
+        const btn = el("button", { type: "button", class: "btn btn-ghost btn-sm", text: "展开绘本", onclick: () => {
+          const open = book.classList.toggle("is-open");
+          btn.textContent = open ? "折起来" : "展开绘本";
+          if (!open) wrap.scrollLeft = 0;
+        } });
+        return el("div", { class: "mk-stage" }, [wrap, btn]);
+      }
+      return book;
+    },
+    // 卷轴：两端木轴，中间长卷横向展开
+    scroll(opt) {
+      const sc = el("div", { class: "mk-scroll" + (opt.big ? " is-big" : "") }, [
+        el("span", { class: "mk-rod" }),
+        el("span", { class: "mk-paper", style: `background-image:url(${SCROLL_IMG})` }),
+        el("span", { class: "mk-rod" }),
+      ]);
+      if (opt.big) {
+        const btn = el("button", { type: "button", class: "btn btn-ghost btn-sm", text: "展开卷轴", onclick: () => {
+          const open = sc.classList.toggle("is-open");
+          btn.textContent = open ? "卷起来" : "展开卷轴";
+        } });
+        return el("div", { class: "mk-stage" }, [sc, btn]);
+      }
+      return sc;
+    },
+    // 徽章：追光仔 + 「光芯屏端网」，已打卡点亮的字高亮
+    badge(opt) {
+      if (opt.me) return el("div", { class: "mk-badges is-me" }, [
+        el("span", { class: "mk-badge is-lit mk-badge-me" }, [avatarImg("mk-me-img") || "?", el("i", { text: "追光五十年" })]),
+        el("span", { class: "mk-me-name", text: state.nickname }),
+      ]);
+      const glyphs = opt.big ? GLYPHS : GLYPHS.slice(0, 3);
+      return el("div", { class: "mk-badges" }, [
+        el("span", { class: "mk-badge is-lit mk-badge-mascot" }, [window.GGM_MASCOT.html("cheer", opt.big ? 56 : 40)]),
+        ...glyphs.map((g) => el("span", { class: "mk-badge" + (glyphLit(g) ? " is-lit" : ""), text: g, title: glyphLit(g) ? "已点亮" : "打卡后点亮" })),
+      ]);
+    },
+    // 帆布袋：印长卷局部，定制时印用户形象和昵称
+    bag(opt) {
+      const print = opt.me
+        ? el("span", { class: "mk-print is-me" }, [avatarImg("mk-me-img"), el("b", { text: state.nickname }), el("small", { text: "追光五十年 · 42.195" })])
+        : el("span", { class: "mk-print", style: `background-image:url(${SCROLL_IMG})` });
+      return el("div", { class: "mk-bag" }, [el("span", { class: "mk-handle" }), el("span", { class: "mk-tote" }, [print])]);
+    },
+    // 跑者卡：复用启动页 .nfc-card 的样式
+    card(opt) {
+      return el("div", { class: "nfc-card mk-card" }, [
+        el("div", { class: "nfc-card-top" }, [el("span", { class: "nfc-logo", text: "GGM" }), opt.me ? avatarImg("mk-card-me") : null].filter(Boolean)),
+        el("div", { class: "nfc-card-km" }, ["42.195", el("small", { text: "KM" })]),
+        el("div", { class: "nfc-card-foot", text: opt.me ? `${state.nickname} · ${state.card || "GGM-2026-0000"}` : "OPTICS VALLEY MARATHON · 1976–2026" }),
+      ]);
+    },
+  };
+  const mockOf = (m, opt) => m.photo ? el("img", { class: "mk-photo", src: m.photo, alt: m.name }) : MOCKS[m.mock](opt || {});
+  const mockTag = (m) => el("span", { class: "mx-tag", text: m.photo ? "实拍" : m.real ? "效果图" : "示意" });
+
+  const CUSTOM = M.items.filter((m) => m.custom);
+  let customPick = "card";
+  function renderMerch() {
+    const section = (id, title, sub, children) => el("section", { class: "hx-section", id }, [
+      el("div", { class: "hx-head" }, [el("h2", { class: "section-h", text: title }), sub ? el("span", { class: "hx-sub", text: sub }) : null].filter(Boolean)),
+      ...children,
+    ]);
+    $("merchBody").replaceChildren(
+      el("div", { class: "mx-hero" }, [
+        el("p", { class: "eyebrow", text: "2026 光谷马拉松 · 纪念文创" }),
+        el("h1", { class: "mx-title" }, ["追光五十年", el("br"), "纪念文创"]),
+        el("p", { class: "mx-slogan", text: `「${M.slogan}」` }),
+        el("span", { class: "mx-hero-strip", style: `background-image:url(${SCROLL_IMG})` }),
+      ]),
+      el("div", { class: "mx-grid" }, M.items.map((m) => el("button", { type: "button", class: "mx-card mx-is-" + m.id, onclick: () => openMerch(m.id) }, [
+        el("span", { class: "mx-art" }, [mockOf(m), mockTag(m)]),
+        el("span", { class: "mx-info" }, [
+          el("span", { class: "mx-size", text: m.size }),
+          el("b", { text: m.name }),
+          el("span", { class: "mx-text", text: m.text }),
+        ]),
+      ]))),
+      section("mx-custom", "用我的形象定制", null, [renderCustom()]),
+      section("mx-where", "在哪里买", null, [
+        el("ul", { class: "mx-where" }, M.where.map(([k, v]) => el("li", null, [el("b", { text: k }), el("span", { text: v })]))),
+        el("button", { type: "button", class: "btn btn-primary btn-block", text: "进入线上商城", onclick: () => toast("线上商城链接待主办方提供（演示）") }),
+      ]),
+      el("p", { class: "hint", text: M.source }),
+    );
+  }
+  function renderCustom() {
+    const box = el("div", { class: "mx-custom" });
+    const fill = () => {
+      const m = CUSTOM.find((x) => x.id === customPick) || CUSTOM[0];
+      box.replaceChildren(
+        el("div", { class: "chips mx-pick" }, CUSTOM.map((x) => el("button", {
+          type: "button", class: "chip" + (x.id === m.id ? " is-on" : ""), text: x.name, onclick: () => { customPick = x.id; fill(); },
+        }))),
+        el("div", { class: "mx-preview" }, [MOCKS[m.mock]({ me: true, big: true }), el("span", { class: "mx-tag", text: "效果图" })]),
+        state.avatar
+          ? el("div", { class: "mx-custom-foot" }, [
+            el("p", { class: "hint", text: state.persona ? `印上「${state.persona.name}」，昵称和卡号随「我的」页实时更新。` : "昵称、卡号和形象随「我的」页实时更新。" }),
+            el("button", { type: "button", class: "btn btn-primary btn-sm", text: "生成同款效果图", onclick: () => toast("已生成效果图（演示）；正式版在这里接定制下单") }),
+          ])
+          : el("div", { class: "mx-custom-foot" }, [
+            el("p", { class: "hint", text: "还没有你的形象。说出你的想法，追光仔帮你画一个专属角色，再印到文创上。" }),
+            el("button", { type: "button", class: "btn btn-primary btn-sm", text: "去生成我的角色", onclick: () => goGenerate("") }),
+          ]),
+      );
+    };
+    fill();
+    return box;
+  }
+  function openMerch(id) {
+    const m = M.items.find((x) => x.id === id);
+    if (!m) return;
+    $("merchSheetBody").replaceChildren(
+      el("div", { class: "sheet-head", "data-glyph": "光" }, [
+        el("div", null, [
+          el("p", { class: "eyebrow", text: "追光五十年 · 纪念文创" }),
+          el("h2", { class: "sheet-title", id: "merchTitle", text: m.name }),
+        ]),
+        el("button", { class: "sheet-close", type: "button", "aria-label": "关闭", text: "✕", onclick: closeMerch }),
+      ]),
+      el("div", { class: "mx-sheet-art" }, [mockOf(m, { big: true }), mockTag(m)]),
+      el("div", { class: "tags" }, [el("span", { class: "tag", text: "规格 " + m.size }), el("span", { class: "tag", text: m.real ? "来源：长江日报报道" : "示意，非报道中的售卖品" })]),
+      el("div", { class: "block" }, [el("p", { class: "block-h", text: "介绍" }), el("p", { text: m.text + m.detail })]),
+      el("div", { class: "block" }, [
+        el("p", { class: "block-h", text: "购买渠道" }),
+        el("ul", { class: "mx-where" }, M.where.map(([k, v]) => el("li", null, [el("b", { text: k }), el("span", { text: v })]))),
+      ]),
+      m.custom ? el("button", { type: "button", class: "btn btn-primary", text: "用我的形象定制", onclick: () => {
+        customPick = m.id; closeMerch(); renderMerch();
+        requestAnimationFrame(() => $("mx-custom").scrollIntoView({ behavior: "smooth", block: "start" }));
+      } }) : null,
+    );
+    $("merchSheet").hidden = false;
+    $("merchSheet").scrollTop = 0;
+  }
+  function closeMerch() { $("merchSheet").hidden = true; }
+  function openMerchTab(id) {
+    switchTab("merch");
+    if (id) openMerch(id);
   }
 
   // ---------- 我的 ----------
@@ -351,6 +525,9 @@
     const cs = $("cardStatus");
     cs.replaceChildren(state.card ? "● 跑者卡已绑定" : "○ 未绑定跑者卡");
     if (state.card) cs.append(el("span", { class: "card-no", text: state.card }));
+    const ps = $("persona");
+    ps.hidden = !state.persona;
+    if (state.persona) ps.replaceChildren(el("b", { text: state.persona.name }), el("span", { text: state.persona.bio }));
 
     const done = points.filter((p) => state.checked[p.id]);
     const furthest = done.reduce((m, p) => Math.max(m, p.km), 0);
@@ -482,7 +659,7 @@
     return c.toDataURL("image/jpeg", 0.85);
   }
 
-  // ---------- 不想上传照片：一句话生成 / 做题生成 ----------
+  // ---------- 不想上传照片：描述生成 / 做题生成 ----------
   const AV = window.GGM_AVATAR;
   function setLook(look) {
     state.look = AV.normalize(look);
@@ -492,6 +669,7 @@
     renderAvatars();
     renderQuiz();
     if (journey) journey.refresh();
+    if (!$("view-merch").hidden) renderMerch();
   }
   $("genTabs").addEventListener("click", (e) => {
     const b = e.target.closest(".gen-tab");
@@ -506,39 +684,129 @@
       el("span", { class: "quiz-q", text: q.q }),
       el("div", { class: "quiz-opts" }, q.opts.map(([v, label]) => el("button", {
         type: "button", class: "quiz-opt" + (state.look && cur[q.key] === v ? " is-on" : ""), text: label,
-        onclick: () => setLook({ ...cur, [q.key]: v }),
+        onclick: () => setLook({ ...cur, [q.key]: v }), // 保留 theme，只改这一项
       }))),
     ])));
   }
-  // 有大模型时让它把描述转成外观参数，否则用本地关键词规则
-  async function lookFromText(text) {
-    if (!aiReady) await initAI();
-    if (sampleFn) {
-      try {
-        const spec = AV.QUIZ.map((q) => `${q.key}: ${q.opts.map((o) => o[0] + "(" + o[1] + ")").join(" | ")}`).join("\n");
-        const res = await sampleFn(`把用户对自己样子的描述转成 JSON，只能用下面的字段和取值，没提到的字段不要输出，只输出 JSON。\n${spec}\n描述：${text}`, { modelTier: "quick", cache: false });
-        const m = /\{[\s\S]*\}/.exec(res.text || "");
-        if (m) {
-          const raw = JSON.parse(m[0]), look = AV.normalize(raw);
-          const hits = AV.QUIZ.filter((q) => raw[q.key] === look[q.key]).map((q) => q.opts.find((o) => o[0] === look[q.key])[1]);
-          return { look, hits };
-        }
-      } catch (e) { /* 失败就用本地规则 */ }
-    }
-    return AV.fromText(text);
-  }
-  $("lookForm").addEventListener("submit", async (e) => {
+  // ---------- 描述生成角色：说出想法 → 「正在画」→ 4 个候选 → 起名确认 ----------
+  const IDEAS = ["我是九峰山的芯片工程师，喜欢夜跑", "想当一名在光谷跑马拉松的宇航员", "穿汉服跑马拉松的女生", "一只爱跑步的光谷机器人", "华科学生，戴眼镜背书包", "追着光跑的小精灵"];
+  $("ideas").replaceChildren(...IDEAS.map((t) => el("button", { type: "button", class: "idea", text: t, onclick: () => { $("lookText").value = t; openGen(t); } })));
+  $("lookForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const text = $("lookText").value.trim();
-    if (!text) { $("lookHint").textContent = "先写一句，比如「短发、戴眼镜、穿蓝色跑衣」。"; return; }
-    $("lookHint").textContent = "生成中…";
-    const { look, hits } = await lookFromText(text);
-    setLook(look);
-    $("lookHint").textContent = hits.length
-      ? `认出了：${hits.join("、")}。去「线路」看看你在长卷里跑起来的样子。`
-      : "没认出具体特征，先给你一个默认形象，可以到「做题」里细调。";
-    toast("你的跑者形象已生成");
+    if (!text) { $("lookHint").textContent = "先写一句，或者点上面的示例想法。"; $("lookText").focus(); return; }
+    openGen(text);
   });
+  // 有大模型时让它按人设列表出 4 个候选（JSON），合法化后用；失败或不够就用本地 generate 补齐
+  async function genCandidates(text, seed) {
+    const local = AV.generate(text, 4, seed);
+    if (!aiReady) await initAI();
+    if (!sampleFn) return local;
+    try {
+      const spec = AV.QUIZ.map((q) => `${q.key}: ${q.opts.map((o) => o[0] + "(" + o[1] + ")").join(" | ")}`).join("\n");
+      const themes = AV.THEMES.map((t) => `${t.id}(${t.name})`).join(" | ");
+      const res = await sampleFn(`用户想在光谷马拉松小程序里生成一个卡通跑者角色。根据描述给出 4 个不同的候选，输出 JSON 数组，每项是 {"theme","look","name","bio"}，只输出 JSON。\n` +
+        `theme 只能取：${themes}，或空串（普通跑者）。第 1 个最贴合描述，其余在人设或外观上有变化。\nlook 只能用这些字段和取值：\n${spec}\n` +
+        `name 是角色名，格式「称号 · 昵称」，不超过 10 个字；bio 是一句人设，不超过 16 个字，可结合光谷和马拉松。\n描述：${text}`, { modelTier: "quick", cache: false });
+      const m = /\[[\s\S]*\]/.exec(res.text || "");
+      const arr = m ? JSON.parse(m[0]) : [];
+      const got = (Array.isArray(arr) ? arr : []).slice(0, 4).filter((c) => c && typeof c === "object").map((c, i) => ({
+        look: AV.normalize({ ...(c.look || {}), theme: c.theme, seed: seed + i }),
+        name: String(c.name || local[i].name).slice(0, 14),
+        bio: String(c.bio || local[i].bio).slice(0, 24),
+      }));
+      return got.concat(local.slice(got.length));
+    } catch (e) { return local; }
+  }
+  let gen = null; // 当前这一轮生成：{ text, seed, list, pick }
+  async function openGen(text) {
+    gen = { text, seed: Math.floor(Math.random() * 1e9), list: [], pick: -1 };
+    $("genPrompt").textContent = "「" + text + "」";
+    $("genLayer").hidden = false;
+    await drawRound();
+  }
+  // 「正在画」动画至少播 1.5 秒，和生成并行
+  const DRAW_STEPS = ["读懂你的想法…", "挑人设、配颜色…", "落笔画出 4 个候选…"];
+  async function drawRound() {
+    const round = gen;
+    const msg = el("p", { class: "gen-step", text: DRAW_STEPS[0] });
+    $("genBody").replaceChildren(el("div", { class: "gen-drawing" }, [
+      el("div", { class: "gen-easel" }, [window.GGM_MASCOT.html("point", 92), el("span", { class: "gen-pen" })]),
+      el("p", { class: "gen-drawing-t", text: "追光仔正在为你画像…" }),
+      msg,
+      el("div", { class: "gen-bar" }, [el("i")]),
+    ]));
+    let k = 0;
+    const tick = setInterval(() => { k = Math.min(k + 1, DRAW_STEPS.length - 1); msg.textContent = DRAW_STEPS[k]; }, 520);
+    const [list] = await Promise.all([genCandidates(round.text, round.seed), new Promise((r) => setTimeout(r, 1600))]);
+    clearInterval(tick);
+    if (gen !== round || $("genLayer").hidden) return; // 中途关掉或换了一轮
+    round.list = list;
+    round.pick = -1;
+    renderCands();
+  }
+  const themeName = (l) => (AV.THEMES.find((t) => t.id === l.theme) || { name: "追光跑者" }).name;
+  function renderCands() {
+    const go = el("button", { type: "button", class: "btn btn-primary", text: "就它了", disabled: "", onclick: () => renderConfirm() });
+    const grid = el("div", { class: "gen-grid" }, gen.list.map((c, i) => el("button", {
+      type: "button", class: "gen-cand", "aria-pressed": "false", style: `animation-delay:${i * 90}ms`,
+      onclick: (e) => {
+        gen.pick = i;
+        grid.querySelectorAll(".gen-cand").forEach((b) => { b.classList.toggle("is-on", b === e.currentTarget); b.setAttribute("aria-pressed", String(b === e.currentTarget)); });
+        go.disabled = false;
+      },
+    }, [
+      el("img", { src: AV.dataURL(c.look), alt: "" }),
+      el("span", { class: "gen-theme", text: themeName(c.look) }),
+      el("b", { text: c.name }),
+      el("span", { class: "gen-bio", text: c.bio }),
+    ])));
+    $("genBody").replaceChildren(
+      el("p", { class: "gen-tip", text: "挑一个最像你的，下一步可以改名字和人设。" }),
+      grid,
+      el("div", { class: "gen-actions" }, [
+        el("button", { type: "button", class: "btn btn-ghost", text: "换一批", onclick: () => { gen.seed += 4 + Math.floor(Math.random() * 1000); drawRound(); } }),
+        go,
+      ]),
+    );
+  }
+  function renderConfirm() {
+    const c = gen.list[gen.pick];
+    const name = el("input", { id: "genName", type: "text", maxlength: "14", value: c.name });
+    const bio = el("input", { id: "genBio", type: "text", maxlength: "24", value: c.bio });
+    const hero = el("div", { class: "jr-hero is-running" });
+    hero.innerHTML = AV.runner(c.look);
+    $("genBody").replaceChildren(
+      el("div", { class: "gen-confirm" }, [
+        el("div", { class: "gen-run" }, [hero, el("span", { class: "gen-road" })]),
+        el("div", { class: "field" }, [el("label", { for: "genName", text: "角色名字" }), name]),
+        el("div", { class: "field" }, [el("label", { for: "genBio", text: "一句人设" }), bio]),
+        el("p", { class: "hint", text: `人设：${themeName(c.look)}。确认后，长卷里换成你在跑，文创定制预览也会用上这个形象。` }),
+      ]),
+      el("div", { class: "gen-actions" }, [
+        el("button", { type: "button", class: "btn btn-ghost", text: "返回重选", onclick: renderCands }),
+        el("button", { type: "button", class: "btn btn-primary", text: "确认，用这个角色", onclick: () => {
+          state.persona = { name: name.value.trim() || c.name, bio: bio.value.trim() || c.bio };
+          setLook(c.look);
+          closeGen();
+          renderMe();
+          $("lookHint").textContent = `已生成「${state.persona.name}」。去「长卷」看看你跑起来的样子。`;
+          toast("角色已生成：" + state.persona.name);
+        } }),
+      ]),
+    );
+  }
+  function closeGen() { $("genLayer").hidden = true; gen = null; }
+  $("genClose").addEventListener("click", closeGen);
+  // 从其他地方（智能体、文创页）跳过来：切到「我的」的描述生成；带了描述就直接开画
+  function goGenerate(text) {
+    switchTab("me");
+    const tab = document.querySelector('.gen-tab[data-gen="text"]');
+    if (tab) tab.click();
+    $("lookText").value = text || "";
+    if (text) openGen(text);
+    else requestAnimationFrame(() => { $("lookText").scrollIntoView({ block: "center" }); $("lookText").focus(); });
+  }
 
   let resetArmed = false;
   $("resetBtn").addEventListener("click", () => {
@@ -558,7 +826,7 @@
   let sampleFn = null;
   let aiReady = false;
   const history = [];
-  const CHIPS = ["九峰山实验室是干什么的？", "附近哪里可以打篮球？", "什么是「追光五十年」？", "帮我分析一下我的成绩", "下一个该去哪个点位？", "全马跑进 4 小时要什么配速？", "赛前一天吃什么？", "第一次跑全马怎么准备？"];
+  const CHIPS = ["九峰山实验室是干什么的？", "帮我生成一个芯片工程师形象", "附近哪里可以打篮球？", "有什么纪念文创？", "什么是「追光五十年」？", "帮我分析一下我的成绩", "下一个该去哪个点位？", "全马跑进 4 小时要什么配速？", "赛前一天吃什么？", "第一次跑全马怎么准备？"];
 
   function setMode(text) { $("aiMode").textContent = text; }
 
@@ -599,8 +867,14 @@
     return best;
   }
   const LEISURE_ANY = /吃喝玩乐|休闲|好玩|去哪玩|周末去哪/;
-  const HISTORY_Q = /历届|往届|上一届|去年|回顾|大事记|哪一年|哪年|历史/;
+  const HISTORY_Q = /历届|往届|上一届|去年|回顾|大事记|哪一年|哪年|历史|(19[7-9]\d|20[0-2]\d)\s*年(发生|有什么|有啥|干了)/;
+  const YEAR_Q = /(19[7-9]\d|20[0-2]\d)\s*年/;
   const MERCH_Q = /文创|绘本|卷轴|纪念品|周边|徽章|帆布袋/;
+  const MERCH_ITEM = { book: /绘本/, scroll: /卷轴/, badge: /徽章/, bag: /帆布袋|袋子/, card: /跑者卡|NFC ?卡/ };
+  const findMerch = (q) => D.merch.items.find((m) => MERCH_ITEM[m.id] && MERCH_ITEM[m.id].test(q));
+  const GEN_Q = /生成.*(形象|角色|人物)|帮我画|捏个|捏一个|我的角色/;
+  // 「帮我生成一个芯片工程师形象」→「芯片工程师」，用来预填描述
+  const genText = (q) => q.replace(/[？?！!。]/g, "").replace(/^(请|能不能|可以)?(帮我|给我|替我)?(生成|画|捏)(一个|一下|个)?/, "").replace(/(的)?(形象|角色|人物)(吧|呢)?$/, "").replace(/^我的$/, "").trim();
   function findLeisure(q, answer) {
     const named = LZ.spots.filter((s) => q.includes(plainName(s.name)) || (answer && answer.includes(plainName(s.name))));
     const cat = LZ.cats.find((c) => c.words.some((w) => q.includes(w)));
@@ -613,6 +887,7 @@
     return { cat: cat || (named[0] && LZ.cats.find((c) => c.id === named[0].cat)), list, any: LEISURE_ANY.test(q) };
   }
   function actionsFor(q, answer) {
+    if (GEN_Q.test(q)) { const t = genText(q); return [{ label: t ? `去生成「${t}」角色` : "去生成我的角色", run: () => goGenerate(t) }]; }
     const acts = [];
     // 问的是文创、历史时，回答里顺带提到的地名不算
     if (MERCH_Q.test(q) || HISTORY_Q.test(q)) answer = "";
@@ -626,8 +901,14 @@
       acts.push({ label: `在地图背面看「${plainName(s.name)}」`, run: () => { switchTab("route"); journey.showLeisure({ cat: s.cat, code: s.code }); } });
     } else if (lz.cat) acts.push({ label: `翻到地图背面看「${lz.cat.name}」`, run: () => { switchTab("route"); journey.showLeisure({ cat: lz.cat.id }); } });
     else if (lz.any) acts.push({ label: "翻到地图背面看吃喝玩乐", run: () => { switchTab("route"); journey.showLeisure(); } });
-    if (HISTORY_Q.test(q)) acts.push({ label: "去看历届回顾", run: () => openHistory(/历届|往届|上一届|去年/.test(q) ? "hx-editions" : "hx-timeline") });
-    if (MERCH_Q.test(q)) acts.push({ label: "看纪念文创", run: () => openHistory("hx-merch") });
+    if (MERCH_Q.test(q)) {
+      const m = findMerch(q);
+      acts.unshift(m ? { label: `看「${m.name}」`, run: () => openMerchTab(m.id) } : { label: "去文创页看看", run: () => openMerchTab() });
+    }
+    if (HISTORY_Q.test(q)) {
+      const past = /历届|往届|上一届|去年/.test(q), yr = YEAR_Q.exec(q);
+      acts.push({ label: past ? "打开历届回顾" : yr ? `在时间轴里看 ${yr[1]} 年` : "打开追光五十年", run: () => openHistory(past ? "hx-editions" : "hx-timeline", yr && yr[1]) });
+    }
     return acts.slice(0, 2);
   }
 
@@ -641,7 +922,7 @@
     const lines = points.map((p) =>
       `${p.idx + 1}. ${p.role ? p.role + "·" : ""}${p.name}（${p.chapter}）｜约 ${fmtKm(p.km)} km${p.confirmed ? "" : "（位置为示意，待确认）"}｜${p.tags.join("、")}｜${p.story}${p.milestones ? "｜大事记：" + p.milestones.map((m) => m.y + " " + m.t).join("；") : ""}${p.service ? "｜" + p.service : ""}｜${state.checked[p.id] ? "用户已打卡" : "用户未打卡"}`
     );
-    return `赛事：${r.edition} ${r.name}，主题「${r.theme}」，${r.date} 起跑，${r.runners}参赛，${r.category} ${r.distanceKm} km（另有半程），起点华中科技大学南大门，一路向东，终点未来科技城「马蹄莲」。\n主题故事：${r.story}\n长卷站点（线路页的横向长卷，按赛道里程排列）：\n${lines.join("\n")}\n长卷背面「光谷休闲指南」的地点（编号 名称）：\n${LZ.cats.map((c) => c.name + "：" + LZ.spots.filter((s) => s.cat === c.id).map((s) => s.code + " " + s.name).join("、")).join("\n")}\n追光五十年大事记：${H.timeline.map((x) => x.y + " " + x.t).join("；")}\n历届赛事：目前只有本届资料，往届资料还没录入。\n本届纪念文创：${H.merch.items.map((m) => m.name + "（" + m.size + "）").join("、")}；${H.merch.where}\n用户昵称；已打卡 ${checkedCount()}/${points.length}。\n用户的跑马记录：${recordsText() || "暂无"}`;
+    return `赛事：${r.edition} ${r.name}，主题「${r.theme}」，${r.date} 起跑，${r.runners}参赛，${r.category} ${r.distanceKm} km（另有半程），起点华中科技大学南大门，一路向东，终点未来科技城「马蹄莲」。\n主题故事：${r.story}\n长卷站点（「长卷」页的横向长卷，按赛道里程排列）：\n${lines.join("\n")}\n长卷背面「光谷休闲指南」的地点（编号 名称）：\n${LZ.cats.map((c) => c.name + "：" + LZ.spots.filter((s) => s.cat === c.id).map((s) => s.code + " " + s.name).join("、")).join("\n")}\n追光五十年大事记：${H.timeline.map((x) => x.y + " " + x.t).join("；")}\n历届赛事：目前只有本届资料，往届资料还没录入。\n本届纪念文创（「文创」页）：${D.merch.items.filter((m) => m.real).map((m) => m.name + "（" + m.size + "）").join("、")}；购买：${D.merch.where.map((w) => w[0] + "，" + w[1]).join("；")}；价格资料里没有。另有 NFC 跑者卡可印用户形象定制（示意，不是报道里的售卖品）。\n用户昵称：${state.nickname}${state.persona ? `；用户生成的角色「${state.persona.name}」，人设：${state.persona.bio}（人设类型：${themeName(AV.normalize(state.look))}）` : "；还没生成角色"}；已打卡 ${checkedCount()}/${points.length}。\n用户的跑马记录：${recordsText() || "暂无"}`;
   }
 
   function buildPrompt(q) {
@@ -652,6 +933,7 @@
       "能回答马拉松训练、装备、饮食、配速、伤病预防等常识，以及下方赛道与沿途企业信息；能根据用户的跑马记录分析成绩、给出建议。企业信息和标了示例的记录是演示数据，提到时说明是示例。",
       "中间点位的具体位置还是方案；被问到资料里没有的事实（具体企业、补给站位置、关门时间等）时，直接说「这部分资料还没录入」，不要编造。",
       "被问到某个地方在哪、是干什么的时，说清它是长卷第几站、在赛道约多少公里，或是长卷背面休闲指南里的哪个编号；界面会在你的回答下面自动加跳转按钮，不用教用户怎么操作。",
+      "用户想生成自己的角色或形象时，用一句话回应，界面会加一个去生成的按钮；问到纪念文创、历史时同样会加跳转按钮。用户有角色时，可以偶尔用角色的口吻打趣。",
       "涉及伤病或身体不适时，提醒就医。",
       "",
       "【赛道资料】",
@@ -665,6 +947,15 @@
 
   function localReply(q) {
     const r = D.race;
+    if (GEN_Q.test(q)) {
+      const t = genText(q);
+      return `好呀！${t ? `「${t}」听起来很酷，` : "说说你想成为什么样的跑者，"}点下面的按钮，我一次画 4 个候选给你挑，选好再起个名字。生成后长卷里就换成你在跑，文创也能印上你的形象。`;
+    }
+    if (MERCH_Q.test(q)) {
+      const m = findMerch(q);
+      if (m) return `「${m.name}」（${m.size}）：${m.text}${m.detail}\n购买：${D.merch.where.map((w) => w[0] + "，" + w[1]).join("；")}。`;
+      return `本届有「追光五十年」纪念文创：${D.merch.items.filter((x) => x.real).map((x) => `${x.name}（${x.size}）`).join("、")}。\n${D.merch.where.map((w) => w[0] + "：" + w[1]).join("\n")}\n在「文创」页还能把你的形象印到跑者卡、帆布袋、徽章上看效果。`;
+    }
     const hit = findPoint(q);
     if (hit) {
       const next = points[hit.idx + 1], last = hit.milestones && hit.milestones[hit.milestones.length - 1];
@@ -679,19 +970,17 @@
         list.slice(0, 5).map((s) => `${s.code} ${s.name}`).join("\n") + (list.length > 5 ? `\n……一共 ${list.length} 处` : "") +
         "\n跑完马拉松，正好在光谷逛逛。";
     }
-    if (MERCH_Q.test(q))
-      return `本届有「追光五十年」纪念文创：${H.merch.items.map((m) => `${m.name}（${m.size}）`).join("、")}。\n${H.merch.where}`;
     if (/历届|往届|上一届|去年/.test(q))
-      return `往届光谷马拉松的资料还没录进来，主办方提供后会在「回顾」页展示。本届是 ${H.editions[0].name}，${H.editions[0].date}，${H.editions[0].runners}参赛，主题「${H.editions[0].theme}」。`;
+      return `往届光谷马拉松的资料还没录进来，主办方提供后会在「长卷」页的「追光五十年」回顾里展示。本届是 ${H.editions[0].name}，${H.editions[0].date}，${H.editions[0].runners}参赛，主题「${H.editions[0].theme}」。`;
     const yr = /(19[7-9]\d|20[0-2]\d)\s*年/.exec(q);
     const yrItems = yr ? H.timeline.filter((x) => x.y === +yr[1]) : [];
     if (yrItems.length) return `${yr[1]} 年：${yrItems.map((x) => x.t).join("；")}。`;
     if (/大事记|历史|回顾/.test(q))
-      return `光谷五十年，从 1976 年第一根光纤，到 1984 年 5 个人的规划办公室，2001 年「武汉·中国光谷」获批，2010 年扩到 518 平方公里，再到今天的「光芯屏端网」万亿级产业。完整的时间轴在「回顾」页。`;
+      return `光谷五十年，从 1976 年第一根光纤，到 1984 年 5 个人的规划办公室，2001 年「武汉·中国光谷」获批，2010 年扩到 518 平方公里，再到今天的「光芯屏端网」万亿级产业。完整的时间轴在「长卷」页右上角的「追光五十年」里。`;
     if (/追光|五十年|50年|故事|光芯屏端网/.test(q))
       return r.story + "\n这次赛道上的「光、芯、屏、端、网」五站，就是按这条产业链设计的，集齐有专属徽章。";
     if (/多长|全程|线路|路线|赛道|起点|终点|从哪/.test(q))
-      return `${r.edition} ${r.name}${r.date.slice(5, 10).replace("-", " 月 ")} 日早上 8 点起跑，${r.runners}参赛。全程 ${r.distanceKm} km，从${points[0].name}出发，一路向东，终点是${points[points.length - 1].name}。沿途 ${points.length} 个打卡点位，去「线路」页可以看到每一站。`;
+      return `${r.edition} ${r.name}${r.date.slice(5, 10).replace("-", " 月 ")} 日早上 8 点起跑，${r.runners}参赛。全程 ${r.distanceKm} km，从${points[0].name}出发，一路向东，终点是${points[points.length - 1].name}。沿途 ${points.length} 个打卡点位，去「长卷」页可以看到每一站。`;
     if (/记录|成绩|PB|最好|分析/.test(q)) {
       if (!state.records.length) return "你还没有跑马记录。去「我的」页点「添加记录」，把比赛成绩录进来，我就能帮你分析。";
       const pb = bestIds();

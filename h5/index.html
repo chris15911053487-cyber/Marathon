@@ -51,10 +51,23 @@
       </form>
     </section>
 
-    <!-- 线路 -->
+    <!-- 长卷 -->
     <section class="view view-route" id="view-route" data-view="route" hidden>
       <!-- 长卷（正面）+ 光谷休闲指南（背面），由 journey.js 画 -->
       <div class="journey" id="journey"></div>
+      <!-- 回顾入口：属于 app 层，嵌在长卷 HUD 的右侧 -->
+      <button type="button" class="hx-open" id="historyOpen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>追光<br>五十年</span>
+      </button>
+      <!-- 回顾面板：本届、历届、追光五十年、报道、展望，由 app.js 的 renderHistory 填充 -->
+      <section class="hx-panel" id="historyPanel" hidden role="dialog" aria-labelledby="historyTitle">
+        <header class="hx-panel-head">
+          <div><div class="topbar-title" id="historyTitle">回顾</div><div class="topbar-sub">本届 · 历届 · 追光五十年</div></div>
+          <button type="button" class="hx-close" id="historyClose" aria-label="关闭回顾">✕</button>
+        </header>
+        <div class="scroll history-scroll" id="historyBody"></div>
+      </section>
       <!-- 点位详情底部弹层（放在线路页内，不盖住 Tab 栏） -->
       <section class="sheet" id="sheet" hidden role="dialog" aria-labelledby="sheetTitle">
         <div class="sheet-grip"></div>
@@ -62,10 +75,13 @@
       </section>
     </section>
 
-    <!-- 回顾：本届、历届、追光五十年、报道、文创，由 app.js 的 renderHistory 填充 -->
-    <section class="view view-history" id="view-history" data-view="history" hidden>
-      <header class="topbar"><div class="topbar-title">回顾</div></header>
-      <div class="scroll history-scroll" id="historyBody"></div>
+    <!-- 文创（第三板块）：由 app.js 的 renderMerch 填充 -->
+    <section class="view view-merch" id="view-merch" data-view="merch" hidden>
+      <div class="scroll merch-scroll" id="merchBody"></div>
+      <section class="sheet" id="merchSheet" hidden role="dialog" aria-labelledby="merchTitle">
+        <div class="sheet-grip"></div>
+        <div class="sheet-body" id="merchSheetBody"></div>
+      </section>
     </section>
 
     <!-- 我的 -->
@@ -79,12 +95,13 @@
               <label class="sr-only" for="nickname">昵称</label>
               <input class="nickname" id="nickname" type="text" maxlength="12">
               <div class="card-status" id="cardStatus"></div>
+              <div class="persona" id="persona" hidden></div>
             </div>
           </div>
           <div class="avatar-gen">
             <div class="gen-tabs" id="genTabs" role="tablist" aria-label="生成形象的方式">
               <button type="button" role="tab" class="gen-tab is-on" data-gen="photo" aria-selected="true">拍照</button>
-              <button type="button" role="tab" class="gen-tab" data-gen="text" aria-selected="false">一句话</button>
+              <button type="button" role="tab" class="gen-tab" data-gen="text" aria-selected="false">描述生成</button>
               <button type="button" role="tab" class="gen-tab" data-gen="quiz" aria-selected="false">做题</button>
             </div>
             <div class="gen-pane" data-pane="photo">
@@ -94,11 +111,12 @@
             </div>
             <div class="gen-pane" data-pane="text" hidden>
               <form class="gen-text" id="lookForm">
-                <label class="sr-only" for="lookText">描述你的样子</label>
-                <input id="lookText" type="text" maxlength="60" autocomplete="off" placeholder="例如：马尾、戴墨镜、穿蓝色跑衣">
-                <button class="btn btn-primary btn-sm" type="submit">生成</button>
+                <label class="sr-only" for="lookText">描述你想要的角色</label>
+                <textarea id="lookText" rows="2" maxlength="80" placeholder="说说你想成为什么样的跑者，例如：我是九峰山的芯片工程师，戴眼镜，喜欢夜跑"></textarea>
+                <div class="idea-chips" id="ideas"></div>
+                <button class="btn btn-primary btn-sm" type="submit">生成 4 个角色</button>
               </form>
-              <p class="hint" id="lookHint">不想上传照片？说说你的样子就行。</p>
+              <p class="hint" id="lookHint">不想上传照片？说出你的想法，追光仔帮你画 4 个候选。</p>
             </div>
             <div class="gen-pane" data-pane="quiz" hidden>
               <div class="quiz" id="quiz"></div>
@@ -159,11 +177,11 @@
     </button>
     <button type="button" data-tab="route" class="tab">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-5 5-4 5-9S5 6 9 4h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5" cy="20" r="1.6" fill="currentColor"/><circle cx="19" cy="4" r="1.6" fill="currentColor"/></svg>
-      <span>线路</span>
+      <span>长卷</span>
     </button>
-    <button type="button" data-tab="history" class="tab">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>回顾</span>
+    <button type="button" data-tab="merch" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>文创</span>
     </button>
     <button type="button" data-tab="me" class="tab">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -172,6 +190,15 @@
   </nav>
 
 
+
+  <!-- 描述生成角色：「正在画」动画 → 4 个候选 → 起名确认，由 app.js 的 openGen 控制 -->
+  <section class="gen-layer" id="genLayer" hidden role="dialog" aria-labelledby="genTitle">
+    <header class="gen-head">
+      <div><div class="topbar-title" id="genTitle">生成我的角色</div><div class="topbar-sub" id="genPrompt"></div></div>
+      <button type="button" class="hx-close" id="genClose" aria-label="关闭">✕</button>
+    </header>
+    <div class="gen-body" id="genBody"></div>
+  </section>
 
   <div class="celebrate" id="celebrate" hidden role="status"></div>
   <div class="toast" id="toast" hidden></div>
