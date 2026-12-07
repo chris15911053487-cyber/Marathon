@@ -325,8 +325,51 @@ button, input, select { font: inherit; color: inherit; }
 .hx-panel-head, .gen-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 12px; }
 .hx-close { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); font-size: 15px; }
 
+/* ---------- 产业：企业 / 政策发布 / 新闻报道 ---------- */
+.view-industry .topbar { padding-bottom: 8px; }
+.in-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 16px 12px; padding: 4px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.in-seg-btn { border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 700; padding: 8px 0; border-radius: 999px; cursor: pointer; }
+.in-seg-btn.is-on { background: var(--night); color: #fff; }
+.industry-scroll { display: flex; flex-direction: column; gap: 14px; }
+.industry-scroll > * { flex-shrink: 0; }
+.industry-scroll .chips { margin: 0 -16px; }
+.in-hero {
+  border-radius: 20px; padding: 16px 18px; color: var(--night-ink); display: flex; flex-direction: column; gap: 4px;
+  background: radial-gradient(90% 140% at 100% 0%, rgba(255, 122, 61, 0.5), transparent 60%), linear-gradient(160deg, #1c3a86, #0b1838 75%);
+  box-shadow: var(--shadow);
+}
+.in-hero .eyebrow { color: var(--gold); }
+.in-hero b { font-family: var(--font-display); font-size: 20px; font-weight: 900; line-height: 1.35; }
+.in-hero span { font-size: 13px; color: var(--night-muted); }
+.in-search { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 10px 16px; font-size: 14px; }
+.co-list { display: flex; flex-direction: column; gap: 10px; }
+.co-card {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left;
+  border: 0; cursor: pointer; padding: 12px 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); color: inherit;
+}
+.co-glyph {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 900; font-size: 20px; color: var(--night); background: radial-gradient(circle at 35% 30%, #fff3c9, var(--gold) 45%, #ff8a3d 100%);
+}
+.co-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.co-main b { font-size: 15px; }
+.co-main span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.co-cat { font-size: 11px !important; color: var(--glow) !important; font-weight: 700; }
+.pol-card { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.pol-card.is-sample { background: transparent; box-shadow: none; border: 1.5px dashed var(--line); }
+.pol-top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.pol-type { font-weight: 700; color: var(--glow); }
+.pol-card b { font-size: 15px; line-height: 1.45; }
+.pol-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+.pol-actions { display: flex; gap: 8px; }
+.view-industry .sheet { max-height: 82%; }
+
+/* 二级页（文创）顶栏的返回按钮 */
+.sub-topbar { justify-content: flex-start; }
+.back-btn { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); font-size: 22px; line-height: 1; }
+
 /* ---------- 文创 ---------- */
-.merch-scroll { display: flex; flex-direction: column; gap: 22px; padding-top: 12px; }
+.merch-scroll { display: flex; flex-direction: column; gap: 22px; padding-top: 4px; }
 .merch-scroll > * { flex-shrink: 0; }
 .mx-hero {
   position: relative; overflow: hidden; border-radius: 22px; padding: 20px 18px 74px; color: var(--night-ink);
@@ -540,6 +583,20 @@ button, input, select { font: inherit; color: inherit; }
 .quiz-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .quiz-opt { border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(11, 24, 56, 0.6); color: #fff; font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
 .quiz-opt.is-on { background: var(--gold); border-color: var(--gold); color: var(--night); font-weight: 700; }
+/* 青年活动 · 夜校 */
+.youth { display: flex; flex-direction: column; gap: 10px; }
+.youth-entry {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 16px;
+  background: var(--surface); box-shadow: var(--shadow-sm);
+}
+.youth-entry div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.youth-entry span { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.youth-entry .btn { flex: none; }
+.youth-courses { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.youth-course { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; border: 0; cursor: pointer; padding: 12px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-sm); color: inherit; }
+.youth-course i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--glow); }
+.youth-course b { font-size: 14px; }
+.youth-course span { font-size: 12px; color: var(--muted); line-height: 1.5; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .stat { background: var(--surface); border-radius: 16px; padding: 12px; min-width: 0; box-shadow: var(--shadow-sm); }
 .stat-val { font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }

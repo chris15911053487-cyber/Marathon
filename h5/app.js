@@ -47,6 +47,11 @@
     for (const k in attrs) n.setAttribute(k, attrs[k]);
     return n;
   }
+  // 带标题的分区：回顾面板、产业页、文创页共用
+  const section = (id, title, sub, children) => el("section", { class: "hx-section", id }, [
+    el("div", { class: "hx-head" }, [el("h2", { class: "section-h", text: title }), sub ? el("span", { class: "hx-sub", text: sub }) : null].filter(Boolean)),
+    ...children,
+  ]);
   let toastTimer;
   function toast(msg) {
     const t = $("toast");
@@ -86,20 +91,24 @@
   }
 
   // ---------- Tab ----------
+  // 文创不占 Tab，是「我的」下面的二级页
   function switchTab(name) {
+    const tab = name === "merch" ? "me" : name;
     document.querySelectorAll(".view").forEach((v) => (v.hidden = v.dataset.view !== name));
-    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === name));
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === tab));
     if (!$("sheet").hidden) closeSheet();
     if (!$("merchSheet").hidden) closeMerch();
+    if (!$("industrySheet").hidden) closeCompany();
     if (name === "me") renderMe();
     if (name === "merch") renderMerch();
+    if (name === "industry") renderIndustry();
   }
   $("tabbar").addEventListener("click", (e) => {
     const b = e.target.closest(".tab");
     if (b) switchTab(b.dataset.tab);
   });
 
-  // ---------- 长卷页：journey.js 画长卷（正面）和光谷休闲指南（背面） ----------
+  // ---------- 产业地图页：journey.js 画长卷（正面）和光谷休闲指南（背面）；大事记不上地图，只在回顾面板里 ----------
   let journey = null;
   function initJourney() {
     journey = window.GGM_JOURNEY.mount($("journey"), {
@@ -114,7 +123,8 @@
       runAsMe: () => state.runAsMe !== false,
       setRunAsMe: (v) => { state.runAsMe = v; save(); },
       avatarURL: () => state.avatar,
-      onYear: (y) => openHistory("hx-timeline", y),
+      frontName: "产业地图",
+      timeline: false,
     });
   }
 
@@ -165,6 +175,12 @@
         ]),
       ]),
       ...(done ? pointDetail(p) : [lockedPanel(p)]).filter(Boolean),
+      stationCompanies(p.id).length ? el("div", { class: "block" }, [
+        el("p", { class: "block-h", text: "这一站的光谷企业" }),
+        el("div", { class: "tags" }, stationCompanies(p.id).map((c) => el("button", {
+          type: "button", class: "chip chip-go", text: c.name + " →", onclick: () => { closeSheet(); openIndustry("co", { company: c.id }); },
+        }))),
+      ]) : null,
       el("div", { class: "sheet-actions" }, [
         el("button", {
           class: "btn " + (done ? "btn-ok" : "btn-primary"), type: "button", id: "checkinBtn",
@@ -233,6 +249,7 @@
     if (!$("genLayer").hidden) closeGen();
     else if (!$("sheet").hidden) closeSheet();
     else if (!$("merchSheet").hidden) closeMerch();
+    else if (!$("industrySheet").hidden) closeCompany();
     else if (!$("historyPanel").hidden) closeHistory();
   });
 
@@ -269,17 +286,12 @@
   // ---------- 回顾面板（长卷页里）：本届、历届、追光五十年、报道、展望 ----------
   const H = D.history;
   const goStation = (id) => { closeHistory(); switchTab("route"); journey.goTo(id); };
-  const goYearSign = (y) => { closeHistory(); switchTab("route"); journey.showYear(y); }; // 站点之间的年份小路标
-  // 大事记在长卷上的位置：point 指定的站点，或路牌上有这一年的站点
+  // 大事记对应的地图站点：point 指定的站点，或站点大事记里有这一年
   const stationOf = (x) => (x.point && points.find((q) => q.id === x.point)) || points.find((q) => (q.milestones || []).some((m) => +m.y === x.y));
   function renderHistory() {
     const cur = H.editions.find((e) => e.current) || H.editions[0];
     const past = H.editions.filter((e) => !e.current);
     const decades = [...new Set(H.timeline.map((x) => Math.floor(x.y / 10) * 10))];
-    const section = (id, title, sub, children) => el("section", { class: "hx-section", id }, [
-      el("div", { class: "hx-head" }, [el("h2", { class: "section-h", text: title }), sub ? el("span", { class: "hx-sub", text: sub }) : null].filter(Boolean)),
-      ...children,
-    ]);
     const tlList = el("ol", { class: "tl" });
     const fillTimeline = (dec) => tlList.replaceChildren(...H.timeline.filter((x) => dec == null || Math.floor(x.y / 10) * 10 === dec).map((x) => {
       const p = stationOf(x);
@@ -288,8 +300,7 @@
         el("div", { class: "tl-body" }, [
           el("p", { text: x.t }),
           x.img ? el("img", { src: `assets/journey/history/${x.img}.jpg`, alt: `${x.y} 年历史照片`, loading: "lazy" }) : null,
-          p ? el("button", { type: "button", class: "tl-go", text: `在长卷里看「${p.tag}」 →`, onclick: () => goStation(p.id) })
-            : x.km != null ? el("button", { type: "button", class: "tl-go", text: `在长卷 ${fmtKm(x.km)} km 路边看 →`, onclick: () => goYearSign(x.y) }) : null,
+          p ? el("button", { type: "button", class: "tl-go", text: `在产业地图上看「${p.tag}」 →`, onclick: () => goStation(p.id) }) : null,
         ].filter(Boolean)),
       ]);
     }));
@@ -306,7 +317,7 @@
         el("p", { class: "hx-meta", text: `${cur.date} · ${cur.runners}参赛` }),
         el("p", { class: "hx-meta", text: cur.route }),
         el("p", { class: "hx-note", text: cur.note }),
-        el("button", { type: "button", class: "btn btn-primary btn-sm", text: "在长卷里从头跑一遍", onclick: () => goStation("start") }),
+        el("button", { type: "button", class: "btn btn-primary btn-sm", text: "在产业地图上从头跑一遍", onclick: () => goStation("start") }),
       ]),
       section("hx-editions", "历届赛事", null, [
         ...past.map((e) => el("div", { class: "hx-card" }, [el("b", { text: e.name }), el("span", { text: [e.date, e.runners, e.theme].filter(Boolean).join(" · ") })])),
@@ -320,6 +331,9 @@
         el("p", { class: "hint", text: "资料来源：《追光 50 年》长卷" }),
       ]),
       section("hx-news", "新闻报道", null, [
+        el("button", { type: "button", class: "hx-card hx-link", onclick: () => { closeHistory(); openIndustry("news"); } }, [
+          el("b", { text: "全部新闻和产业快讯在「产业」页 →" }),
+        ]),
         ...H.news.map((n) => el("a", { class: "hx-news", href: n.url, target: "_blank", rel: "noopener" }, [
           el("span", { class: "hx-src", text: `${n.source} · ${n.date}` }),
           el("b", { text: n.title }),
@@ -434,10 +448,6 @@
   const CUSTOM = M.items.filter((m) => m.custom);
   let customPick = "card";
   function renderMerch() {
-    const section = (id, title, sub, children) => el("section", { class: "hx-section", id }, [
-      el("div", { class: "hx-head" }, [el("h2", { class: "section-h", text: title }), sub ? el("span", { class: "hx-sub", text: sub }) : null].filter(Boolean)),
-      ...children,
-    ]);
     $("merchBody").replaceChildren(
       el("div", { class: "mx-hero" }, [
         el("p", { class: "eyebrow", text: "2026 光谷马拉松 · 纪念文创" }),
@@ -514,6 +524,177 @@
   function openMerchTab(id) {
     switchTab("merch");
     if (id) openMerch(id);
+  }
+
+  $("merchEntry").addEventListener("click", () => switchTab("merch"));
+  $("merchBack").addEventListener("click", () => switchTab("me"));
+
+  // ---------- 产业（第三板块）：企业、政策发布、新闻报道 ----------
+  const IN = D.industry;
+  const catOf = (c) => IN.cats.find((x) => x.id === c.cat);
+  const stationCompanies = (id) => IN.companies.filter((c) => catOf(c).point === id);
+  // 大事记里提到这家企业的条目
+  const coMilestones = (c) => H.timeline.filter((x) => c.keys.some((k) => x.t.includes(k)));
+  // 产业快讯：大事记里最近两年的产业条目，按分号拆成一条条
+  const industryNews = () => H.timeline.filter((x) => x.y >= 2025 && !x.race).flatMap((x) => x.t.split("；").map((t) => ({ y: x.y, t })));
+  // 企业动态：沿途站点的示例企业动态
+  const companyNews = () => points.filter((p) => p.company && p.news).flatMap((p) => p.news.map((n) => ({ ...n, who: p.company.name.replace(/^示例企业：/, "") })))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  let inSeg = "co", inCat = null, inQuery = "";
+  $("inSeg").addEventListener("click", (e) => {
+    const b = e.target.closest(".in-seg-btn");
+    if (b) { inSeg = b.dataset.seg; renderIndustry(); $("industryBody").scrollTop = 0; }
+  });
+  function renderIndustry() {
+    document.querySelectorAll(".in-seg-btn").forEach((b) => { const on = b.dataset.seg === inSeg; b.classList.toggle("is-on", on); b.setAttribute("aria-selected", String(on)); });
+    $("industryBody").replaceChildren(...(inSeg === "policy" ? renderPolicies() : inSeg === "news" ? renderNews() : renderCompanies()));
+  }
+  function renderCompanies() {
+    const list = el("div", { class: "co-list" });
+    const fill = () => {
+      const q = inQuery.trim();
+      const hits = IN.companies.filter((c) => (!inCat || c.cat === inCat) && (!q || (c.name + c.intro + catOf(c).name).includes(q)));
+      list.replaceChildren(...(hits.length ? hits.map((c) => el("button", { type: "button", class: "co-card", onclick: () => openCompany(c.id) }, [
+        el("span", { class: "co-glyph", text: catOf(c).glyph }),
+        el("span", { class: "co-main" }, [el("span", { class: "co-cat", text: catOf(c).name }), el("b", { text: c.name }), el("span", { text: c.intro })]),
+      ])) : [el("div", { class: "hx-empty" }, [el("b", { text: "没有找到" }), el("span", { text: "目前只收录了部分企业，完整名录接入后可搜索光谷全部企业。" })])]));
+    };
+    const search = el("input", { class: "in-search", type: "search", placeholder: "搜索企业、产业", value: inQuery, "aria-label": "搜索企业" });
+    search.addEventListener("input", () => { inQuery = search.value; fill(); });
+    const cats = el("div", { class: "chips" }, [null, ...IN.cats].map((c) => el("button", {
+      type: "button", class: "chip" + ((c ? c.id : null) === inCat ? " is-on" : ""), text: c ? c.name : "全部",
+      onclick: (e) => { inCat = c ? c.id : null; cats.querySelectorAll(".chip").forEach((x) => x.classList.toggle("is-on", x === e.currentTarget)); fill(); },
+    })));
+    fill();
+    return [
+      el("div", { class: "in-hero" }, [
+        el("p", { class: "eyebrow", text: "光 · 芯 · 屏 · 端 · 网" }),
+        el("b", { text: "从一根光纤，到万亿级产业集群" }),
+        el("span", { text: "2025 年湖北光电子信息产业规模达 1.13 万亿元；武汉集成电路产业规模首次突破千亿元。" }),
+      ]),
+      search, cats, list,
+      el("div", { class: "hx-empty" }, [
+        el("b", { text: "企业入驻与信息更新" }),
+        el("span", { text: "光谷企业可在后台提交介绍、动态和招聘信息，审核后在这里展示（正式版接入内容管理后台）。" }),
+      ]),
+      el("p", { class: "hint", text: IN.source }),
+    ];
+  }
+  function renderPolicies() {
+    return [
+      el("div", { class: "in-hero" }, [
+        el("p", { class: "eyebrow", text: "政策发布" }),
+        el("b", { text: "光谷企业政策，一处看全" }),
+        el("span", { text: "最新政策、申报通知和解读由发布单位在后台发布，置顶显示并推送提醒。" }),
+      ]),
+      ...IN.policies.map((x) => el("div", { class: "pol-card" + (x.sample ? " is-sample" : "") }, [
+        el("div", { class: "pol-top" }, [
+          el("span", { class: "pol-type", text: x.type }),
+          el("span", { text: x.sample ? "最新发布" : x.y + " 年" }),
+          x.sample ? el("span", { class: "sample-tag", text: "示例" }) : null,
+        ].filter(Boolean)),
+        el("b", { text: x.title }),
+        el("p", { text: x.text }),
+        el("div", { class: "pol-actions" }, [
+          x.sample
+            ? el("button", { type: "button", class: "btn btn-ghost btn-sm", text: "提醒我申报", onclick: () => toast("已设置提醒（演示）") })
+            : el("button", { type: "button", class: "btn btn-ghost btn-sm", text: "问问追光仔", onclick: () => { switchTab("chat"); ask(`${x.title}是什么政策？`); } }),
+        ]),
+      ])),
+      el("button", { type: "button", class: "btn btn-primary btn-block", text: "订阅政策提醒", onclick: () => toast("已订阅，有新政策发布时提醒你（演示）") }),
+      el("p", { class: "hint", text: "历年政策摘自《追光 50 年》长卷；标「示例」的是最新发布的展示样式。" }),
+    ];
+  }
+  function renderNews() {
+    return [
+      section("in-race-news", "赛事报道", null, [
+        ...H.news.map((n) => el("a", { class: "hx-news", href: n.url, target: "_blank", rel: "noopener" }, [
+          el("span", { class: "hx-src", text: `${n.source} · ${n.date}` }),
+          el("b", { text: n.title }),
+          el("span", { text: n.summary }),
+        ])),
+        el("div", { class: "hx-empty" }, [
+          el("b", { text: "赛事实时报道" }),
+          el("span", { text: "比赛当天在这里滚动更新现场图文，需接入主办方新闻源。" }),
+        ]),
+      ]),
+      section("in-flash", "产业快讯", "2025 — 2026", industryNews().map((n) => el("div", { class: "hx-card" }, [
+        el("span", { class: "hx-src", text: `${n.y} · 《追光 50 年》长卷` }),
+        el("b", { text: n.t }),
+      ]))),
+      section("in-co-news", "企业动态", null, [
+        ...companyNews().map((n) => el("div", { class: "hx-card" }, [
+          el("span", { class: "hx-src" }, [`${n.who} · ${n.date}`, " ", el("span", { class: "sample-tag", text: "示例" })]),
+          el("b", { text: n.text }),
+        ])),
+        el("p", { class: "hint", text: "企业动态由企业在后台更新，这里是示例。" }),
+      ]),
+    ];
+  }
+  function openCompany(id) {
+    const c = IN.companies.find((x) => x.id === id);
+    if (!c) return;
+    const cat = catOf(c), p = points.find((x) => x.id === cat.point), ms = coMilestones(c);
+    $("industrySheetBody").replaceChildren(
+      el("div", { class: "sheet-head", "data-glyph": cat.glyph }, [
+        el("div", null, [
+          el("p", { class: "eyebrow", text: "光谷产业 · " + cat.name }),
+          el("h2", { class: "sheet-title", id: "industryTitle", text: c.name }),
+        ]),
+        el("button", { class: "sheet-close", type: "button", "aria-label": "关闭", text: "✕", onclick: closeCompany }),
+      ]),
+      el("div", { class: "block" }, [el("p", { class: "block-h", text: "介绍" }), el("p", { text: c.intro })]),
+      ms.length ? el("div", { class: "block" }, [
+        el("p", { class: "block-h", text: "光谷大事记里的它" }),
+        ...ms.map((m) => el("div", { class: "year-row" }, [el("span", { class: "year-num", text: String(m.y) }), el("span", { text: m.t })])),
+      ]) : null,
+      el("div", { class: "hx-empty" }, [
+        el("b", { text: "企业动态" }),
+        el("span", { text: "由企业在后台更新，正式版显示在这里。" }),
+      ]),
+      el("p", { class: "hint", text: "介绍为公开信息摘要，待企业确认。" }),
+      el("div", { class: "sheet-actions" }, [
+        p ? el("button", { type: "button", class: "btn btn-primary", text: `在地图上看「${p.tag}」`, onclick: () => { closeCompany(); switchTab("route"); journey.goTo(p.id); } }) : null,
+        el("button", { type: "button", class: "btn btn-ghost", text: "问问追光仔", onclick: () => { closeCompany(); switchTab("chat"); ask(`介绍一下${c.name}`); } }),
+      ].filter(Boolean)),
+    );
+    $("industrySheet").hidden = false;
+    $("industrySheet").scrollTop = 0;
+  }
+  function closeCompany() { $("industrySheet").hidden = true; }
+  // 从智能体、地图跳过来：seg 选分页，opt.cat 筛产业，opt.company 打开企业
+  function openIndustry(seg, opt) {
+    opt = opt || {};
+    inSeg = seg || "co";
+    if (opt.cat !== undefined) { inCat = opt.cat; inQuery = ""; }
+    switchTab("industry");
+    $("industryBody").scrollTop = 0;
+    if (opt.company) openCompany(opt.company);
+  }
+
+  // ---------- 青年活动：武汉青年夜校 ----------
+  function renderYouth() {
+    const Y = D.youth;
+    $("youth").replaceChildren(
+      el("div", { class: "youth-entry" }, [
+        el("div", null, [el("b", { text: Y.name }), el("span", { text: Y.intro })]),
+        el("button", { type: "button", class: "btn btn-primary btn-sm", text: "去报名", onclick: () => openYouth() }),
+      ]),
+      el("div", { class: "youth-courses" }, Y.courses.map((c) => el("button", { type: "button", class: "youth-course", onclick: () => openYouth(c) }, [
+        el("i", { text: c.cat }), el("b", { text: c.name }), el("span", { text: c.text }),
+      ]))),
+      el("p", { class: "hint", text: "课程和报名以「武汉青年夜校」小程序为准。小程序上线后点按钮直接跳转；H5 里先复制小程序链接，到微信里打开。" }),
+    );
+  }
+  // H5 打不开小程序：复制短链，在微信里粘贴就能点开；正式版用 wx.navigateToMiniProgram({ shortLink })
+  function openYouth(c) {
+    const ok = () => toast(`${c ? "「" + c.name + "」：" : ""}已复制夜校小程序链接，到微信里粘贴打开`);
+    const fail = () => toast("正式版点这里直接跳转「武汉青年夜校」小程序（演示）");
+    try { navigator.clipboard.writeText(D.youth.link).then(ok, fail); } catch (e) { fail(); }
+  }
+  function goYouth() {
+    switchTab("me");
+    requestAnimationFrame(() => $("youth").scrollIntoView({ behavior: "smooth", block: "center" }));
   }
 
   // ---------- 我的 ----------
@@ -786,7 +967,7 @@
         el("div", { class: "gen-run" }, [hero, el("span", { class: "gen-road" })]),
         el("div", { class: "field" }, [el("label", { for: "genName", text: "角色名字" }), name]),
         el("div", { class: "field" }, [el("label", { for: "genBio", text: "一句人设" }), bio]),
-        el("p", { class: "hint", text: `人设：${themeName(c.look)}。确认后，长卷里换成你在跑，文创定制预览也会用上这个形象。` }),
+        el("p", { class: "hint", text: `人设：${themeName(c.look)}。确认后，产业地图里换成你在跑，文创定制预览也会用上这个形象。` }),
       ]),
       el("div", { class: "gen-actions" }, [
         el("button", { type: "button", class: "btn btn-ghost", text: "返回重选", onclick: renderCands }),
@@ -795,7 +976,7 @@
           setLook(c.look);
           closeGen();
           renderMe();
-          $("lookHint").textContent = `已生成「${state.persona.name}」。去「长卷」看看你跑起来的样子。`;
+          $("lookHint").textContent = `已生成「${state.persona.name}」。去「产业地图」看看你跑起来的样子。`;
           toast("角色已生成：" + state.persona.name);
         } }),
       ]),
@@ -831,7 +1012,7 @@
   let sampleFn = null;
   let aiReady = false;
   const history = [];
-  const CHIPS = ["九峰山实验室是干什么的？", "帮我生成一个芯片工程师形象", "附近哪里可以打篮球？", "有什么纪念文创？", "什么是「追光五十年」？", "帮我分析一下我的成绩", "下一个该去哪个点位？", "全马跑进 4 小时要什么配速？", "赛前一天吃什么？", "第一次跑全马怎么准备？"];
+  const CHIPS = ["九峰山实验室是干什么的？", "光谷有哪些芯片企业？", "光谷有什么产业政策？", "有什么新闻报道？", "光谷夜校有什么课？", "帮我生成一个芯片工程师形象", "附近哪里可以打篮球？", "什么是「追光五十年」？", "有什么纪念文创？", "帮我分析一下我的成绩", "全马跑进 4 小时要什么配速？", "第一次跑全马怎么准备？"];
 
   function setMode(text) { $("aiMode").textContent = text; }
 
@@ -852,7 +1033,7 @@
     return bubble;
   }
 
-  // 回答下面的跳转按钮：在长卷里跑到某一站，或翻到背面休闲指南看某个地点
+  // 回答下面的跳转按钮：在产业地图上跑到某一站，翻到背面休闲指南看某个地点，或去产业页、夜校
   function addActions(acts) {
     if (!acts.length) return;
     $("chatLog").append(el("div", { class: "msg-actions" }, acts.map((a) =>
@@ -860,7 +1041,7 @@
     $("chatLog").scrollTop = $("chatLog").scrollHeight;
   }
 
-  // ---------- 智能体「指位置」：认出长卷站点、休闲指南里的地点和类别 ----------
+  // ---------- 智能体「指位置」：认出地图站点、休闲指南里的地点和类别、企业 ----------
   const LZ = D.leisure;
   const plainName = (n) => n.replace(/（.*?）/g, "").replace(/\s/g, "");
   // 问题里可以用别称；从回答里认时只用 3 个字以上的词，免得「半程」「芯片」这类泛词误触发
@@ -878,6 +1059,17 @@
   const MERCH_ITEM = { book: /绘本/, scroll: /卷轴/, badge: /徽章/, bag: /帆布袋|袋子/, card: /跑者卡|NFC ?卡/ };
   const findMerch = (q) => D.merch.items.find((m) => MERCH_ITEM[m.id] && MERCH_ITEM[m.id].test(q));
   const GEN_Q = /生成.*(形象|角色|人物)|帮我画|捏个|捏一个|我的角色/;
+  const POLICY_Q = /政策|申报|补贴|扶持|人才计划|黄金十条|上市十条/;
+  const NEWS_Q = /新闻|报道|快讯|资讯/;
+  const COMPANY_Q = /企业|公司|名录/;
+  const YOUTH_Q = /夜校|青年活动|课程|上课/;
+  const IN_CAT = { light: /光通信|光纤|激光/, chip: /芯片|集成电路|半导体|存储/, screen: /显示|面板|屏/, device: /终端|手机/, net: /网络|算力|互联网|直播/, bio: /生物|医药|医疗/, lab: /实验室|科研|研究院/ };
+  const findInCat = (q) => D.industry.cats.find((c) => IN_CAT[c.id] && IN_CAT[c.id].test(q));
+  function findCompany(text) {
+    let best = null, len = 0;
+    D.industry.companies.forEach((c) => [c.name, ...c.keys].forEach((w) => { if (w.length > len && text.includes(w)) { best = c; len = w.length; } }));
+    return best;
+  }
   // 「帮我生成一个芯片工程师形象」→「芯片工程师」，用来预填描述
   const genText = (q) => q.replace(/[？?！!。]/g, "").replace(/^(请|能不能|可以)?(帮我|给我|替我)?(生成|画|捏)(一个|一下|个)?/, "").replace(/(的)?(形象|角色|人物)(吧|呢)?$/, "").replace(/^我的$/, "").trim();
   function findLeisure(q, answer) {
@@ -894,10 +1086,11 @@
   function actionsFor(q, answer) {
     if (GEN_Q.test(q)) { const t = genText(q); return [{ label: t ? `去生成「${t}」角色` : "去生成我的角色", run: () => goGenerate(t) }]; }
     const acts = [];
-    // 问的是文创、历史时，回答里顺带提到的地名不算
-    if (MERCH_Q.test(q) || HISTORY_Q.test(q)) answer = "";
+    // 问的是文创、历史、企业、政策、新闻、夜校时，回答里顺带提到的地名不算
+    const topic = [MERCH_Q, HISTORY_Q, POLICY_Q, NEWS_Q, COMPANY_Q, YOUTH_Q].some((r) => r.test(q));
+    if (topic) answer = "";
     const p = findPoint(q) || findPoint(answer || "", true);
-    if (p) acts.push({ label: `在长卷里看「${p.tag}」`, run: () => { switchTab("route"); journey.goTo(p.id); } });
+    if (p) acts.push({ label: `在地图上看「${p.tag}」`, run: () => { switchTab("route"); journey.goTo(p.id); } });
     // 认休闲地点前先去掉已认出的站点名，免得「九峰山实验室」又匹配到「九峰山（景区线）」
     const strip = (t) => (p ? [p.name, p.tag, ...(p.aliases || [])].sort((a, b) => b.length - a.length).reduce((x, w) => x.split(w).join(" "), t || "") : t || "");
     const lz = findLeisure(strip(q), strip(answer));
@@ -913,12 +1106,17 @@
     if (HISTORY_Q.test(q)) {
       const past = /历届|往届|上一届|去年/.test(q), yr = YEAR_Q.exec(q);
       acts.push({ label: past ? "打开历届回顾" : yr ? `在时间轴里看 ${yr[1]} 年` : "打开追光五十年", run: () => openHistory(past ? "hx-editions" : "hx-timeline", yr && yr[1]) });
-      // 这一年在长卷上的位置：站点路牌或路边年份小路标
+      // 这一年对应的地图站点
       const ent = yr && H.timeline.find((x) => x.y === +yr[1]);
       const sp = ent && stationOf(ent);
-      if (sp) acts.unshift({ label: `在长卷里看「${sp.tag}」`, run: () => goStation(sp.id) });
-      else if (ent && ent.km != null) acts.unshift({ label: `在长卷里看 ${ent.y} 年路标`, run: () => goYearSign(ent.y) });
+      if (sp) acts.unshift({ label: `在地图上看「${sp.tag}」`, run: () => goStation(sp.id) });
     }
+    const co = findCompany(q);
+    if (co) acts.unshift({ label: `看「${co.name}」`, run: () => openIndustry("co", { company: co.id }) });
+    else if (COMPANY_Q.test(q)) { const c = findInCat(q); acts.unshift({ label: c ? `看光谷${c.name}企业` : "去产业页看企业", run: () => openIndustry("co", { cat: c ? c.id : null }) }); }
+    if (POLICY_Q.test(q)) acts.unshift({ label: "看政策发布", run: () => openIndustry("policy") });
+    if (NEWS_Q.test(q)) acts.unshift({ label: "看新闻报道", run: () => openIndustry("news") });
+    if (YOUTH_Q.test(q)) acts.unshift({ label: "看青年夜校", run: goYouth });
     return acts.slice(0, 2);
   }
 
@@ -932,7 +1130,16 @@
     const lines = points.map((p) =>
       `${p.idx + 1}. ${p.role ? p.role + "·" : ""}${p.name}（${p.chapter}）｜约 ${fmtKm(p.km)} km${p.confirmed ? "" : "（位置为示意，待确认）"}｜${p.tags.join("、")}｜${p.story}${p.milestones ? "｜大事记：" + p.milestones.map((m) => m.y + " " + m.t).join("；") : ""}${p.service ? "｜" + p.service : ""}｜${state.checked[p.id] ? "用户已打卡" : "用户未打卡"}`
     );
-    return `赛事：${r.edition} ${r.name}，主题「${r.theme}」，${r.date} 起跑，${r.runners}参赛，${r.category} ${r.distanceKm} km（另有半程），起点华中科技大学南大门，一路向东，终点未来科技城「马蹄莲」。\n主题故事：${r.story}\n长卷站点（「长卷」页的横向长卷，按赛道里程排列）：\n${lines.join("\n")}\n长卷背面「光谷休闲指南」的地点（编号 名称）：\n${LZ.cats.map((c) => c.name + "：" + LZ.spots.filter((s) => s.cat === c.id).map((s) => s.code + " " + s.name).join("、")).join("\n")}\n追光五十年大事记：${H.timeline.map((x) => x.y + " " + x.t).join("；")}\n历届赛事：目前只有本届资料，往届资料还没录入。\n本届纪念文创（「文创」页）：${D.merch.items.filter((m) => m.real).map((m) => m.name + "（" + m.size + "）").join("、")}；购买：${D.merch.where.map((w) => w[0] + "，" + w[1]).join("；")}；价格资料里没有。另有 NFC 跑者卡可印用户形象定制（示意，不是报道里的售卖品）。\n用户昵称：${state.nickname}${state.persona ? `；用户生成的角色「${state.persona.name}」，人设：${state.persona.bio}（人设类型：${themeName(AV.normalize(state.look))}）` : "；还没生成角色"}；已打卡 ${checkedCount()}/${points.length}。\n用户的跑马记录：${recordsText() || "暂无"}`;
+    return `赛事：${r.edition} ${r.name}，主题「${r.theme}」，${r.date} 起跑，${r.runners}参赛，${r.category} ${r.distanceKm} km（另有半程），起点华中科技大学南大门，一路向东，终点未来科技城「马蹄莲」。\n主题故事：${r.story}\n产业地图站点（「产业地图」页的横向长卷，按赛道里程排列）：\n${lines.join("\n")}\n产业地图背面「光谷休闲指南」的地点（编号 名称）：\n${LZ.cats.map((c) => c.name + "：" + LZ.spots.filter((s) => s.cat === c.id).map((s) => s.code + " " + s.name).join("、")).join("\n")}\n追光五十年大事记：${H.timeline.map((x) => x.y + " " + x.t).join("；")}\n历届赛事：目前只有本届资料，往届资料还没录入。\n本届纪念文创（「我的」页里的纪念文创入口）：${D.merch.items.filter((m) => m.real).map((m) => m.name + "（" + m.size + "）").join("、")}；购买：${D.merch.where.map((w) => w[0] + "，" + w[1]).join("；")}；价格资料里没有。另有 NFC 跑者卡可印用户形象定制（示意，不是报道里的售卖品）。\n${industryText()}\n用户昵称：${state.nickname}${state.persona ? `；用户生成的角色「${state.persona.name}」，人设：${state.persona.bio}（人设类型：${themeName(AV.normalize(state.look))}）` : "；还没生成角色"}；已打卡 ${checkedCount()}/${points.length}。\n用户的跑马记录：${recordsText() || "暂无"}`;
+  }
+
+  // 产业页、新闻、夜校的资料
+  function industryText() {
+    const I = D.industry, Y = D.youth;
+    return `光谷企业名录（「产业」页，目前只收录了部分，完整名录待接入）：${I.companies.map((c) => `${c.name}（${catOf(c).name}）：${c.intro}`).join("；")}\n` +
+      `产业政策（「产业」页的「政策发布」）：${I.policies.filter((x) => !x.sample).map((x) => `${x.y} ${x.title}：${x.text}`).join("；")}；最新发布的政策需接入后台，现在没有资料。\n` +
+      `新闻报道（「产业」页的「新闻报道」）：${H.news.map((n) => `${n.source} ${n.date}《${n.title}》：${n.summary}`).join("；")}；产业快讯：${industryNews().map((n) => n.y + " " + n.t).join("；")}；企业动态是示例。\n` +
+      `青年活动（「我的」页）：${Y.name}，${Y.intro}具体课程和报名以「${Y.name}」小程序为准，这里没有真实课表。`;
   }
 
   function buildPrompt(q) {
@@ -942,8 +1149,8 @@
       "规则：用中文，口语、亲切、简短（一般不超过 150 字，不用 Markdown 标题和表格）；称呼用户为「你」，自称「我」。",
       "能回答马拉松训练、装备、饮食、配速、伤病预防等常识，以及下方赛道与沿途企业信息；能根据用户的跑马记录分析成绩、给出建议。企业信息和标了示例的记录是演示数据，提到时说明是示例。",
       "中间点位的具体位置还是方案；被问到资料里没有的事实（具体企业、补给站位置、关门时间等）时，直接说「这部分资料还没录入」，不要编造。",
-      "被问到某个地方在哪、是干什么的时，说清它是长卷第几站、在赛道约多少公里，或是长卷背面休闲指南里的哪个编号；界面会在你的回答下面自动加跳转按钮，不用教用户怎么操作。",
-      "用户想生成自己的角色或形象时，用一句话回应，界面会加一个去生成的按钮；问到纪念文创、历史时同样会加跳转按钮。用户有角色时，可以偶尔用角色的口吻打趣。",
+      "被问到某个地方在哪、是干什么的时，说清它是产业地图第几站、在赛道约多少公里，或是地图背面休闲指南里的哪个编号；界面会在你的回答下面自动加跳转按钮，不用教用户怎么操作。",
+      "用户想生成自己的角色或形象时，用一句话回应，界面会加一个去生成的按钮；问到纪念文创、历史、企业、政策、新闻、青年夜校时同样会加跳转按钮。用户有角色时，可以偶尔用角色的口吻打趣。",
       "涉及伤病或身体不适时，提醒就医。",
       "",
       "【赛道资料】",
@@ -959,38 +1166,60 @@
     const r = D.race;
     if (GEN_Q.test(q)) {
       const t = genText(q);
-      return `好呀！${t ? `「${t}」听起来很酷，` : "说说你想成为什么样的跑者，"}点下面的按钮，我一次画 4 个候选给你挑，选好再起个名字。生成后长卷里就换成你在跑，文创也能印上你的形象。`;
+      return `好呀！${t ? `「${t}」听起来很酷，` : "说说你想成为什么样的跑者，"}点下面的按钮，我一次画 4 个候选给你挑，选好再起个名字。生成后产业地图里就换成你在跑，文创也能印上你的形象。`;
     }
     if (MERCH_Q.test(q)) {
       const m = findMerch(q);
       if (m) return `「${m.name}」（${m.size}）：${m.text}${m.detail}\n购买：${D.merch.where.map((w) => w[0] + "，" + w[1]).join("；")}。`;
-      return `本届有「追光五十年」纪念文创：${D.merch.items.filter((x) => x.real).map((x) => `${x.name}（${x.size}）`).join("、")}。\n${D.merch.where.map((w) => w[0] + "：" + w[1]).join("\n")}\n在「文创」页还能把你的形象印到跑者卡、帆布袋、徽章上看效果。`;
+      return `本届有「追光五十年」纪念文创：${D.merch.items.filter((x) => x.real).map((x) => `${x.name}（${x.size}）`).join("、")}。\n${D.merch.where.map((w) => w[0] + "：" + w[1]).join("\n")}\n在「我的」页的纪念文创里，还能把你的形象印到跑者卡、帆布袋、徽章上看效果。`;
+    }
+    if (YOUTH_Q.test(q)) {
+      const Y = D.youth;
+      return `${Y.name}：${Y.intro}\n「我的」页里有夜校入口，课程和报名以夜校小程序为准。那里列的 ${Y.courses.length} 门是示例，比如${Y.courses.slice(0, 3).map((c) => "「" + c.name + "」").join("、")}。`;
+    }
+    if (POLICY_Q.test(q)) {
+      const list = D.industry.policies.filter((x) => !x.sample);
+      return `光谷历年的产业政策：\n${list.map((x) => `${x.y} 年 ${x.title}：${x.text}`).join("\n")}\n最新发布的政策会在「产业」页的「政策发布」里置顶，正式版由发布单位在后台维护。`;
+    }
+    if (NEWS_Q.test(q)) {
+      const n = H.news[0];
+      return `${n.source} ${n.date.slice(5).replace("-", " 月 ")} 日的报道《${n.title}》：${n.summary}\n产业快讯：\n${industryNews().slice(0, 4).map((x) => x.y + " " + x.t).join("\n")}\n都在「产业」页的「新闻报道」里。`;
+    }
+    const co = findCompany(q);
+    if (COMPANY_Q.test(q) && !co) {
+      const c = findInCat(q), list = D.industry.companies.filter((x) => !c || x.cat === c.id);
+      return `光谷${c ? c.name : ""}企业（目前收录 ${list.length} 家，完整名录待接入）：\n${list.map((x) => `${x.name}：${x.intro}`).join("\n")}`;
     }
     const hit = findPoint(q);
+    // 点名了企业：除非问的就是站点本身（站名或地标名，如「九峰山实验室」），否则按企业回答
+    if (co && !(hit && (q.includes(hit.tag) || q.includes(hit.name)))) {
+      const ms = coMilestones(co);
+      return `「${co.name}」（${catOf(co).name}）：${co.intro}` + (ms.length ? `\n光谷大事记里：\n${ms.map((m) => m.y + " " + m.t).join("\n")}` : "");
+    }
     if (hit) {
       const next = points[hit.idx + 1], last = hit.milestones && hit.milestones[hit.milestones.length - 1];
-      return `「${hit.name}」是长卷第 ${hit.idx + 1} 站「${hit.chapter}」，在赛道约 ${fmtKm(hit.km)} km 处${hit.confirmed ? "" : "（位置为示意）"}。\n${hit.story}` +
+      return `「${hit.name}」是产业地图第 ${hit.idx + 1} 站「${hit.chapter}」，在赛道约 ${fmtKm(hit.km)} km 处${hit.confirmed ? "" : "（位置为示意）"}。\n${hit.story}` +
         (last ? `\n${last.y} 年，${last.t}。` : "") +
         (next ? `\n从这里到下一站「${next.name}」还有约 ${fmtKm(next.km - hit.km)} km。` : "\n这里就是终点，恭喜你跑完五十年追光路！");
     }
     const lz = findLeisure(q);
     if (lz.list.length || lz.any) {
       const list = lz.list.length ? lz.list : LZ.spots;
-      return `${lz.cat ? `想去「${lz.cat.name}」，` : ""}长卷背面的光谷休闲指南里可以看看：\n` +
+      return `${lz.cat ? `想去「${lz.cat.name}」，` : ""}产业地图背面的光谷休闲指南里可以看看：\n` +
         list.slice(0, 5).map((s) => `${s.code} ${s.name}`).join("\n") + (list.length > 5 ? `\n……一共 ${list.length} 处` : "") +
         "\n跑完马拉松，正好在光谷逛逛。";
     }
     if (/历届|往届|上一届|去年/.test(q))
-      return `往届光谷马拉松的资料还没录进来，主办方提供后会在「长卷」页的「追光五十年」回顾里展示。本届是 ${H.editions[0].name}，${H.editions[0].date}，${H.editions[0].runners}参赛，主题「${H.editions[0].theme}」。`;
+      return `往届光谷马拉松的资料还没录进来，主办方提供后会在「产业地图」页的「追光五十年」回顾里展示。本届是 ${H.editions[0].name}，${H.editions[0].date}，${H.editions[0].runners}参赛，主题「${H.editions[0].theme}」。`;
     const yr = /(19[7-9]\d|20[0-2]\d)\s*年/.exec(q);
     const yrItems = yr ? H.timeline.filter((x) => x.y === +yr[1]) : [];
     if (yrItems.length) return `${yr[1]} 年：${yrItems.map((x) => x.t).join("；")}。`;
     if (/大事记|历史|回顾/.test(q))
-      return `光谷五十年，从 1976 年第一根光纤，到 1984 年 5 个人的规划办公室，2001 年「武汉·中国光谷」获批，2010 年扩到 518 平方公里，再到今天的「光芯屏端网」万亿级产业。完整的时间轴在「长卷」页右上角的「追光五十年」里。`;
+      return `光谷五十年，从 1976 年第一根光纤，到 1984 年 5 个人的规划办公室，2001 年「武汉·中国光谷」获批，2010 年扩到 518 平方公里，再到今天的「光芯屏端网」万亿级产业。完整的时间轴在「产业地图」页右上角的「追光五十年」里。`;
     if (/追光|五十年|50年|故事|光芯屏端网/.test(q))
       return r.story + "\n这次赛道上的「光、芯、屏、端、网」五站，就是按这条产业链设计的，集齐有专属徽章。";
     if (/多长|全程|线路|路线|赛道|起点|终点|从哪/.test(q))
-      return `${r.edition} ${r.name}${r.date.slice(5, 10).replace("-", " 月 ")} 日早上 8 点起跑，${r.runners}参赛。全程 ${r.distanceKm} km，从${points[0].name}出发，一路向东，终点是${points[points.length - 1].name}。沿途 ${points.length} 个打卡点位，去「长卷」页可以看到每一站。`;
+      return `${r.edition} ${r.name}${r.date.slice(5, 10).replace("-", " 月 ")} 日早上 8 点起跑，${r.runners}参赛。全程 ${r.distanceKm} km，从${points[0].name}出发，一路向东，终点是${points[points.length - 1].name}。沿途 ${points.length} 个打卡点位，去「产业地图」页可以看到每一站。`;
     if (/记录|成绩|PB|最好|分析/.test(q)) {
       if (!state.records.length) return "你还没有跑马记录。去「我的」页点「添加记录」，把比赛成绩录进来，我就能帮你分析。";
       const pb = bestIds();
@@ -1076,6 +1305,7 @@
   initMascotSpots();
   initJourney();
   renderHistory();
+  renderYouth();
   renderRoute();
   renderMe();
   initAI();

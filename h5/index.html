@@ -29,13 +29,13 @@
   </section>
 
   <main class="views" id="views">
-    <!-- 智能体 -->
+    <!-- 你问我答（智能体） -->
     <section class="view view-chat" id="view-chat" data-view="chat">
       <header class="chat-hero">
         <div class="chat-hero-top">
           <span class="avatar avatar-sm" id="chatAvatar"></span>
           <div>
-            <div class="topbar-title">马拉松世界的我</div>
+            <div class="topbar-title">你问我答</div>
             <div class="topbar-sub" id="aiMode">连接中…</div>
           </div>
         </div>
@@ -51,11 +51,11 @@
       </form>
     </section>
 
-    <!-- 长卷 -->
+    <!-- 产业地图（data-view 仍叫 route） -->
     <section class="view view-route" id="view-route" data-view="route" hidden>
-      <!-- 长卷（正面）+ 光谷休闲指南（背面），由 journey.js 画 -->
+      <!-- 产业地图（正面长卷）+ 光谷休闲指南（背面），由 journey.js 画 -->
       <div class="journey" id="journey"></div>
-      <!-- 回顾入口：属于 app 层，嵌在长卷 HUD 的右侧 -->
+      <!-- 回顾入口：属于 app 层，嵌在地图 HUD 的右侧 -->
       <button type="button" class="hx-open" id="historyOpen">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <span>追光<br>五十年</span>
@@ -75,8 +75,29 @@
       </section>
     </section>
 
-    <!-- 文创（第三板块）：由 app.js 的 renderMerch 填充 -->
+    <!-- 产业（第三板块）：企业、政策发布、新闻，由 app.js 的 renderIndustry 填充 -->
+    <section class="view view-industry" id="view-industry" data-view="industry" hidden>
+      <header class="topbar">
+        <div><div class="topbar-title">光谷产业</div><div class="topbar-sub">企业 · 政策发布 · 新闻报道</div></div>
+      </header>
+      <div class="in-seg" id="inSeg" role="tablist" aria-label="产业内容">
+        <button type="button" role="tab" class="in-seg-btn is-on" data-seg="co" aria-selected="true">企业</button>
+        <button type="button" role="tab" class="in-seg-btn" data-seg="policy" aria-selected="false">政策发布</button>
+        <button type="button" role="tab" class="in-seg-btn" data-seg="news" aria-selected="false">新闻报道</button>
+      </div>
+      <div class="scroll industry-scroll" id="industryBody"></div>
+      <section class="sheet" id="industrySheet" hidden role="dialog" aria-labelledby="industryTitle">
+        <div class="sheet-grip"></div>
+        <div class="sheet-body" id="industrySheetBody"></div>
+      </section>
+    </section>
+
+    <!-- 文创：不占 Tab，从「我的」页进入，由 app.js 的 renderMerch 填充 -->
     <section class="view view-merch" id="view-merch" data-view="merch" hidden>
+      <header class="topbar sub-topbar">
+        <button type="button" class="back-btn" id="merchBack" aria-label="返回我的">‹</button>
+        <div class="topbar-title">纪念文创</div>
+      </header>
       <div class="scroll merch-scroll" id="merchBody"></div>
       <section class="sheet" id="merchSheet" hidden role="dialog" aria-labelledby="merchTitle">
         <div class="sheet-grip"></div>
@@ -129,6 +150,18 @@
         <h2 class="section-h">成就徽章</h2>
         <div class="badges" id="badges"></div>
 
+        <!-- 青年活动：武汉青年夜校，由 app.js 的 renderYouth 填充 -->
+        <div class="section-row">
+          <h2 class="section-h">青年活动 · 夜校</h2>
+          <span class="sample-tag">课程为示例</span>
+        </div>
+        <div class="youth" id="youth"></div>
+
+        <button type="button" class="hx-card hx-link" id="merchEntry">
+          <b>追光五十年 · 纪念文创 →</b>
+          <span>绘本、宣纸卷轴、徽章、帆布袋，还能用你的形象定制</span>
+        </button>
+
         <div class="section-row">
           <h2 class="section-h">我的跑马记录 <span class="rec-count" id="recordsCount"></span></h2>
           <button class="btn btn-ghost btn-sm" id="addRecordBtn" type="button">添加记录</button>
@@ -173,15 +206,15 @@
   <nav class="tabbar" id="tabbar">
     <button type="button" data-tab="chat" class="tab is-active">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      <span>智能体</span>
+      <span>你问我答</span>
     </button>
     <button type="button" data-tab="route" class="tab">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-5 5-4 5-9S5 6 9 4h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5" cy="20" r="1.6" fill="currentColor"/><circle cx="19" cy="4" r="1.6" fill="currentColor"/></svg>
-      <span>长卷</span>
+      <span>产业地图</span>
     </button>
-    <button type="button" data-tab="merch" class="tab">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>文创</span>
+    <button type="button" data-tab="industry" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9l5 3V9l5 3V5h4v15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span>产业</span>
     </button>
     <button type="button" data-tab="me" class="tab">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>

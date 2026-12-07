@@ -14,6 +14,8 @@
 //   runner       () => 用户自己的跑步形象 SVG（avatar.js 的 runner），没有形象时返回 null
 //   runAsMe / setRunAsMe   读写「长卷里用我的形象跑」，配合 runner 使用；avatarURL () => 切换按钮上显示的头像
 //   onYear       (year) => 年份小路标卡片上点「在回顾里看」；不传则不显示这个按钮
+//   frontName    正面的叫法，显示在「↺ 回到…」按钮上，默认「长卷」
+//   timeline     false 时地图上不放大事记（站点路牌和年份小路标都不画），默认 true
 // 返回 { goTo(km|id), showYear(year), showLeisure({cat, code}), showScroll(), refresh() }
 (function () {
   "use strict";
@@ -136,7 +138,8 @@
   function mount(root, opt) {
     const D = opt.data, P = D.points, TOTAL = D.race.distanceKm, L = D.leisure;
     // 站点之间的年份小路标：大事记里没做成站点路牌的年份，data.js 里给了 km
-    const YM = ((D.history && D.history.timeline) || []).filter((x) => x.km != null).map((x) => ({ y: x.y, t: x.t, km: x.km }));
+    const TL = opt.timeline !== false;
+    const YM = (TL && D.history && D.history.timeline || []).filter((x) => x.km != null).map((x) => ({ y: x.y, t: x.t, km: x.km }));
     const app = typeof opt.isChecked === "function";
     const inset = opt.bottomInset || 0;
     root.classList.add("jr");
@@ -145,6 +148,7 @@
     const R = {};
     root.querySelectorAll("[data-r]").forEach((n) => (R[n.dataset.r] = n));
     if (!opt.onAsk) R.sAsk.hidden = true;
+    if (opt.frontName) R.backBtn.textContent = "↺ 回到" + opt.frontName;
 
     // 赛道折线：补齐拐点的里程
     const COURSE = D.course.map((p) => p.slice());
@@ -256,7 +260,7 @@
           mid += `<div class="jr-bld" data-bld="${i}" style="left:${x}px;top:${midBase - bh}px;height:${bh}px"><img src="assets/journey/${z.img}.png" alt=""></div>`;
           mid += `<div class="jr-tag" data-tag="${i}" style="left:${x}px;top:${midBase - bh - 34}px">${esc(z.tag)}</div>`;
         }
-        const ms = z.milestones || [];
+        const ms = TL ? z.milestones || [] : [];
         const cx = x + (W * 0.5 - HX);
         ms.forEach((m, k) => {
           const bx = cx + (k - (ms.length - 1) / 2) * bbGap;
@@ -531,7 +535,7 @@
       else if (auto) {
         const z = P[stopIdx];
         if (t < pauseUntil) v = 0;
-        else if (z && km >= z.km) { pauseUntil = t + STOP_MS + STOP_PER * (z.milestones || []).length; v = 0; km = z.km; stopIdx++; }
+        else if (z && km >= z.km) { pauseUntil = t + STOP_MS + STOP_PER * (TL ? (z.milestones || []).length : 0); v = 0; km = z.km; stopIdx++; }
         else {
           const target = AUTO_V * (z ? Math.max(0.3, Math.min(1, (z.km - km) / 0.4)) : 1); // 快到站时减速
           v += (target - v) * Math.min(1, dt * 2.5);
