@@ -37,7 +37,7 @@
           <div class="jr-card-mid"><h3 data-r="cTitle"></h3><div class="jr-stats" data-r="cStats"></div></div>
           <p data-r="cText" hidden></p>
         </div>
-        <div class="jr-controls">
+        <div class="jr-controls" data-r="ctrl">
           <button type="button" class="jr-btn primary" data-r="autoBtn" aria-pressed="false"></button>
           <button type="button" class="jr-btn" data-r="holdBtn">按住跑</button>
           <button type="button" class="jr-btn" data-r="resetBtn" aria-label="回到起点">${ICON.reset}</button>
@@ -552,7 +552,7 @@
     // ---------- 运动状态 ----------
     let km = 0, v = 0, auto = false, dragging = false, holding = false, lastX = 0, lastY = 0, orbT = 0, orbYaw = 0, orbPitch = 0, wheelUntil = 0, still = 0, finished = false;
     let stopIdx = 0, pauseUntil = 0, travel = null, zoneIdx = -2, countId = 0;
-    let phase = 0, hyaw = 0, cyaw = 0, snap = true, focus = 0, focusL = null, noFocus = false;
+    let phase = 0, hyaw = 0, cyaw = 0, snap = true, focus = 0, focusL = null, noFocus = false, viewDy = 0;
     const camPos = new TH.Vector3(), camLook = new TH.Vector3();
     const nextStop = () => { stopIdx = P.findIndex((z) => z.km > km + 0.01); if (stopIdx < 0) stopIdx = P.length; };
 
@@ -650,7 +650,7 @@
       focus += ((fl ? 1 : 0) - focus) * (snap ? 1 : 1 - Math.exp(-2.2 * dt));
       if (focus > 0.001 && focusL) {
         const lp = focusL.mesh.position, away = new TH.Vector3(rp.x - lp.x, 0, rp.z - lp.z).normalize();
-        const fPos = rp.clone().addScaledVector(away, 9).addScaledVector(t, -4); fPos.y = 4.4;
+        const fPos = rp.clone().addScaledVector(away, 12).addScaledVector(t, -5); fPos.y = 5;
         const fLook = new TH.Vector3(lp.x, focusL.H * 0.45, lp.z).lerp(new TH.Vector3(rp.x, 1.5, rp.z), 0.22); // 地标为主，追光仔留在画面前景
         wantPos.lerp(fPos, focus);
         wantLook.lerp(fLook, focus);
@@ -658,6 +658,11 @@
       const k = snap ? 1 : 1 - Math.exp(-7 * dt);
       camPos.lerp(wantPos, k); camLook.lerp(wantLook, k);
       camera.position.copy(camPos); camera.lookAt(camLook);
+      // 对着地标时，把画面中心挪到卡片下沿和底部按钮之间的空白处，地标和名牌不被卡片挡住
+      const top = R.card.classList.contains("show") ? R.card.offsetTop + R.card.offsetHeight : R.hud.offsetTop + R.hud.offsetHeight;
+      const wantDy = ((top + R.ctrl.offsetTop) / 2 - H / 2) * focus;
+      viewDy = snap ? wantDy : viewDy + (wantDy - viewDy) * (1 - Math.exp(-5 * dt));
+      if (Math.abs(viewDy) > 0.5) camera.setViewOffset(W, H, 0, -viewDy, W, H); else camera.clearViewOffset();
       snap = false;
 
       // 追光仔：沿赛道跑，停下来时转过身朝向镜头打招呼
