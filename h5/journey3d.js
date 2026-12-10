@@ -1,14 +1,13 @@
 // 「跑进光谷长卷」3D 版：镜头跟在追光仔身后，沿 data.js 的 course 赛道往前跑（Three.js）。
 // 独立演示页 journey3d.html 用；只在本地维护，原型里的产业地图 Tab 和 journey.js 都不动。
-// 数据同 2D 版：points（站点）/ course（赛道折线）/ history.timeline 里带 km 的年份小路标。
-// 样式复用 journey.css（HUD、区域卡片、年份卡片、按钮、开场页）。
+// 数据同 2D 版：points（站点）/ course（赛道折线）。不画大事记时间轴：甲方认为时间线不适合放在马拉松的路上。
+// 样式复用 journey.css（HUD、区域卡片、按钮、开场页）。
 //
 // opt:
 //   data         window.GGM_DATA
 //   standalone   true 时显示开场页、空格键自动跑
 //   bottomInset  底部被页面其他元素盖住的高度，按钮让位
-//   onYear       (year) => 年份小路标卡片上点「在回顾里看」；不传则不显示这个按钮
-// 返回 { goTo(km|站点id), showYear(年份), refresh() }
+// 返回 { goTo(km|站点id), refresh() }
 // 这一版不做：背面休闲指南、换成用户形象跑、打卡/详情/问追光仔回调（接口留着）。
 (function () {
   "use strict";
@@ -32,11 +31,6 @@
             <svg class="jr-minimap" data-r="minimap" aria-hidden="true"></svg>
             <div class="jr-mm-cap"><span>赛道示意 · 据官方赛道图</span><span data-r="zoneName"></span></div>
           </div>
-        </div>
-        <div class="jr-ymcard" data-r="ym" hidden aria-live="polite">
-          <button type="button" class="jr-x" data-r="ymX" aria-label="关闭">✕</button>
-          <b data-r="ymY"></b><span data-r="ymT"></span>
-          <button type="button" class="jr-ym-go" data-r="ymGo">在回顾里看 →</button>
         </div>
         <div class="jr-card" data-r="card" aria-live="polite">
           <div class="jr-card-top"><span data-r="cChapter"></span><span class="jr-chip" data-r="cChip"></span></div>
@@ -87,14 +81,13 @@
     root.classList.add("jr");
     root.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;line-height:1.8;font-size:14px">` +
       `<div>${esc(msg)}<br><a href="journey.html" style="color:#ffc65a;font-weight:700">改看 2D 版长卷 →</a></div></div>`;
-    return { goTo() {}, showYear() { return false; }, refresh() {} };
+    return { goTo() {}, refresh() {} };
   }
 
   function mount(root, opt) {
     const TH = window.THREE;
     if (!TH) return fail(root, "3D 组件没有加载出来（需要联网加载 Three.js）。");
     const D = opt.data, P = D.points, TOTAL = D.race.distanceKm;
-    const YM = ((D.history && D.history.timeline) || []).filter((x) => x.km != null).map((x) => ({ y: x.y, t: x.t, km: x.km }));
     root.classList.add("jr");
     root.style.setProperty("--jr-inset", (opt.bottomInset || 0) + "px");
     root.innerHTML = TEMPLATE + (opt.standalone ? INTRO : "");
@@ -365,7 +358,9 @@
         c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = 3; c.stroke();
         c.fillStyle = "#ffc65a"; c.beginPath(); c.arc(58, 56, 40, 0, 7); c.fill();
         c.fillStyle = "#2a1200"; c.font = `900 46px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(z.glyph, 58, 60);
-        c.fillStyle = "#fff"; c.font = `700 42px ${FONT}`; c.textAlign = "left"; c.fillText(z.tag, 112, 60, 270);
+        c.font = `700 42px ${FONT}`;
+        const fs = Math.min(42, Math.floor(42 * 270 / c.measureText(z.tag).width)); // 名字长就缩小字号，不压扁
+        c.fillStyle = "#fff"; c.font = `700 ${fs}px ${FONT}`; c.textAlign = "left"; c.fillText(z.tag, 112, 60);
       });
       const s = new TH.Sprite(new TH.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
       const w = big ? 8.4 : 6.6;
@@ -407,25 +402,6 @@
       const s = tagSprite(z, false);
       s.position.set(p.x, 3.6, p.z);
       scene.add(s);
-    });
-
-    // ---------- 年份小路标 ----------
-    const ymTex = (lit, y) => canvasTex(256, 128, (c) => {
-      c.fillStyle = lit ? "#ff9a3d" : "rgba(40,52,84,0.9)"; roundRect(c, 10, 22, 236, 84, 22); c.fill();
-      c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = 4; c.stroke();
-      c.fillStyle = lit ? "#2a1200" : "#dfe6f7"; c.font = `700 62px "Barlow Condensed","Arial Narrow",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(y, 128, 66);
-    });
-    const ymHit = [], YS = 2.4;
-    YM.forEach((m, i) => {
-      const t = tanAt(m.km), p = posAt(m.km).addScaledVector(rightOf(t), (i % 2 ? 1 : -1) * (WALK_W + 2.6));
-      const pole = new TH.Mesh(new TH.CylinderGeometry(0.05, 0.05, 2.8, 5), poleMat);
-      pole.position.set(p.x, 1.4, p.z);
-      m.off = ymTex(false, m.y); m.on = ymTex(true, m.y);
-      m.sprite = new TH.Sprite(new TH.SpriteMaterial({ map: m.off, transparent: true, depthWrite: false }));
-      m.sprite.scale.set(YS, YS / 2, 1); m.sprite.position.set(p.x, 3.6, p.z);
-      m.sprite.userData.ym = i;
-      scene.add(pole, m.sprite);
-      ymHit.push(m.sprite);
     });
 
     // ---------- 追光仔（低多边形 3D 版） ----------
@@ -608,37 +584,6 @@
       requestAnimationFrame(step);
     }
 
-    // ---------- 年份小路标卡片：跑过时一闪而过，点路标卡片停住 ----------
-    let ymIdx = -1, ymUntil = 0, ymPending = null;
-    function showYearCard(i, pinned) {
-      if (ymIdx >= 0) YM[ymIdx].sprite.scale.set(YS, YS / 2, 1);
-      const m = YM[i];
-      ymIdx = i;
-      ymUntil = pinned ? Infinity : performance.now() + 2600;
-      R.ymY.textContent = m.y;
-      R.ymT.textContent = m.t;
-      R.ymGo.hidden = !opt.onYear;
-      R.ym.classList.toggle("is-pinned", pinned);
-      R.ym.hidden = false;
-      R.ym.style.animation = "none"; void R.ym.offsetWidth; R.ym.style.animation = "";
-      m.sprite.scale.set(YS * 1.2, YS * 0.6, 1);
-    }
-    function hideYearCard() {
-      if (ymIdx >= 0) YM[ymIdx].sprite.scale.set(YS, YS / 2, 1);
-      ymIdx = -1;
-      R.ym.hidden = true;
-    }
-    R.ymX.addEventListener("click", hideYearCard);
-    R.ymGo.addEventListener("click", () => { if (ymIdx >= 0 && opt.onYear) opt.onYear(YM[ymIdx].y); });
-    const restoreYM = () => YM.forEach((m) => { m.lit = m.km <= km; m.sprite.material.map = m.lit ? m.on : m.off; });
-    function showYear(y) {
-      const i = YM.findIndex((m) => m.y === +y);
-      if (i < 0) return false;
-      goTo(YM[i].km);
-      ymPending = i;
-      return true;
-    }
-
     // ---------- 地标生长 ----------
     function updateLandmarks(now) {
       LM.forEach((L) => {
@@ -739,27 +684,14 @@
       const moving = Math.abs(v) > 0.04 || t < wheelUntil;
       still = moving ? 0 : still + dt;
 
-      YM.forEach((m, i) => {
-        if (m.lit || m.km > km) return;
-        m.lit = true;
-        m.sprite.material.map = m.on;
-        if (!travel && v > 0 && ymUntil !== Infinity) showYearCard(i, false);
-      });
-      if (ymPending != null && !travel) { showYearCard(ymPending, true); ymPending = null; }
-      if (ymIdx >= 0 && (t > ymUntil || Math.abs(YM[ymIdx].km - km) > 1.2)) hideYearCard();
-
       paintSky(km / TOTAL);
       updateCamera(dt, t);
       updateLandmarks(t);
       render(t);
 
-      // 年份卡片、气泡跟着追光仔
+      // 气泡跟着追光仔
       const hp = hero.group.position;
-      if (!R.ym.hidden) {
-        const [sx, sy] = screenOf(hp.x, 3.2, hp.z), left = clamp(sx + 26, 8, Math.max(8, W - 200));
-        Object.assign(R.ym.style, { left: left + "px", bottom: Math.round(H - sy) + "px", maxWidth: Math.max(160, Math.min(260, W - left - 12)) + "px" });
-      }
-      if (still > 0.5 && zoneIdx >= 0 && R.ym.hidden) {
+      if (still > 0.5 && zoneIdx >= 0) {
         const [sx, sy] = screenOf(hp.x, 3.6, hp.z);
         R.bubble.textContent = P[zoneIdx].say;
         R.bubble.style.left = clamp(sx, 90, W - 90) + "px";
@@ -787,7 +719,7 @@
       }
     }
 
-    // ---------- 输入：左拖/上滑往前跑，轻点地标跑过去，轻点年份路标看卡片 ----------
+    // ---------- 输入：左拖/上滑往前跑，轻点地标跑过去 ----------
     const ray = new TH.Raycaster(), ndc = new TH.Vector2();
     let downX = 0, downY = 0, downT = 0;
     R.scene.addEventListener("pointerdown", (e) => {
@@ -812,9 +744,8 @@
         const r = R.scene.getBoundingClientRect();
         ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
         ray.setFromCamera(ndc, camera);
-        const ys = ray.intersectObjects(ymHit, false)[0], ls = ray.intersectObjects(LM.map((L) => L.mesh), false)[0];
-        if (ys && (!ls || ys.distance < ls.distance)) showYearCard(ys.object.userData.ym, true);
-        else if (ls) goTo(ls.object.userData.km);
+        const ls = ray.intersectObjects(LM.map((L) => L.mesh), false)[0];
+        if (ls) goTo(ls.object.userData.km);
       }
       R.scene.classList.remove("is-dragging");
       if (performance.now() - lastT > 80) dragV = 0;
@@ -847,8 +778,6 @@
     function resetRun() {
       km = 0; v = 0; travel = null; setAuto(false);
       LM.forEach((L) => { L.alive = false; L.ring.userData.t0 = null; });
-      restoreYM();
-      hideYearCard();
       zoneIdx = -2; snap = true;
     }
     R.autoBtn.addEventListener("click", () => {
@@ -871,7 +800,6 @@
     if (jump && opt.standalone) { km = Math.min(TOTAL, +jump[1]); R.intro.classList.add("hide"); }
     R.kmSub.innerHTML = `/ ${TOTAL} km`;
     setAuto(false);
-    restoreYM();
     resize();
     if (window.ResizeObserver) new ResizeObserver(resize).observe(root);
     else addEventListener("resize", resize);
@@ -879,7 +807,7 @@
     settleLandmarks();
     requestAnimationFrame(frame);
 
-    return { goTo, showYear, refresh() {} };
+    return { goTo, refresh() {} };
   }
 
   window.GGM_JOURNEY3D = { mount };

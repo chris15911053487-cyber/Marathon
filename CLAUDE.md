@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `docs/mascot-concepts.html`：吉祥物 5 个方向的提案页（含 AI 绘图提示词），已选定 A「追光仔」。
 - `docs/后天开跑！武汉这场“马拉松”，跑了50年.html`：长江日报文章网页存档（图片未存下），赛事真实信息来源。
 - `docs/马拉松NFC小程序开发专项推进会-20261201.md`：甲方需求会议转写稿（语音转文字，有错字，如「光伏」应为「光谷」、「ir」为口头语）及甲方补充说明。需求以此为准。
+- `docs/待确认-地标与企业信息.md`：2026-12-11 核对地标名称和企业信息的结果，列出已改项和待向甲方确认项（34 km 插画写「电鹰科技」与「屏」站不符、4 张无文字插画待核、示例企业占位）。
 - `docs/方案-文创与角色生成.md`：文创展示 + 用户描述生成角色的实施方案（2026-12-05 已实施）。2026-12-07 甲方调整：第三板块改为「产业」，文创挪进「我的」页。
 - `h5/`：V0 H5 可点击原型，纯静态页面，无构建步骤、无依赖、无测试。底部 Tab：你问我答（智能体）/ 产业地图（原「长卷」）/ 产业 / 我的；回顾面板在产业地图页里，文创是「我的」下面的二级页。
 
@@ -41,7 +42,7 @@ Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/
   - `THEMES`：8 个人设（芯片工程师、光谷程序员、生物城医生、华科学生、宇航员、汉服跑者、光谷机器人、光之精灵），各有关键词 `words`、默认外观 `prefer`、名字/人设模板。头部配件画在 `head()`，服装在 `runDress()`（全身）/ `bustDress()`（头像）；披帛、翅膀这类会飘的带 `ribbon` 类，复用 `journey.css` 发带的飘动动画。
   - `generate(text, n=4, seed)`：描述 → 4 个候选 `{look, name, bio}`。第 1 个最贴描述（`fromText` 认出的外观 + 最匹配人设），2–3 个同人设、只换描述里没提到的外观，第 4 个换第二匹配的人设；同 seed 可复现。
 - `journey.html`：长卷独立演示页（全屏、带开场页），地址加 `#km=21` 直接跳到某里程。**只在本地维护，不发布/更新到 claude.ai 在线 Artifact。**
-- `journey3d.js` + `journey3d.html`：产业地图的 3D 追跑版独立演示页（Three.js 0.149，CDN 引入，无构建步骤）。**只在本地维护，不发布/更新到 claude.ai 在线 Artifact；原型 `index.html` 的产业地图 Tab 和 `journey.js` 不动。** 镜头跟在追光仔身后沿 `data.js` 的 `course` 赛道往前跑（`CatmullRomCurve3`，`posAt(km)` 保证站点里程和位置一一对应）；站点用 `assets/journey/` 的地标 PNG 立在路边（billboard，跑近时从地面长出来），楼群/树程序生成（楼的亮窗在 shader 里按世界坐标画，夜里发光，生态大走廊换成树林），天色复用 2D 版 `SKY` 表（黎明到白天）。年份小路标、区域卡片、小地图、自动跑沿用 2D 版逻辑和 `journey.css` 的类名；`#km=21` 直达。不做：背面休闲指南、换人跑、打卡回调。拿不到 WebGL 或 Three.js 时显示提示并链到 `journey.html`。本地看：`python3 -m http.server 8000 -d h5` 后打开 `/journey3d.html`；页面里自带 `<meta charset>`，因为本地静态服务不带编码声明。
+- `journey3d.js` + `journey3d.html`：产业地图的 3D 追跑版独立演示页（Three.js 0.149，CDN 引入，无构建步骤）。**只在本地维护，不发布/更新到 claude.ai 在线 Artifact；原型 `index.html` 的产业地图 Tab 和 `journey.js` 不动。** 镜头跟在追光仔身后沿 `data.js` 的 `course` 赛道往前跑（`CatmullRomCurve3`，`posAt(km)` 保证站点里程和位置一一对应）；站点用 `assets/journey/` 的地标 PNG 立在路边（billboard，跑近时从地面长出来），楼群/树程序生成（楼的亮窗在 shader 里按世界坐标画，夜里发光，生态大走廊换成树林），天色复用 2D 版 `SKY` 表（黎明到白天）。区域卡片、小地图、自动跑沿用 2D 版逻辑和 `journey.css` 的类名；`#km=21` 直达。不画年份小路标和大事记（甲方：时间线不适合放在马拉松的路上，和产业地图一致）。不做：背面休闲指南、换人跑、打卡回调。拿不到 WebGL 或 Three.js 时显示提示并链到 `journey.html`。本地看：`python3 -m http.server 8000 -d h5` 后打开 `/journey3d.html`；页面里自带 `<meta charset>`，因为本地静态服务不带编码声明。
 - `mascot.js`：吉祥物「追光仔」，一滴向上燃起的光、戴蓝色跑步发带，用 SVG 直接绘制（定稿方向见 `docs/mascot-concepts.html` 的 A 版）。`data.js` 的 `mascot.images` 填图片路径可覆盖 SVG。姿势：idle / wave / cheer / point。`GGM_MASCOT.html()` 用于页面。长卷里奔跑的追光仔是 `journey.js` 里单独画的跑步版（`RUNNER`）。
 - `app.js`：单个 IIFE，原生 JS + DOM，无框架。状态（卡号、昵称、头像、打卡记录）存 `localStorage` 的 `ggm-proto-v0`，仅原型用。
   - 碰卡激活：`#splash`，未绑定卡时显示；正式版由 NFC 链接直达并完成绑定。
