@@ -36,6 +36,7 @@
           <div class="jr-card-top"><span data-r="cChapter"></span><span class="jr-chip" data-r="cChip"></span></div>
           <div class="jr-card-mid"><h3 data-r="cTitle"></h3><div class="jr-stats" data-r="cStats"></div></div>
           <p data-r="cText" hidden></p>
+          <div class="jr-actions" data-r="cActions" hidden></div>
         </div>
         <div class="jr-controls">
           <button type="button" class="jr-btn primary" data-r="autoBtn" aria-pressed="false"></button>
@@ -90,6 +91,9 @@
     const TH = window.THREE;
     if (!TH) return fail(root, "3D 组件没有加载出来（需要联网加载 Three.js）。");
     const D = opt.data, P = D.points, TOTAL = D.race.distanceKm;
+    // 这一站的光谷企业：企业所属产业类别对应到站点（同 app.js 的 stationCompanies）
+    const IN = D.industry || { cats: [], companies: [] };
+    const coOf = (id) => IN.companies.filter((c) => { const k = IN.cats.find((x) => x.id === c.cat); return k && k.point === id; });
     root.classList.add("jr");
     root.style.setProperty("--jr-inset", (opt.bottomInset || 0) + "px");
     root.innerHTML = TEMPLATE + (opt.standalone ? INTRO : "");
@@ -354,19 +358,26 @@
 
     // ---------- 站点地标：路边立牌，跑近时从地面长出来 ----------
     const loader = new TH.TextureLoader();
+    // 地标名牌：第一行地标名，第二行这一站的企业；名字长就缩小字号，不压扁
     function tagSprite(z, big) {
-      const tex = canvasTex(400, 112, (c) => {
-        c.fillStyle = "rgba(11,24,56,0.82)"; roundRect(c, 4, 4, 392, 104, 52); c.fill();
-        c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = 3; c.stroke();
-        c.fillStyle = "#ffc65a"; c.beginPath(); c.arc(58, 56, 40, 0, 7); c.fill();
-        c.fillStyle = "#2a1200"; c.font = `900 46px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(z.glyph, 58, 60);
-        c.font = `700 42px ${FONT}`;
-        const fs = Math.min(42, Math.floor(42 * 270 / c.measureText(z.tag).width)); // 名字长就缩小字号，不压扁
-        c.fillStyle = "#fff"; c.font = `700 ${fs}px ${FONT}`; c.textAlign = "left"; c.fillText(z.tag, 112, 60);
+      const cos = coOf(z.id).map((c) => c.name), two = cos.length > 0, CW = 520, CH = two ? 170 : 124, ty = two ? 62 : CH / 2 + 3;
+      const tex = canvasTex(CW, CH, (c) => {
+        c.fillStyle = "rgba(11,24,56,0.86)"; roundRect(c, 4, 4, CW - 8, CH - 8, two ? 40 : 58); c.fill();
+        c.strokeStyle = "rgba(255,255,255,0.3)"; c.lineWidth = 3; c.stroke();
+        c.fillStyle = "#ffc65a"; c.beginPath(); c.arc(70, CH / 2, 46, 0, 7); c.fill();
+        c.fillStyle = "#2a1200"; c.font = `900 54px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(z.glyph, 70, CH / 2 + 4);
+        const fit = (txt, px, maxW) => { c.font = `700 ${px}px ${FONT}`; return Math.min(px, Math.floor(px * maxW / c.measureText(txt).width)); };
+        c.textAlign = "left";
+        const fs = fit(z.tag, 54, 370);
+        c.fillStyle = "#fff"; c.font = `700 ${fs}px ${FONT}`; c.fillText(z.tag, 134, ty);
+        if (two) {
+          const line = cos.slice(0, 3).join(" · ") + (cos.length > 3 ? "…" : ""), f2 = fit(line, 30, 370);
+          c.fillStyle = "#ffd9a0"; c.font = `600 ${f2}px ${FONT}`; c.fillText(line, 134, 124);
+        }
       });
-      const s = new TH.Sprite(new TH.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-      const w = big ? 8.4 : 6.6;
-      s.scale.set(w, w * 112 / 400, 1);
+      const s = new TH.Sprite(new TH.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }));
+      const w = big ? 11 : 8.6;
+      s.scale.set(w, w * CH / CW, 1);
       return s;
     }
     const LM = []; // 有地标插画的站点
@@ -394,7 +405,7 @@
       const t = tanAt(L.z.km), side = L.i % 2 ? 1 : -1, off = WALK_W + 6 + (L.W || L.H * 0.8) * 0.5;
       const p = posAt(L.z.km).addScaledVector(rightOf(t), side * off);
       L.mesh.position.copy(p); L.ring.position.set(p.x, 0.06, p.z); L.ring.userData.base = Math.max(L.W, 8) * 0.7;
-      L.tag.position.set(p.x, L.H + 1.6, p.z);
+      L.tag.position.set(p.x, L.H + 2.6, p.z);
     }
     LM.forEach(place);
     // 起点/半程/终点只有拱门，没有地标插画，加一块文字牌立在路边
@@ -402,7 +413,7 @@
       if (z.img) return;
       const t = tanAt(z.km), p = posAt(z.km).addScaledVector(rightOf(t), WALK_W + 3.2);
       const s = tagSprite(z, false);
-      s.position.set(p.x, 3.6, p.z);
+      s.position.set(p.x, 4.4, p.z);
       scene.add(s);
     });
 
@@ -569,6 +580,10 @@
       countUp(stats);
       R.cText.hidden = !!stats.length;
       R.cText.textContent = z.story.split("。")[0] + "。";
+      const cos = coOf(z.id);
+      R.cActions.hidden = !cos.length;
+      R.cActions.innerHTML = cos.length ? `<small class="jr3-lab">这一站的光谷企业 · 点名字看介绍</small>` + cos.map((c) => `<button type="button" data-co="${c.id}">${esc(c.name)}</button>`).join("") : "";
+      R.card.style.top = (R.hud.offsetTop + R.hud.offsetHeight + 8) + "px"; // 卡片贴在里程栏下面，同 2D 版
       R.card.classList.add("show");
     }
     function countUp(stats) {
@@ -586,6 +601,15 @@
       requestAnimationFrame(step);
     }
 
+    // 点企业名：卡片里显示这家企业的介绍
+    R.cActions.addEventListener("click", (e) => {
+      const b = e.target.closest("button"), c = b && IN.companies.find((x) => x.id === b.dataset.co);
+      if (!c) return;
+      R.cActions.querySelectorAll("button").forEach((x) => x.classList.toggle("is-primary", x === b));
+      R.cText.hidden = false;
+      R.cText.innerHTML = `<b>${esc(c.name)}</b>：${esc(c.intro)}`;
+    });
+
     // ---------- 地标生长 ----------
     function updateLandmarks(now) {
       LM.forEach((L) => {
@@ -598,7 +622,7 @@
         L.mesh.scale.y = L.H * sy;
         L.mesh.material.color.setRGB(gray * day, gray * day, gray * day * (1 + 0.1 * (1 - p)));
         L.mesh.rotation.y = Math.atan2(camera.position.x - L.mesh.position.x, camera.position.z - L.mesh.position.z);
-        L.tag.position.y = L.H * sy + 1.6;
+        L.tag.position.y = L.H * sy + 2.6;
         L.tag.material.opacity = 0.55 + 0.45 * p;
         const rt = L.ring.userData.t0 != null ? (now - L.ring.userData.t0) / 1400 : 2;
         L.ring.material.opacity = rt < 1 ? (1 - rt) * 0.8 : 0;
