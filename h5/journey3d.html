@@ -1,0 +1,20 @@
+<meta charset="utf-8">
+<title>跑进光谷长卷 · 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Noto+Sans+SC:wght@700;900&display=swap">
+<link rel="stylesheet" href="journey.css">
+<style>
+  /* 独立演示页：3D 追跑版产业地图铺满整个窗口。2D 版在 journey.html 和 index.html 的「产业地图」页 */
+  html, body { margin: 0; height: 100%; background: #0b1838; overflow: hidden; }
+</style>
+
+<div id="journey"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="data.js"></script>
+<script src="journey3d.js"></script>
+<script>
+  // 地址里带 #km=21 可直接跳到某个里程（演示用）
+  window.GGM_JOURNEY3D.mount(document.getElementById("journey"), { data: window.GGM_DATA, standalone: true });
+</script>
