@@ -75,6 +75,7 @@
   const AUTO_V = 0.42;   // 自动跑：km/秒
   const HOLD_V = 0.6;    // 按住「跑」按钮：km/秒
   const STOP_MS = 3000;  // 自动跑到站停留
+  const STOP_LM = 5000;  // 有地标的站多停一会儿：镜头转过去对着地标
   const ROAD_W = 2.8, WALK_W = 4.2; // 路面、人行道半宽
   const GREEN = [17, 20.8]; // 生态大走廊：这一段换成树林
   const FONT = '"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
@@ -309,6 +310,15 @@
         totalEmissiveRadiance += mix(vec3(1.0, 0.78, 0.42), vec3(0.7, 0.85, 1.0), step(0.8, rn)) * m * step(0.45, rn) * uNight * 1.15;`);
     };
     const spots = P.map((z) => ({ x: posAt(z.km).x, z: posAt(z.km).z }));
+    // 地标立在路边的位置（左右交替），楼和树要给它让出地方，停站时镜头对着地标才不会被挡住
+    const lmH = (z) => z.h * 60;
+    function siteOf(z, i) {
+      const t = tanAt(z.km), off = WALK_W + 6 + lmH(z) * 1.1;
+      const p = posAt(z.km).addScaledVector(rightOf(t), (i % 2 ? 1 : -1) * off);
+      return { x: p.x, z: p.z, r: lmH(z) * 1.6 + 6 };
+    }
+    const sites = P.map((z, i) => (z.img ? siteOf(z, i) : null)).filter(Boolean);
+    const onSite = (x, z, pad) => sites.some((q) => Math.hypot(q.x - x, q.z - z) < q.r + pad);
     const blds = [], trees = [];
     for (let km = -0.6; km < TOTAL + 0.8; km += 0.06) {
       const s = DS[Math.round((km + 0.4) / 0.04)] || DS[DS.length - 1];
@@ -317,7 +327,7 @@
       for (const side of [-1, 1]) for (let layer = 0; layer < 2; layer++) {
         const off = 16 + rnd() * 12 + layer * 17;
         const x = s.p.x + s.r.x * side * off + s.t.x * (rnd() - 0.5) * 4, z = s.p.z + s.r.z * side * off + s.t.z * (rnd() - 0.5) * 4;
-        if (nearRoad(x, z, 14.5) || spots.some((q) => Math.hypot(q.x - x, q.z - z) < 24)) continue;
+        if (nearRoad(x, z, 14.5) || onSite(x, z, 4) || spots.some((q) => Math.hypot(q.x - x, q.z - z) < 24)) continue;
         if (inGreen && rnd() < 0.85) continue; // 生态走廊：留给树
         const w = 3 + rnd() * 5, d = 3 + rnd() * 5;
         const h = (5 + rnd() * 13) * (1 + dens * 2.4) * (layer ? 1.35 : 1) * (rnd() < 0.12 ? 1.7 : 1);
@@ -328,7 +338,7 @@
       for (let i = 0; i < n; i++) {
         const side = rnd() < 0.5 ? -1 : 1, off = inGreen ? 7 + rnd() * 32 : 7 + rnd() * 6;
         const x = s.p.x + s.r.x * side * off + s.t.x * (rnd() - 0.5) * 3, z = s.p.z + s.r.z * side * off + s.t.z * (rnd() - 0.5) * 3;
-        if (nearRoad(x, z, 5.6)) continue;
+        if (nearRoad(x, z, 5.6) || onSite(x, z, 1)) continue;
         trees.push({ x, z, s: 0.8 + rnd() * 0.9 });
       }
     }
@@ -376,7 +386,7 @@
     const LM = []; // 有地标插画的站点
     P.forEach((z, i) => {
       if (!z.img) return;
-      const L = { z, i, alive: false, t0: 0, k: 0, H: z.h * 60, W: 0 };
+      const L = { z, i, alive: false, t0: 0, k: 0, H: lmH(z), W: 0 };
       const mat = new TH.MeshBasicMaterial({ transparent: false, alphaTest: 0.5, side: TH.DoubleSide });
       L.mesh = new TH.Mesh(new TH.PlaneGeometry(1, 1).translate(0, 0.5, 0), mat);
       L.mesh.scale.set(L.H, L.H, 1);
@@ -394,9 +404,8 @@
       L.mesh.userData.km = z.km;
       LM.push(L);
     });
-    function place(L) { // 站点放在路的一侧，左右交替；宽度加载后再算偏移
-      const t = tanAt(L.z.km), side = L.i % 2 ? 1 : -1, off = WALK_W + 6 + (L.W || L.H * 0.8) * 0.5;
-      const p = posAt(L.z.km).addScaledVector(rightOf(t), side * off);
+    function place(L) { // 站点放在路的一侧，左右交替，位置同 siteOf（楼和树已经让开）
+      const q = siteOf(L.z, L.i), p = new TH.Vector3(q.x, 0, q.z);
       L.mesh.position.copy(p); L.ring.position.set(p.x, 0.06, p.z); L.ring.userData.base = Math.max(L.W, 8) * 0.7;
       L.tag.position.set(p.x, L.H + 2.6, p.z);
     }
@@ -543,7 +552,7 @@
     // ---------- 运动状态 ----------
     let km = 0, v = 0, auto = false, dragging = false, holding = false, lastX = 0, lastY = 0, orbT = 0, orbYaw = 0, orbPitch = 0, wheelUntil = 0, still = 0, finished = false;
     let stopIdx = 0, pauseUntil = 0, travel = null, zoneIdx = -2, countId = 0;
-    let phase = 0, hyaw = 0, cyaw = 0, snap = true;
+    let phase = 0, hyaw = 0, cyaw = 0, snap = true, focus = 0, focusL = null, noFocus = false;
     const camPos = new TH.Vector3(), camLook = new TH.Vector3();
     const nextStop = () => { stopIdx = P.findIndex((z) => z.km > km + 0.01); if (stopIdx < 0) stopIdx = P.length; };
 
@@ -557,6 +566,7 @@
       const zi = currentZone();
       if (zi === zoneIdx) return;
       zoneIdx = zi;
+      noFocus = false; // 换了一站，重新允许镜头对着地标
       R.card.classList.remove("show");
       if (zi < 0) { R.zoneName.textContent = "向东奔跑中"; return; }
       const z = P[zi];
@@ -630,6 +640,21 @@
       const hv = fw.clone().multiplyScalar(-10.5).addScaledVector(rt, 2.4).applyAxisAngle(UP, orbYaw);
       const wantPos = rp.clone().addScaledVector(hv, Math.cos(orbPitch)); wantPos.y = 4.8 + 10.8 * Math.sin(orbPitch);
       const wantLook = rp.clone().addScaledVector(fw, 9 * (1 - Math.min(1, Math.max(Math.abs(orbYaw) / 0.9, orbPitch / 0.7)))); wantLook.y = 1.8; // 转到侧面、正面或抬高时看着追光仔
+      // 停在有地标的站：镜头转到追光仔斜后方、对着地标（追光仔转身面向镜头，像和地标合影）；用户自己拖动视角时不抢镜头
+      let fl = null;
+      if (still > 0.6 && !noFocus && zoneIdx >= 0) {
+        const L = LM.find((x) => x.i === zoneIdx);
+        if (L && L.W && Math.abs(km - L.z.km) < 0.8) fl = L;
+      }
+      if (fl) focusL = fl;
+      focus += ((fl ? 1 : 0) - focus) * (snap ? 1 : 1 - Math.exp(-2.2 * dt));
+      if (focus > 0.001 && focusL) {
+        const lp = focusL.mesh.position, away = new TH.Vector3(rp.x - lp.x, 0, rp.z - lp.z).normalize();
+        const fPos = rp.clone().addScaledVector(away, 9).addScaledVector(t, -4); fPos.y = 4.4;
+        const fLook = new TH.Vector3(lp.x, focusL.H * 0.45, lp.z).lerp(new TH.Vector3(rp.x, 1.5, rp.z), 0.22); // 地标为主，追光仔留在画面前景
+        wantPos.lerp(fPos, focus);
+        wantLook.lerp(fLook, focus);
+      }
       const k = snap ? 1 : 1 - Math.exp(-7 * dt);
       camPos.lerp(wantPos, k); camLook.lerp(wantLook, k);
       camera.position.copy(camPos); camera.lookAt(camLook);
@@ -682,7 +707,7 @@
       else if (auto) {
         const z = P[stopIdx];
         if (t < pauseUntil) v = 0;
-        else if (z && km >= z.km) { pauseUntil = t + STOP_MS; v = 0; km = z.km; stopIdx++; }
+        else if (z && km >= z.km) { pauseUntil = t + (z.img ? STOP_LM : STOP_MS); v = 0; km = z.km; stopIdx++; }
         else {
           const target = AUTO_V * (z ? Math.max(0.3, Math.min(1, (z.km - km) / 0.4)) : 1);
           v += (target - v) * Math.min(1, dt * 2.5);
@@ -736,6 +761,7 @@
     let downX = 0, downY = 0, downT = 0;
     R.scene.addEventListener("pointerdown", (e) => {
       dragging = true; lastX = e.clientX; lastY = e.clientY; orbT = performance.now();
+      if (focus > 0.05) { noFocus = true; orbYaw = orbPitch = 0; } // 正对着地标时一拖就交还给用户
       downX = e.clientX; downY = e.clientY; downT = orbT;
       R.scene.classList.add("is-dragging");
       R.scene.setPointerCapture(e.pointerId);
