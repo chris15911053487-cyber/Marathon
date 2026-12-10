@@ -75,6 +75,7 @@
   const AUTO_V = 0.42;   // 自动跑：km/秒
   const HOLD_V = 0.6;    // 按住「跑」按钮：km/秒
   const STOP_MS = 3000;  // 自动跑到站停留
+  const ZONE_IN = 0.6, ZONE_OUT = 0.4; // 卡片：到站前 0.6 km 出现，跑过 0.4 km 就收起
   const STOP_LM = 5000;  // 有地标的站多停一会儿：镜头转过去对着地标
   const ROAD_W = 2.8, WALK_W = 4.2; // 路面、人行道半宽
   const GREEN = [17, 20.8]; // 生态大走廊：这一段换成树林
@@ -559,7 +560,7 @@
     // ---------- 区域卡片、数字滚动 ----------
     function currentZone() {
       let best = -1, bd = 1e9;
-      P.forEach((z, i) => { const d = km - z.km; if (d > -0.9 && d < 2.4 && Math.abs(d) < bd) { bd = Math.abs(d); best = i; } });
+      P.forEach((z, i) => { const d = km - z.km; if (d > -ZONE_IN && d < ZONE_OUT && Math.abs(d) < bd) { bd = Math.abs(d); best = i; } });
       return best;
     }
     function updateZone() {
@@ -644,7 +645,7 @@
       let fl = null;
       if (still > 0.6 && !noFocus && zoneIdx >= 0) {
         const L = LM.find((x) => x.i === zoneIdx);
-        if (L && L.W && Math.abs(km - L.z.km) < 0.8) fl = L;
+        if (L && L.W && Math.abs(km - L.z.km) < ZONE_OUT) fl = L;
       }
       if (fl) focusL = fl;
       focus += ((fl ? 1 : 0) - focus) * (snap ? 1 : 1 - Math.exp(-2.2 * dt));
