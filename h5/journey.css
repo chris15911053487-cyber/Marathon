@@ -258,3 +258,7 @@
   .jr-spark, .jr-fan .arms, .jr-runner .ribbon, .jr-ymcard, .jr-hero:not(.is-running) .bob, 
   .jr-flip { transition: none; }
 }
+
+/* 单独挂载的休闲指南（GGM_JOURNEY.leisure）：没有正反面，背面直接显示 */
+.jr.jr-solo { position: absolute; inset: 0; perspective: none; }
+.jr.jr-solo .jr-back { visibility: visible; transform: none; }

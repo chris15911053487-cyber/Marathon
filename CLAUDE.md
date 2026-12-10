@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `docs/马拉松NFC小程序开发专项推进会-20261201.md`：甲方需求会议转写稿（语音转文字，有错字，如「光伏」应为「光谷」、「ir」为口头语）及甲方补充说明。需求以此为准。
 - `docs/待确认-地标与企业信息.md`：2026-12-11 核对地标名称和企业信息的结果，列出已改项和待向甲方确认项（34 km 插画写「电鹰科技」与「屏」站不符、4 张无文字插画待核、示例企业占位）。
 - `docs/方案-文创与角色生成.md`：文创展示 + 用户描述生成角色的实施方案（2026-12-05 已实施）。2026-12-07 甲方调整：第三板块改为「产业」，文创挪进「我的」页。
-- `h5/`：V0 H5 可点击原型，纯静态页面，无构建步骤、无依赖、无测试。底部 Tab：你问我答（智能体）/ 产业地图（原「长卷」）/ 产业 / 我的；回顾面板在产业地图页里，文创是「我的」下面的二级页。
+- `h5/`：V0 H5 可点击原型，纯静态页面，无构建步骤、无依赖、无测试。底部 Tab：你问我答（智能体）/ 产业地图（原「长卷」）/ 产业 / 我的；回顾面板在产业地图页里；「我的」分生活（吃喝玩乐 = 光谷休闲指南）/ 技能（青年夜校）/ 商城（纪念文创）三个板块，吃喝玩乐和文创是「我的」下面的二级页。
 
 ## 部署
 
@@ -26,13 +26,13 @@ Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/
 - `data.js`：全部业务数据。赛事信息、起终点和「追光五十年」主题来自 `docs/` 里的长江日报文章（2026-11-15 开跑，全程 42.195 km，华科南大门 → 未来科技城「马蹄莲」）。
   - `points`：长卷沿途 14 站，按里程排列，含「光芯屏端网」五站。`confirmed: true` 的位置（起点、光谷广场、生态大走廊、半程大悦城、终点）取自官方赛道图，其余为示意，待甲方确认。`milestones`（大事记）和 `stats`（滚动数字）摘自甲方《追光 50 年》长卷；企业冠名位（`sponsor`）、企业信息和跑马记录是示例。`aliases` 供智能体识别地点。
   - `course`：按官方赛道图描的折线 `[x, y, km]`，用于长卷顶部小地图。
-  - `history`：长卷页里的回顾面板。`editions` 历届赛事目前只有本届（往届资料待主办方提供，按同样字段加入即可显示）；`timeline` 是 1976–2026 追光五十年大事记，按甲方长卷原文完整收录（含领导考察条目，不要删减），`img` 对应 `assets/journey/history/` 的照片（从长卷裁出），`point` 对应长卷站点；`km` 表示这一年没做成站点路牌，在长卷该里程的路边立年份小路标。49 条能在长卷上找到：31 条在站点路牌（`points[].milestones`，每站最多 3 块，文字是缩写），18 条是路边小路标；1976、1979、1982 三条光纤大事记只在回顾里（第一根光纤是武汉邮科院做的，和起点华科没有直接关系，2026-12-11 从起点移走，不要再挂回起点）（原型的产业地图不画这些，只有 `journey.html` 画）；`news` 来自长江日报文章。
+  - `history`：长卷页里的回顾面板。`editions` 历届赛事目前只有本届（往届资料待主办方提供，按同样字段加入即可显示）；`timeline` 是 1976–2026 追光五十年大事记，按甲方长卷原文完整收录（含领导考察条目，不要删减），`img` 对应 `assets/journey/history/` 的照片（从长卷裁出），`point` 只有本届开跑那条（指向起点）；年份和地图站点的对应由 `app.js` 的 `stationOf` 按文字认（这一年的内容里提到了站点的地标名或 `co` 企业才算，2026-12-11 起不再手工按年份挂站点）；`km` 表示这一年没做成站点路牌，在长卷该里程的路边立年份小路标。49 条能在长卷上找到：31 条在站点路牌（`points[].milestones`，每站最多 3 块，文字是缩写），18 条是路边小路标；1976、1979、1982 三条光纤大事记只在回顾里（第一根光纤是武汉邮科院做的，和起点华科没有直接关系，2026-12-11 从起点移走，不要再挂回起点）（原型的产业地图不画这些，只有 `journey.html` 画）；`news` 来自长江日报文章。
   - `merch`：文创（「我的」页进入的二级页 `view-merch`，不占 Tab）。`items` 前四件（绘本、宣纸卷轴、徽章、帆布袋，`real: true`）和 `where` 购买渠道来自长江日报文章；「NFC 跑者卡」是示意（`real: false`）。`mock` 决定效果图画法（`app.js` 的 `MOCKS`），`photo` 填实拍图路径后替换效果图；`custom: true` 的可以叠用户形象做定制预览。价格文章没提，不要编。
-  - `industry`：「产业」Tab。`cats` 产业类别（`point` 对应地图站点），`companies` 企业名录（先收《追光 50 年》长卷里出现的企业，介绍待企业确认；`keys` 用来在大事记里认出企业），`policies` 政策发布（`sample: true` 是示意「最新发布」，其余摘自长卷）。完整名录、最新政策、企业动态都要接内容管理后台。
+  - `industry`：「产业」Tab。`cats` 产业类别（不再对应地图站点；企业和站点的对应只看 `points[].co`），`companies` 企业名录（先收《追光 50 年》长卷里出现的企业，介绍待企业确认；`keys` 用来在大事记里认出企业），`policies` 政策发布（`sample: true` 是示意「最新发布」，其余摘自长卷）。完整名录、最新政策、企业动态都要接内容管理后台。
   - `youth`：「我的」页的青年活动 · 武汉青年夜校。`link` 是甲方给的小程序短链；`courses` 是示例，真实课程待提供。
-  - `leisure`：长卷背面的光谷休闲指南（甲方《城市休闲指南图》去掉图例），`spots` 的 `xy` 是底图缩放到 1600×465 时的像素，对准图上原有的编号标记。
+  - `leisure`：光谷休闲指南（「我的 · 生活」的吃喝玩乐；原型的地图上不再翻面，`journey.html` 仍在长卷背面）（甲方《城市休闲指南图》去掉图例），`spots` 的 `xy` 是底图缩放到 1600×465 时的像素，对准图上原有的编号标记。
 - 视觉为「夜色追光」版（`index.html` + `style.css`）。曾有「号码布 · 追光护照」日间版（`bib.html` + `bib.css`）和竖版 SVG 闯关地图，已删除，需要时可从 git 历史找回。
-- `journey.js` + `journey.css`：「跑进光谷长卷」引擎（对应 12-03 会议的「长轴地图」，原型里叫「产业地图」）。原型传 `timeline: false`：甲方要求时间轴不放地图上，站点大事记路牌和年份小路标都不画（`journey.html` 仍然画）；`frontName` 改正面叫法，`GGM_JOURNEY.mount(root, opt)` 在 root 里画出正面长卷和背面休闲指南，返回 `goTo(km|站点id)`、`showYear(年份)`、`showLeisure({cat, code})`、`showScroll()`、`refresh()`。原型线路页和 `journey.html` 共用。类名、CSS 变量都带 `jr-` 前缀，避免和 `style.css` 冲突。
+- `journey.js` + `journey.css`：「跑进光谷长卷」引擎（对应 12-03 会议的「长轴地图」，原型里叫「产业地图」）。原型传 `timeline: false`：甲方要求时间轴不放地图上，站点大事记路牌和年份小路标都不画（`journey.html` 仍然画）；`frontName` 改正面叫法，原型传 `leisure: false`：地图不翻面、不显示「吃喝玩乐」按钮。`GGM_JOURNEY.mount(root, opt)` 在 root 里画出正面长卷和背面休闲指南，返回 `goTo(km|站点id)`、`showYear(年份)`、`showLeisure({cat, code})`、`showScroll()`、`refresh()`；`GGM_JOURNEY.leisure(root, opt)` 单独挂载休闲指南（`leisureUI`，原型「我的」里的吃喝玩乐用），返回 `show({cat, code})`。区域卡片在站点有 `co` 时只介绍这家企业。原型线路页和 `journey.html` 共用。类名、CSS 变量都带 `jr-` 前缀，避免和 `style.css` 冲突。
   - 正面：追光仔固定在画面左侧，远景/中景/赛道/前景按 `F` 里的系数视差移动，天色随里程变化。跑进区域时地标从灰色「长」出来（`reveal`），大事记路牌逐块立起（`.jr-bb`），卡片数字滚动（`countUp`）。自动跑速度 `AUTO_V`，到站停留 `STOP_MS` + 每条大事记 `STOP_PER`。
   - 年份小路标（`YM`，来自 `history.timeline` 里带 `km` 的条目）：画在赛道层，往前跑过时点亮，并在追光仔右上方弹出卡片约 2.6 秒；轻点路标（`endDrag` 里按位移判断轻点，再用 `elementFromPoint` 找路标）卡片会停住，卡片上「在回顾里看」回调 `opt.onYear`。`showYear(y)` 跑到路标并打开卡片。
   - 背面：底图横向滑动，类别筛选，点标记弹出地点卡片。正反面翻转在翻到一半时切换可见性，不用 `backface-visibility`。
@@ -46,16 +46,16 @@ Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/
 - `mascot.js`：吉祥物「追光仔」，一滴向上燃起的光、戴蓝色跑步发带，用 SVG 直接绘制（定稿方向见 `docs/mascot-concepts.html` 的 A 版）。`data.js` 的 `mascot.images` 填图片路径可覆盖 SVG。姿势：idle / wave / cheer / point。`GGM_MASCOT.html()` 用于页面。长卷里奔跑的追光仔是 `journey.js` 里单独画的跑步版（`RUNNER`）。
 - `app.js`：单个 IIFE，原生 JS + DOM，无框架。状态（卡号、昵称、头像、打卡记录）存 `localStorage` 的 `ggm-proto-v0`，仅原型用。
   - 碰卡激活：`#splash`，未绑定卡时显示；正式版由 NFC 链接直达并完成绑定。
-  - 产业页（`renderIndustry`，分页 `inSeg`：企业 `co` / 政策发布 `policy` / 新闻报道 `news`）：企业可搜索、按产业筛选，`openCompany` 弹层显示介绍、大事记里的它（`coMilestones`）、跳到地图站点；新闻报道 = 长江日报报道 + 产业快讯（`industryNews`，大事记 2025–2026 拆条）+ 示例企业动态。`openIndustry(seg, {cat, company})` 供智能体和地图站点详情跳转（站点详情里有「这一站的光谷企业」）。
+  - 产业页（`renderIndustry`，分页 `inSeg`：企业 `co` / 政策发布 `policy` / 新闻报道 `news`）：企业可搜索、按产业筛选，`openCompany` 弹层显示介绍、大事记里的它（`coMilestones`）、跳到地图站点（只有某站 `co` 是这家企业时才有，目前华工科技、小米、九峰山实验室）；新闻报道 = 长江日报报道 + 产业快讯（`industryNews`，大事记 2025–2026 拆条）+ 示例企业动态。`openIndustry(seg, {cat, company})` 供智能体和地图站点详情跳转（站点详情里有「这一站的光谷企业」）。
   - 青年夜校（`renderYouth`）：H5 打不开小程序，点按钮复制短链让用户到微信里打开；正式小程序用 `wx.navigateToMiniProgram({ shortLink })`。
-  - 智能体（Tab 名「你问我答」）：在 Artifact 里通过 `window.claude.use("sample")` 调大模型（提示词在 `buildPrompt`，把长卷站点和休闲指南地点拼进去）；拿不到能力时（本地打开、用户拒绝）退回 `localReply` 关键词规则。回答后 `actionsFor` 从问题和回答里认出站点（`findPoint`）或休闲地点/类别（`findLeisure`），在回答下面加跳转按钮：跑到长卷某站，或翻到背面选中地点——对应会上「智能体能指出内容在画卷中的位置」。
+  - 智能体（Tab 名「你问我答」）：在 Artifact 里通过 `window.claude.use("sample")` 调大模型（提示词在 `buildPrompt`，把长卷站点和休闲指南地点拼进去；站点资料不带大事记，只带这一站的地标企业，提示词要求不把别的企业、年份硬说成和这一站有关）；拿不到能力时（本地打开、用户拒绝）退回 `localReply` 关键词规则。回答后 `actionsFor` 从问题和回答里认出站点（`findPoint`）或休闲地点/类别（`findLeisure`），在回答下面加跳转按钮：跑到长卷某站，或打开「我的 · 生活」的吃喝玩乐（`openLeisure`）选中地点——对应会上「智能体能指出内容在画卷中的位置」。
   - 形象：「我的」页三种方式——拍照（`flatten` 在本机 canvas 里按亮度量化成 4 色，正式版替换为 AI 形象生成接口）、描述生成、做题（`setLook` 写入 `state.look` 并把 SVG 头像存进 `state.avatar`）。生成后长卷里默认是用户自己在跑（`state.runAsMe`）。
   - 描述生成：输入框 + 6 个示例想法（`IDEAS`）→ `openGen` 打开全屏层 `#genLayer`：先播约 1.6 秒「正在画」，同时 `genCandidates` 出 4 个候选（有大模型时让模型按人设列表回 JSON 数组并合法化，失败或不够就用 `AV.generate` 补齐）→ 2×2 选一个、可「换一批」→ 改名字和人设后确认，写入 `state.persona = {name, bio}`。人设显示在「我的」页，并拼进智能体提示词（`contextText`）。`goGenerate(text)` 供智能体、文创页跳转。
   - 回顾面板（长卷页内的 `#historyPanel`，由 HUD 右侧「追光五十年」按钮打开，HUD 用 `padding-right` 给按钮让位）：`renderHistory` 渲染本届、历届、追光五十年时间轴（年代筛选、照片、跳到长卷站点，跳转时自动关闭面板）、新闻、展望，以及去文创页的入口；`openHistory(sectionId, year)` 供智能体按钮跳转，带 `year` 时滚到时间轴的那一年。时间轴里有对应站点的条目（`stationOf`）可以跳到地图站点；新闻部分有去产业页的入口。
   - 文创页（`renderMerch`）：头图、产品网格（左上角标「效果图 / 示意 / 实拍」）、`openMerch(id)` 底部弹层（介绍、规格、购买渠道；绘本手风琴折页、卷轴展开有动画）、「用我的形象定制」（`renderCustom` 把 `state.avatar` + 昵称 + 卡号叠到跑者卡/帆布袋/徽章效果图上，没有形象时引导去生成；「生成同款效果图」原型只弹 toast）、购买渠道（线上商城是占位）。效果图用 CSS/SVG 拼，长卷横条是 `assets/merch/scroll.jpg`（甲方长卷压到高 600）。
   - 智能体联动：问企业（`COMPANY_Q` / `findCompany` / `findInCat`）、政策（`POLICY_Q`）、新闻（`NEWS_Q`）→ 跳产业页对应分页；问夜校（`YOUTH_Q`）→ 「我的」页夜校；问文创（`MERCH_Q`）→ 跳文创页，点名某件（`findMerch`）直接打开弹层；问历史或年份（`HISTORY_Q`）→ 打开回顾面板；想生成角色（`GEN_Q`）→ 按钮「去生成…」并预填描述（`genText`）。
   - 长卷页：`initJourney` 挂载长卷，打卡、详情、问追光仔通过回调接到 `checkIn` / `openPoint` / `ask`。
-  - 打卡：在长卷区域卡片上点「打卡点亮」，原型直接打卡，正式版需校验定位。点位详情未打卡时只显示引子和「打卡后解锁」清单（`lockedPanel`），打卡后显示故事、大事记、企业介绍、本届参赛、企业动态（`pointDetail`）——对应甲方「打卡之后显示详细介绍」。
+  - 打卡：在长卷区域卡片上点「打卡点亮」，原型直接打卡，正式版需校验定位。点位详情未打卡时只显示引子和「打卡后解锁」清单（`lockedPanel`），打卡后显示故事、企业冠名位（示例）（`pointDetail`）——对应甲方「打卡之后显示详细介绍」；站点有 `co` 时详情里有「这一站的地标」（`coOf`，只这一家企业，可跳产业页）。点位详情不再显示大事记（2026-12-11：点位只讲自己的地标和企业）。
   - 跑马记录：存在 `state.records`，首次加载用 `data.js` 的示例记录（`sample: true`）初始化，可添加/删除，按项目标「个人最好」；记录会拼进智能体提示词（`recordsText`）。
 
 ## 项目概要

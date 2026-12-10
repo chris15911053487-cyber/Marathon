@@ -369,6 +369,13 @@ button, input, select { font: inherit; color: inherit; }
 .back-btn { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); font-size: 22px; line-height: 1; }
 
 /* ---------- 文创 ---------- */
+/* 吃喝玩乐（我的 · 生活）：休闲指南铺满二级页 */
+.view-leisure { background: #eef2f8; }
+.leisure-wrap { position: relative; flex: 1; min-height: 0; }
+.leisure-wrap .jr-cats { padding-top: 8px; }
+/* 「我的」页的三个板块标题：生活 / 技能 / 商城 */
+.me-group { display: flex; align-items: center; gap: 8px; margin: 14px 0 -6px; font-family: var(--font-display); font-size: 13px; font-weight: 900; letter-spacing: 0.2em; color: var(--muted, #687490); }
+.me-group::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: 0.25; }
 .merch-scroll { display: flex; flex-direction: column; gap: 22px; padding-top: 4px; }
 .merch-scroll > * { flex-shrink: 0; }
 .mx-hero {

@@ -105,6 +105,15 @@
       </section>
     </section>
 
+    <!-- 吃喝玩乐：「我的 · 生活」进入的二级页，光谷休闲指南（原来在产业地图背面），由 journey.js 的 GGM_JOURNEY.leisure 画 -->
+    <section class="view view-leisure" id="view-leisure" data-view="leisure" hidden>
+      <header class="topbar sub-topbar">
+        <button type="button" class="back-btn" id="leisureBack" aria-label="返回我的">‹</button>
+        <div class="topbar-title">吃喝玩乐 · 光谷休闲指南</div>
+      </header>
+      <div class="leisure-wrap" id="leisure"></div>
+    </section>
+
     <!-- 我的 -->
     <section class="view view-me" id="view-me" data-view="me" hidden>
       <header class="topbar"><div class="topbar-title">我的</div></header>
@@ -150,6 +159,14 @@
         <h2 class="section-h">成就徽章</h2>
         <div class="badges" id="badges"></div>
 
+        <!-- 三个板块：生活（吃喝玩乐）、技能（青年夜校）、商城（纪念文创） -->
+        <h2 class="me-group">生活</h2>
+        <button type="button" class="hx-card hx-link" id="leisureEntry">
+          <b>吃喝玩乐 · 光谷休闲指南 →</b>
+          <span>跑完马拉松逛逛光谷：阅读、球场、骑行、露营、户外</span>
+        </button>
+
+        <h2 class="me-group">技能</h2>
         <!-- 青年活动：武汉青年夜校，由 app.js 的 renderYouth 填充 -->
         <div class="section-row">
           <h2 class="section-h">青年活动 · 夜校</h2>
@@ -157,6 +174,7 @@
         </div>
         <div class="youth" id="youth"></div>
 
+        <h2 class="me-group">商城</h2>
         <button type="button" class="hx-card hx-link" id="merchEntry">
           <b>追光五十年 · 纪念文创 →</b>
           <span>绘本、宣纸卷轴、徽章、帆布袋，还能用你的形象定制</span>

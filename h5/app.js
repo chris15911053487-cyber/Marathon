@@ -93,7 +93,7 @@
   // ---------- Tab ----------
   // 文创不占 Tab，是「我的」下面的二级页
   function switchTab(name) {
-    const tab = name === "merch" ? "me" : name;
+    const tab = name === "merch" || name === "leisure" ? "me" : name; // 文创、吃喝玩乐是「我的」下面的二级页
     document.querySelectorAll(".view").forEach((v) => (v.hidden = v.dataset.view !== name));
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === tab));
     if (!$("sheet").hidden) closeSheet();
@@ -102,13 +102,14 @@
     if (name === "me") renderMe();
     if (name === "merch") renderMerch();
     if (name === "industry") renderIndustry();
+    if (name === "leisure") initLeisure();
   }
   $("tabbar").addEventListener("click", (e) => {
     const b = e.target.closest(".tab");
     if (b) switchTab(b.dataset.tab);
   });
 
-  // ---------- 产业地图页：journey.js 画长卷（正面）和光谷休闲指南（背面）；大事记不上地图，只在回顾面板里 ----------
+  // ---------- 产业地图页：journey.js 画长卷；大事记不上地图，只在回顾面板里；休闲指南挪到「我的 · 生活」，地图上不翻面 ----------
   let journey = null;
   function initJourney() {
     journey = window.GGM_JOURNEY.mount($("journey"), {
@@ -125,6 +126,7 @@
       avatarURL: () => state.avatar,
       frontName: "产业地图",
       timeline: false,
+      leisure: false,
     });
   }
 
@@ -175,11 +177,13 @@
         ]),
       ]),
       ...(done ? pointDetail(p) : [lockedPanel(p)]).filter(Boolean),
-      stationCompanies(p.id).length ? el("div", { class: "block" }, [
-        el("p", { class: "block-h", text: "这一站的光谷企业" }),
-        el("div", { class: "tags" }, stationCompanies(p.id).map((c) => el("button", {
-          type: "button", class: "chip chip-go", text: c.name + " →", onclick: () => { closeSheet(); openIndustry("co", { company: c.id }); },
-        }))),
+      coOf(p) ? el("div", { class: "block" }, [
+        el("p", { class: "block-h", text: "这一站的地标" }),
+        el("p", { class: "company-name", text: coOf(p).name }),
+        el("p", { text: coOf(p).intro }),
+        el("div", { class: "tags" }, [el("button", {
+          type: "button", class: "chip chip-go", text: "在产业页看 →", onclick: () => { closeSheet(); openIndustry("co", { company: p.co }); },
+        })]),
       ]) : null,
       el("div", { class: "sheet-actions" }, [
         el("button", {
@@ -199,7 +203,6 @@
   // 未打卡：只给一句引子和待解锁内容清单
   function lockedPanel(p) {
     const items = ["追光故事"];
-    if (p.milestones) items.push("大事记");
     if (p.company) items.push("企业介绍", "本届参赛情况", "企业动态");
     if (p.service) items.push("赛事服务");
     return el("div", { class: "locked" }, [
@@ -219,10 +222,6 @@
         el("p", { class: "block-h", text: "追光故事" }),
         el("p", { text: p.story }),
       ]),
-      p.milestones ? el("div", { class: "block" }, [
-        el("p", { class: "block-h", text: "大事记" }),
-        ...p.milestones.map((m) => el("div", { class: "year-row" }, [el("span", { class: "year-num", text: m.y }), el("span", { text: m.t })])),
-      ]) : null,
       p.service ? el("div", { class: "block" }, [
         el("p", { class: "block-h", text: "赛事服务" }),
         el("p", { text: p.service }),
@@ -286,8 +285,9 @@
   // ---------- 回顾面板（长卷页里）：本届、历届、追光五十年、报道、展望 ----------
   const H = D.history;
   const goStation = (id) => { closeHistory(); switchTab("route"); journey.goTo(id); };
-  // 大事记对应的地图站点：point 指定的站点，或站点大事记里有这一年
-  const stationOf = (x) => (x.point && points.find((q) => q.id === x.point)) || points.find((q) => (q.milestones || []).some((m) => +m.y === x.y));
+  // 大事记对应的地图站点：只有这一年的内容里真的提到了站点的地标或企业才算（本届开跑那条指向起点），不按年份硬凑
+  const stationWords = (q) => [q.role ? null : q.tag, ...(coOf(q) ? [coOf(q).name, ...coOf(q).keys] : [])].filter(Boolean);
+  const stationOf = (x) => (x.point && points.find((q) => q.id === x.point)) || points.find((q) => stationWords(q).some((w) => x.t.includes(w)));
   function renderHistory() {
     const cur = H.editions.find((e) => e.current) || H.editions[0];
     const past = H.editions.filter((e) => !e.current);
@@ -532,7 +532,8 @@
   // ---------- 产业（第三板块）：企业、政策发布、新闻报道 ----------
   const IN = D.industry;
   const catOf = (c) => IN.cats.find((x) => x.id === c.cat);
-  const stationCompanies = (id) => IN.companies.filter((c) => catOf(c).point === id);
+  // 站点的地标就是这家企业（data.js 的 points[].co），没有就是 null
+  const coOf = (p) => (p.co && IN.companies.find((c) => c.id === p.co)) || null;
   // 大事记里提到这家企业的条目
   const coMilestones = (c) => H.timeline.filter((x) => c.keys.some((k) => x.t.includes(k)));
   // 产业快讯：大事记里最近两年的产业条目，按分号拆成一条条
@@ -634,7 +635,7 @@
   function openCompany(id) {
     const c = IN.companies.find((x) => x.id === id);
     if (!c) return;
-    const cat = catOf(c), p = points.find((x) => x.id === cat.point), ms = coMilestones(c);
+    const cat = catOf(c), p = points.find((x) => x.co === c.id), ms = coMilestones(c);
     $("industrySheetBody").replaceChildren(
       el("div", { class: "sheet-head", "data-glyph": cat.glyph }, [
         el("div", null, [
@@ -673,6 +674,23 @@
   }
 
   // ---------- 青年活动：武汉青年夜校 ----------
+  // ---------- 我的 · 生活：吃喝玩乐（光谷休闲指南，原来在产业地图背面） ----------
+  let leisure = null;
+  function initLeisure() {
+    if (leisure) return;
+    leisure = window.GGM_JOURNEY.leisure($("leisure"), {
+      data: D,
+      onAsk: (q) => { switchTab("chat"); ask(q); },
+      bottomInset: 84, // 悬浮 Tab 栏的高度
+    });
+  }
+  function openLeisure(o) {
+    switchTab("leisure");
+    leisure.show(o);
+  }
+  $("leisureEntry").addEventListener("click", () => openLeisure());
+  $("leisureBack").addEventListener("click", () => switchTab("me"));
+
   function renderYouth() {
     const Y = D.youth;
     $("youth").replaceChildren(
@@ -1033,7 +1051,7 @@
     return bubble;
   }
 
-  // 回答下面的跳转按钮：在产业地图上跑到某一站，翻到背面休闲指南看某个地点，或去产业页、夜校
+  // 回答下面的跳转按钮：在产业地图上跑到某一站，去「我的 · 生活」的吃喝玩乐看某个地点，或去产业页、夜校
   function addActions(acts) {
     if (!acts.length) return;
     $("chatLog").append(el("div", { class: "msg-actions" }, acts.map((a) =>
@@ -1096,9 +1114,9 @@
     const lz = findLeisure(strip(q), strip(answer));
     if (lz.list.length === 1) {
       const s = lz.list[0];
-      acts.push({ label: `在地图背面看「${plainName(s.name)}」`, run: () => { switchTab("route"); journey.showLeisure({ cat: s.cat, code: s.code }); } });
-    } else if (lz.cat) acts.push({ label: `翻到地图背面看「${lz.cat.name}」`, run: () => { switchTab("route"); journey.showLeisure({ cat: lz.cat.id }); } });
-    else if (lz.any) acts.push({ label: "翻到地图背面看吃喝玩乐", run: () => { switchTab("route"); journey.showLeisure(); } });
+      acts.push({ label: `在吃喝玩乐里看「${plainName(s.name)}」`, run: () => openLeisure({ cat: s.cat, code: s.code }) });
+    } else if (lz.cat) acts.push({ label: `在吃喝玩乐里看「${lz.cat.name}」`, run: () => openLeisure({ cat: lz.cat.id }) });
+    else if (lz.any) acts.push({ label: "去吃喝玩乐看看", run: () => openLeisure() });
     if (MERCH_Q.test(q)) {
       const m = findMerch(q);
       acts.unshift(m ? { label: `看「${m.name}」`, run: () => openMerchTab(m.id) } : { label: "去文创页看看", run: () => openMerchTab() });
@@ -1128,9 +1146,9 @@
   function contextText() {
     const r = D.race;
     const lines = points.map((p) =>
-      `${p.idx + 1}. ${p.role ? p.role + "·" : ""}${p.name}（${p.chapter}）｜约 ${fmtKm(p.km)} km${p.confirmed ? "" : "（位置为示意，待确认）"}｜${p.tags.join("、")}｜${p.story}${p.milestones ? "｜大事记：" + p.milestones.map((m) => m.y + " " + m.t).join("；") : ""}${p.service ? "｜" + p.service : ""}｜${state.checked[p.id] ? "用户已打卡" : "用户未打卡"}`
+      `${p.idx + 1}. ${p.role ? p.role + "·" : ""}${p.name}（${p.chapter}）｜约 ${fmtKm(p.km)} km${p.confirmed ? "" : "（位置为示意，待确认）"}｜${p.tags.join("、")}｜${coOf(p) ? "这一站的地标是" + coOf(p).name + "｜" : ""}${p.story}${p.service ? "｜" + p.service : ""}｜${state.checked[p.id] ? "用户已打卡" : "用户未打卡"}`
     );
-    return `赛事：${r.edition} ${r.name}，主题「${r.theme}」，${r.date} 起跑，${r.runners}参赛，${r.category} ${r.distanceKm} km（另有半程），起点华中科技大学南大门，一路向东，终点未来科技城「马蹄莲」。\n主题故事：${r.story}\n产业地图站点（「产业地图」页的横向长卷，按赛道里程排列）：\n${lines.join("\n")}\n产业地图背面「光谷休闲指南」的地点（编号 名称）：\n${LZ.cats.map((c) => c.name + "：" + LZ.spots.filter((s) => s.cat === c.id).map((s) => s.code + " " + s.name).join("、")).join("\n")}\n追光五十年大事记：${H.timeline.map((x) => x.y + " " + x.t).join("；")}\n历届赛事：目前只有本届资料，往届资料还没录入。\n本届纪念文创（「我的」页里的纪念文创入口）：${D.merch.items.filter((m) => m.real).map((m) => m.name + "（" + m.size + "）").join("、")}；购买：${D.merch.where.map((w) => w[0] + "，" + w[1]).join("；")}；价格资料里没有。另有 NFC 跑者卡可印用户形象定制（示意，不是报道里的售卖品）。\n${industryText()}\n用户昵称：${state.nickname}${state.persona ? `；用户生成的角色「${state.persona.name}」，人设：${state.persona.bio}（人设类型：${themeName(AV.normalize(state.look))}）` : "；还没生成角色"}；已打卡 ${checkedCount()}/${points.length}。\n用户的跑马记录：${recordsText() || "暂无"}`;
+    return `赛事：${r.edition} ${r.name}，主题「${r.theme}」，${r.date} 起跑，${r.runners}参赛，${r.category} ${r.distanceKm} km（另有半程），起点华中科技大学南大门，一路向东，终点未来科技城「马蹄莲」。\n主题故事：${r.story}\n产业地图站点（「产业地图」页的横向长卷，按赛道里程排列）：\n${lines.join("\n")}\n「我的」页「生活」板块里「吃喝玩乐」的光谷休闲指南地点（编号 名称）：\n${LZ.cats.map((c) => c.name + "：" + LZ.spots.filter((s) => s.cat === c.id).map((s) => s.code + " " + s.name).join("、")).join("\n")}\n追光五十年大事记：${H.timeline.map((x) => x.y + " " + x.t).join("；")}\n历届赛事：目前只有本届资料，往届资料还没录入。\n本届纪念文创（「我的」页里的纪念文创入口）：${D.merch.items.filter((m) => m.real).map((m) => m.name + "（" + m.size + "）").join("、")}；购买：${D.merch.where.map((w) => w[0] + "，" + w[1]).join("；")}；价格资料里没有。另有 NFC 跑者卡可印用户形象定制（示意，不是报道里的售卖品）。\n${industryText()}\n用户昵称：${state.nickname}${state.persona ? `；用户生成的角色「${state.persona.name}」，人设：${state.persona.bio}（人设类型：${themeName(AV.normalize(state.look))}）` : "；还没生成角色"}；已打卡 ${checkedCount()}/${points.length}。\n用户的跑马记录：${recordsText() || "暂无"}`;
   }
 
   // 产业页、新闻、夜校的资料
@@ -1149,7 +1167,7 @@
       "规则：用中文，口语、亲切、简短（一般不超过 150 字，不用 Markdown 标题和表格）；称呼用户为「你」，自称「我」。",
       "能回答马拉松训练、装备、饮食、配速、伤病预防等常识，以及下方赛道与沿途企业信息；能根据用户的跑马记录分析成绩、给出建议。企业信息和标了示例的记录是演示数据，提到时说明是示例。",
       "中间点位的具体位置还是方案；被问到资料里没有的事实（具体企业、补给站位置、关门时间等）时，直接说「这部分资料还没录入」，不要编造。",
-      "被问到某个地方在哪、是干什么的时，说清它是产业地图第几站、在赛道约多少公里，或是地图背面休闲指南里的哪个编号；界面会在你的回答下面自动加跳转按钮，不用教用户怎么操作。",
+      "被问到某个地方在哪、是干什么的时，说清它是产业地图第几站、在赛道约多少公里，或是「我的 · 生活」里吃喝玩乐（光谷休闲指南）的哪个编号；地图站点只讲这一站自己的地标和企业，不要把大事记里别的企业、别的年份硬说成和这一站有关；界面会在你的回答下面自动加跳转按钮，不用教用户怎么操作。",
       "用户想生成自己的角色或形象时，用一句话回应，界面会加一个去生成的按钮；问到纪念文创、历史、企业、政策、新闻、青年夜校时同样会加跳转按钮。用户有角色时，可以偶尔用角色的口吻打趣。",
       "涉及伤病或身体不适时，提醒就医。",
       "",
@@ -1197,15 +1215,14 @@
       return `「${co.name}」（${catOf(co).name}）：${co.intro}` + (ms.length ? `\n光谷大事记里：\n${ms.map((m) => m.y + " " + m.t).join("\n")}` : "");
     }
     if (hit) {
-      const next = points[hit.idx + 1], last = hit.milestones && hit.milestones[hit.milestones.length - 1];
+      const next = points[hit.idx + 1];
       return `「${hit.name}」是产业地图第 ${hit.idx + 1} 站「${hit.chapter}」，在赛道约 ${fmtKm(hit.km)} km 处${hit.confirmed ? "" : "（位置为示意）"}。\n${hit.story}` +
-        (last ? `\n${last.y} 年，${last.t}。` : "") +
         (next ? `\n从这里到下一站「${next.name}」还有约 ${fmtKm(next.km - hit.km)} km。` : "\n这里就是终点，恭喜你跑完五十年追光路！");
     }
     const lz = findLeisure(q);
     if (lz.list.length || lz.any) {
       const list = lz.list.length ? lz.list : LZ.spots;
-      return `${lz.cat ? `想去「${lz.cat.name}」，` : ""}产业地图背面的光谷休闲指南里可以看看：\n` +
+      return `${lz.cat ? `想去「${lz.cat.name}」，` : ""}「我的 · 生活」里的吃喝玩乐（光谷休闲指南）可以看看：\n` +
         list.slice(0, 5).map((s) => `${s.code} ${s.name}`).join("\n") + (list.length > 5 ? `\n……一共 ${list.length} 处` : "") +
         "\n跑完马拉松，正好在光谷逛逛。";
     }

@@ -16,7 +16,9 @@
 //   onYear       (year) => 年份小路标卡片上点「在回顾里看」；不传则不显示这个按钮
 //   frontName    正面的叫法，显示在「↺ 回到…」按钮上，默认「长卷」
 //   timeline     false 时地图上不放大事记（站点路牌和年份小路标都不画），默认 true
+//   leisure      false 时不要背面的休闲指南（不显示「吃喝玩乐」按钮），默认 true
 // 返回 { goTo(km|id), showYear(year), showLeisure({cat, code}), showScroll(), refresh() }
+// GGM_JOURNEY.leisure(root, {data, onAsk, bottomInset}) 单独挂载休闲指南（不带长卷），返回 { show({cat, code}) }
 (function () {
   "use strict";
 
@@ -95,16 +97,20 @@
           <div><b>光谷休闲指南</b><span>跑过光谷 · 阅读城市 · 运动生活</span></div>
           <button type="button" class="jr-btn" data-r="backBtn">↺ 回到长卷</button>
         </header>
-        <div class="jr-cats" data-r="cats"></div>
-        <div class="jr-lmap" data-r="lmap"><div class="jr-lmap-in" data-r="lmapIn"></div></div>
-        <div class="jr-spot" data-r="spot" hidden>
-          <span class="jr-spot-code" data-r="sCode"></span>
-          <div class="jr-spot-main"><b data-r="sName"></b><span data-r="sCat"></span></div>
-          <button type="button" class="jr-ask" data-r="sAsk">问追光仔</button>
-          <button type="button" class="jr-x" data-r="sClose" aria-label="关闭">✕</button>
-        </div>
       </div>
     </div>`;
+
+  // 光谷休闲指南（长卷背面，也可以单独挂载，见 leisure()）
+  const LEISURE = `
+        <div class="jr-cats" data-z="cats"></div>
+        <div class="jr-lmap" data-z="lmap"><div class="jr-lmap-in" data-z="lmapIn"></div></div>
+        <p class="jr-lmap-note">左右滑动查看 · 点地图上的编号看详情</p>
+        <div class="jr-spot" data-z="spot" hidden>
+          <span class="jr-spot-code" data-z="sCode"></span>
+          <div class="jr-spot-main"><b data-z="sName"></b><span data-z="sCat"></span></div>
+          <button type="button" class="jr-ask" data-z="sAsk">问追光仔</button>
+          <button type="button" class="jr-x" data-z="sClose" aria-label="关闭">✕</button>
+        </div>`;
 
   const INTRO = `
     <div class="jr-intro" data-r="intro">
@@ -136,7 +142,7 @@
   const STOP_PER = 500;
 
   function mount(root, opt) {
-    const D = opt.data, P = D.points, TOTAL = D.race.distanceKm, L = D.leisure;
+    const D = opt.data, P = D.points, TOTAL = D.race.distanceKm;
     // 站点之间的年份小路标：大事记里没做成站点路牌的年份，data.js 里给了 km
     const TL = opt.timeline !== false;
     const YM = (TL && D.history && D.history.timeline || []).filter((x) => x.km != null).map((x) => ({ y: x.y, t: x.t, km: x.km }));
@@ -147,7 +153,6 @@
     root.innerHTML = TEMPLATE + (opt.standalone ? INTRO : "");
     const R = {};
     root.querySelectorAll("[data-r]").forEach((n) => (R[n.dataset.r] = n));
-    if (!opt.onAsk) R.sAsk.hidden = true;
     if (opt.frontName) R.backBtn.textContent = "↺ 回到" + opt.frontName;
 
     // 赛道折线：补齐拐点的里程
@@ -444,8 +449,10 @@
       const stats = (z.stats || []).slice(0, W < 440 ? 1 : 2); // 手机宽度只放一个数字，免得挤掉标题
       R.cStats.innerHTML = stats.map((s) => `<div class="jr-stat"><b>0</b>${s.unit ? `<i>${esc(s.unit)}</i>` : ""}<span>${esc(s.label)}</span></div>`).join("");
       countUp(stats);
-      R.cText.hidden = !!stats.length && app;
-      R.cText.textContent = z.story.split("。")[0] + "。";
+      // 这个点位的地标就是某家企业（data.js 的 co）时只介绍这家企业，否则用点位自己的一句话
+      const co = z.co && D.industry && D.industry.companies.find((c) => c.id === z.co);
+      R.cText.hidden = !co && !!stats.length && app;
+      R.cText.textContent = co ? `${co.name}：${co.intro}` : z.story.split("。")[0] + "。";
       fillActions(z);
       R.card.classList.add("show");
     }
@@ -680,53 +687,14 @@
     }
 
     // ---------- 背面：光谷休闲指南 ----------
-    let cat = null, sel = null;
-    const catOf = (id) => L.cats.find((c) => c.id === id);
-    R.cats.innerHTML = [{ id: "", name: "全部", color: "#0e1a33" }, ...L.cats]
-      .map((c) => `<button type="button" data-cat="${c.id}" style="--c:${c.color}"><i></i>${esc(c.name)}</button>`).join("");
-    R.lmapIn.innerHTML = `<img src="${L.image}" alt="2026 光谷马拉松城市休闲指南图">` +
-      L.spots.map((s, i) => `<button type="button" class="jr-pin" data-pin="${i}" aria-label="${esc(s.code + " " + s.name)}" style="left:${s.xy[0] / L.w * 100}%;top:${s.xy[1] / L.h * 100}%;--c:${catOf(s.cat).color}"></button>`).join("");
-    R.lmap.insertAdjacentHTML("afterend", '<p class="jr-lmap-note">左右滑动查看 · 点地图上的编号看详情</p>');
-    function setCat(c) {
-      cat = c || null;
-      R.cats.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", (b.dataset.cat || null) === cat));
-      R.lmap.classList.toggle("has-filter", !!cat);
-      R.lmapIn.querySelectorAll(".jr-pin").forEach((p) => p.classList.toggle("is-on", !cat || L.spots[+p.dataset.pin].cat === cat));
-      if (sel != null && cat && L.spots[sel].cat !== cat) selectSpot(null);
-    }
-    function selectSpot(i) {
-      sel = i;
-      R.lmapIn.querySelectorAll(".jr-pin").forEach((p) => p.classList.toggle("is-sel", +p.dataset.pin === i));
-      if (i == null) { R.spot.hidden = true; return; }
-      const s = L.spots[i], c = catOf(s.cat);
-      R.sCode.textContent = s.code;
-      R.spot.style.setProperty("--c", c.color);
-      R.sName.textContent = s.name;
-      R.sCat.textContent = c.name + " · 休闲指南";
-      R.spot.hidden = false;
-      const pin = R.lmapIn.querySelector(`[data-pin="${i}"]`);
-      R.lmap.scrollTo({ left: pin.offsetLeft - R.lmap.clientWidth / 2, behavior: "smooth" });
-    }
-    R.cats.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setCat(b.dataset.cat); });
-    R.lmapIn.addEventListener("click", (e) => { const b = e.target.closest(".jr-pin"); if (b) selectSpot(+b.dataset.pin); });
-    R.sClose.addEventListener("click", () => selectSpot(null));
-    R.sAsk.addEventListener("click", () => { if (sel != null) opt.onAsk(`「${L.spots[sel].name}」适合做什么？从赛道过去方便吗？`); });
-
+    const lz = opt.leisure === false ? null : leisureUI(root.querySelector(".jr-back"), D.leisure, opt);
+    if (!lz) R.flipBtn.hidden = true;
     function showLeisure(o) {
-      o = o || {};
+      if (!lz) return;
       setAuto(false);
       if (R.intro) R.intro.classList.add("hide");
       root.classList.add("is-back");
-      setCat(o.cat || null);
-      const i = o.code ? L.spots.findIndex((s) => s.code === o.code) : -1;
-      setTimeout(() => {
-        if (i >= 0) selectSpot(i);
-        else if (o.cat) {
-          // 滚到该类第一个点附近
-          const first = R.lmapIn.querySelector(".jr-pin.is-on");
-          if (first) R.lmap.scrollTo({ left: first.offsetLeft - 40, behavior: "smooth" });
-        }
-      }, 450);
+      lz.show(o, 450); // 等翻面动画过半再选中
     }
     function showScroll() { root.classList.remove("is-back"); }
     R.flipBtn.addEventListener("click", () => showLeisure());
@@ -736,7 +704,6 @@
     const jump = /km=([\d.]+)/.exec(location.hash);
     if (jump && opt.standalone) { km = Math.min(TOTAL, +jump[1]); R.intro.classList.add("hide"); }
     setAuto(false);
-    setCat(null);
     let lastSize = "";
     const onResize = () => {
       const s = root.clientWidth + "x" + root.clientHeight;
@@ -752,5 +719,68 @@
     return { goTo, showYear, showLeisure, showScroll, refresh };
   }
 
-  window.GGM_JOURNEY = { mount };
+  // 光谷休闲指南：在 box 里画类别筛选、可横向滑动的底图和标记、地点卡片。返回 show({cat, code}, delay)
+  function leisureUI(box, L, opt) {
+    box.insertAdjacentHTML("beforeend", LEISURE);
+    const Z = {};
+    box.querySelectorAll("[data-z]").forEach((n) => (Z[n.dataset.z] = n));
+    if (!opt.onAsk) Z.sAsk.hidden = true;
+    let cat = null, sel = null;
+    const catOf = (id) => L.cats.find((c) => c.id === id);
+    Z.cats.innerHTML = [{ id: "", name: "全部", color: "#0e1a33" }, ...L.cats]
+      .map((c) => `<button type="button" data-cat="${c.id}" style="--c:${c.color}"><i></i>${esc(c.name)}</button>`).join("");
+    Z.lmapIn.innerHTML = `<img src="${L.image}" alt="2026 光谷马拉松城市休闲指南图">` +
+      L.spots.map((s, i) => `<button type="button" class="jr-pin" data-pin="${i}" aria-label="${esc(s.code + " " + s.name)}" style="left:${s.xy[0] / L.w * 100}%;top:${s.xy[1] / L.h * 100}%;--c:${catOf(s.cat).color}"></button>`).join("");
+    function setCat(c) {
+      cat = c || null;
+      Z.cats.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", (b.dataset.cat || null) === cat));
+      Z.lmap.classList.toggle("has-filter", !!cat);
+      Z.lmapIn.querySelectorAll(".jr-pin").forEach((p) => p.classList.toggle("is-on", !cat || L.spots[+p.dataset.pin].cat === cat));
+      if (sel != null && cat && L.spots[sel].cat !== cat) selectSpot(null);
+    }
+    function selectSpot(i) {
+      sel = i;
+      Z.lmapIn.querySelectorAll(".jr-pin").forEach((p) => p.classList.toggle("is-sel", +p.dataset.pin === i));
+      if (i == null) { Z.spot.hidden = true; return; }
+      const s = L.spots[i], c = catOf(s.cat);
+      Z.sCode.textContent = s.code;
+      Z.spot.style.setProperty("--c", c.color);
+      Z.sName.textContent = s.name;
+      Z.sCat.textContent = c.name + " · 休闲指南";
+      Z.spot.hidden = false;
+      const pin = Z.lmapIn.querySelector(`[data-pin="${i}"]`);
+      Z.lmap.scrollTo({ left: pin.offsetLeft - Z.lmap.clientWidth / 2, behavior: "smooth" });
+    }
+    Z.cats.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setCat(b.dataset.cat); });
+    Z.lmapIn.addEventListener("click", (e) => { const b = e.target.closest(".jr-pin"); if (b) selectSpot(+b.dataset.pin); });
+    Z.sClose.addEventListener("click", () => selectSpot(null));
+    Z.sAsk.addEventListener("click", () => { if (sel != null) opt.onAsk(`「${L.spots[sel].name}」适合做什么？从赛道过去方便吗？`); });
+    setCat(null);
+    return {
+      show(o, delay) {
+        o = o || {};
+        setCat(o.cat || null);
+        const i = o.code ? L.spots.findIndex((s) => s.code === o.code) : -1;
+        if (i < 0) selectSpot(null);
+        setTimeout(() => {
+          if (i >= 0) selectSpot(i);
+          else if (o.cat) {
+            // 滚到该类第一个点附近
+            const first = Z.lmapIn.querySelector(".jr-pin.is-on");
+            if (first) Z.lmap.scrollTo({ left: first.offsetLeft - 40, behavior: "smooth" });
+          }
+        }, delay || 0);
+      },
+    };
+  }
+
+  // 单独挂载光谷休闲指南（原型「我的 · 生活」里的吃喝玩乐）。opt：data、onAsk、bottomInset。返回 { show({cat, code}) }
+  function leisure(root, opt) {
+    root.innerHTML = '<div class="jr jr-solo"><div class="jr-face jr-back"></div></div>'; // 铺满 root（root 要有定位和高度）
+    root.firstChild.style.setProperty("--jr-inset", (opt.bottomInset || 0) + "px");
+    const ui = leisureUI(root.firstChild.firstChild, opt.data.leisure, opt);
+    return { show: (o) => ui.show(o, 60) };
+  }
+
+  window.GGM_JOURNEY = { mount, leisure };
 })();
