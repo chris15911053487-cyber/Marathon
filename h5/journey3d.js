@@ -39,6 +39,7 @@
         </div>
         <div class="jr-controls">
           <button type="button" class="jr-btn primary" data-r="autoBtn" aria-pressed="false"></button>
+          <button type="button" class="jr-btn" data-r="holdBtn">按住跑</button>
           <button type="button" class="jr-btn" data-r="resetBtn" aria-label="回到起点">${ICON.reset}</button>
         </div>
       </div>
@@ -49,7 +50,7 @@
       <div class="jr-intro-box">
         <div class="jr-intro-kicker">2026 光谷马拉松 · 追光五十年</div>
         <h1>跑进光谷长卷 · 3D</h1>
-        <p>镜头跟在追光仔身后，沿真实赛道从华科南大门一路向东，追着日出跑完 42.195 公里。<br>自动跑会在每一站停一下；也可以左拖或上滑画面自己跑，点路边的地标直接跑过去。</p>
+        <p>镜头跟在追光仔身后，沿真实赛道从华科南大门一路向东，追着日出跑完 42.195 公里。<br>自动跑会在每一站停一下；按住「按住跑」自己跑。拖动画面可以转视角，点路边的地标直接跑过去。</p>
         <button type="button" class="jr-btn primary" data-r="startBtn">出发</button>
       </div>
     </div>`;
@@ -72,6 +73,7 @@
 
   const K = 0.34;        // 赛道图像素 → 世界单位
   const AUTO_V = 0.42;   // 自动跑：km/秒
+  const HOLD_V = 0.6;    // 按住「跑」按钮：km/秒
   const STOP_MS = 3000;  // 自动跑到站停留
   const ROAD_W = 2.8, WALK_W = 4.2; // 路面、人行道半宽
   const GREEN = [17, 20.8]; // 生态大走廊：这一段换成树林
@@ -535,7 +537,7 @@
     const sunDir = new TH.Vector3();
 
     // ---------- 运动状态 ----------
-    let km = 0, v = 0, auto = false, dragging = false, lastX = 0, lastY = 0, lastT = 0, dragV = 0, wheelUntil = 0, still = 0, finished = false;
+    let km = 0, v = 0, auto = false, dragging = false, holding = false, lastX = 0, lastY = 0, orbT = 0, orbYaw = 0, orbPitch = 0, wheelUntil = 0, still = 0, finished = false;
     let stopIdx = 0, pauseUntil = 0, travel = null, zoneIdx = -2, countId = 0;
     let phase = 0, hyaw = 0, cyaw = 0, snap = true;
     const camPos = new TH.Vector3(), camLook = new TH.Vector3();
@@ -606,7 +608,7 @@
     function settleLandmarks() { LM.forEach((L) => { L.instant = true; L.alive = false; L.ring.userData.t0 = null; }); updateLandmarks(performance.now()); LM.forEach((L) => (L.instant = false)); }
 
     // ---------- 镜头与追光仔 ----------
-    const tmp = new TH.Vector3(), fwdV = new TH.Vector3();
+    const tmp = new TH.Vector3(), fwdV = new TH.Vector3(), UP = new TH.Vector3(0, 1, 0);
     function updateCamera(dt, now) {
       const rp = posAt(km), t = tanAt(km);
       // 镜头朝向：取前方一小段切线的加权平均，再平滑，避免过急弯时甩头
@@ -616,8 +618,11 @@
       const targetYaw = Math.atan2(fwdV.x, fwdV.z);
       if (snap) { cyaw = targetYaw; hyaw = Math.atan2(t.x, t.z); } else cyaw += wrapPI(targetYaw - cyaw) * (1 - Math.exp(-3.4 * dt));
       const fw = new TH.Vector3(Math.sin(cyaw), 0, Math.cos(cyaw)), rt = new TH.Vector3(-fw.z, 0, fw.x);
-      const wantPos = rp.clone().addScaledVector(fw, -10.5).addScaledVector(rt, 2.4); wantPos.y = 4.8;
-      const wantLook = rp.clone().addScaledVector(fw, 9); wantLook.y = 1.8;
+      // 拖动转视角：围着追光仔转（左右）、抬高放低（上下）；松手后跑起来 5 秒，视角慢慢回到身后
+      if (!dragging && (Math.abs(v) > 0.04 || auto) && now - orbT > 5000) { const r = 1 - Math.exp(-1.6 * dt); orbYaw -= orbYaw * r; orbPitch -= orbPitch * r; }
+      const hv = fw.clone().multiplyScalar(-10.5).addScaledVector(rt, 2.4).applyAxisAngle(UP, orbYaw);
+      const wantPos = rp.clone().addScaledVector(hv, Math.cos(orbPitch)); wantPos.y = 4.8 + 10.8 * Math.sin(orbPitch);
+      const wantLook = rp.clone().addScaledVector(fw, 9 * (1 - Math.min(1, Math.max(Math.abs(orbYaw) / 0.9, orbPitch / 0.7)))); wantLook.y = 1.8; // 转到侧面、正面或抬高时看着追光仔
       const k = snap ? 1 : 1 - Math.exp(-7 * dt);
       camPos.lerp(wantPos, k); camLook.lerp(wantLook, k);
       camera.position.copy(camPos); camera.lookAt(camLook);
@@ -666,7 +671,7 @@
         km = travel.from + (travel.to - travel.from) * e;
         v = p < 1 ? Math.sign(travel.to - travel.from) * 0.5 : 0;
         if (p >= 1) travel = null;
-      } else if (dragging) v = dragV;
+      } else if (holding) v += (HOLD_V - v) * Math.min(1, dt * 3);
       else if (auto) {
         const z = P[stopIdx];
         if (t < pauseUntil) v = 0;
@@ -676,7 +681,7 @@
           v += (target - v) * Math.min(1, dt * 2.5);
         }
       } else v *= Math.pow(0.12, dt);
-      if (!dragging && !travel) km += v * dt;
+      if (!travel) km += v * dt;
       if (km <= 0) { km = 0; if (v < 0) v = 0; }
       if (km >= TOTAL) { km = TOTAL; if (v > 0) v = 0; if (!finished) finish(); }
       if (km < TOTAL - 0.3 && finished) finished = false;
@@ -719,27 +724,25 @@
       }
     }
 
-    // ---------- 输入：左拖/上滑往前跑，轻点地标跑过去 ----------
+    // ---------- 输入：拖动转视角，轻点地标跑过去；滚轮/方向键/「按住跑」往前跑 ----------
     const ray = new TH.Raycaster(), ndc = new TH.Vector2();
     let downX = 0, downY = 0, downT = 0;
     R.scene.addEventListener("pointerdown", (e) => {
-      dragging = true; travel = null; dragV = 0; lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
-      downX = e.clientX; downY = e.clientY; downT = lastT;
+      dragging = true; lastX = e.clientX; lastY = e.clientY; orbT = performance.now();
+      downX = e.clientX; downY = e.clientY; downT = orbT;
       R.scene.classList.add("is-dragging");
       R.scene.setPointerCapture(e.pointerId);
-      setAuto(false);
     });
     R.scene.addEventListener("pointermove", (e) => {
       if (!dragging) return;
-      const now = performance.now(), d = (e.clientX - lastX) + (e.clientY - lastY), dts = Math.max(0.008, (now - lastT) / 1000);
-      const dk = -d / PPK;
-      km = clamp(km + dk, 0, TOTAL);
-      dragV = dragV * 0.6 + (dk / dts) * 0.4;
-      lastX = e.clientX; lastY = e.clientY; lastT = now;
+      orbYaw = clamp(orbYaw - (e.clientX - lastX) * 0.008, -Math.PI, Math.PI); // 往右拖：画面往右转
+      orbPitch = clamp(orbPitch + (e.clientY - lastY) * 0.006, -0.12, 1.15);   // 往下拖：镜头抬高
+      lastX = e.clientX; lastY = e.clientY; orbT = performance.now();
     });
     const endDrag = (e) => {
       if (!dragging) return;
       dragging = false;
+      orbT = performance.now();
       if (e && e.type === "pointerup" && Math.hypot(e.clientX - downX, e.clientY - downY) < 6 && performance.now() - downT < 400) {
         const r = R.scene.getBoundingClientRect();
         ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -748,8 +751,6 @@
         if (ls) goTo(ls.object.userData.km);
       }
       R.scene.classList.remove("is-dragging");
-      if (performance.now() - lastT > 80) dragV = 0;
-      v = clamp(dragV, -1.2, 1.2);
     };
     R.scene.addEventListener("pointerup", endDrag);
     R.scene.addEventListener("pointercancel", endDrag);
@@ -785,6 +786,12 @@
       setAuto(!auto);
     });
     R.resetBtn.addEventListener("click", resetRun);
+    const holdOn = (e) => { e.preventDefault(); holding = true; travel = null; setAuto(false); R.holdBtn.setPointerCapture(e.pointerId); };
+    const holdOff = () => { holding = false; };
+    R.holdBtn.addEventListener("pointerdown", holdOn);
+    R.holdBtn.addEventListener("pointerup", holdOff);
+    R.holdBtn.addEventListener("pointercancel", holdOff);
+    R.holdBtn.style.touchAction = "none";
     if (R.startBtn) R.startBtn.addEventListener("click", () => { R.intro.classList.add("hide"); setAuto(true); });
 
     function goTo(target) {
