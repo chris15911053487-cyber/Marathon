@@ -33,7 +33,7 @@ Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/
   - `leisure`：光谷休闲指南（「我的 · 生活」的吃喝玩乐；原型的地图上不再翻面，`journey.html` 仍在长卷背面）（甲方《城市休闲指南图》去掉图例），`spots` 的 `xy` 是底图缩放到 1600×465 时的像素，对准图上原有的编号标记。
 - 视觉为「夜色追光」版（`index.html` + `style.css`）。曾有「号码布 · 追光护照」日间版（`bib.html` + `bib.css`）和竖版 SVG 闯关地图，已删除，需要时可从 git 历史找回。
 - `journey.js` + `journey.css`：「跑进光谷长卷」引擎（对应 12-03 会议的「长轴地图」，原型里叫「产业地图」）。原型传 `timeline: false`：甲方要求时间轴不放地图上，站点大事记路牌和年份小路标都不画（`journey.html` 仍然画）；`frontName` 改正面叫法，原型传 `leisure: false`：地图不翻面、不显示「吃喝玩乐」按钮。`GGM_JOURNEY.mount(root, opt)` 在 root 里画出正面长卷和背面休闲指南，返回 `goTo(km|站点id)`、`showYear(年份)`、`showLeisure({cat, code})`、`showScroll()`、`refresh()`；`GGM_JOURNEY.leisure(root, opt)` 单独挂载休闲指南（`leisureUI`，原型「我的」里的吃喝玩乐用），返回 `show({cat, code})`。区域卡片在站点有 `co` 时只介绍这家企业。原型线路页和 `journey.html` 共用。类名、CSS 变量都带 `jr-` 前缀，避免和 `style.css` 冲突。
-  - 正面：追光仔固定在画面左侧，远景/中景/赛道/前景按 `F` 里的系数视差移动，天色随里程变化。跑进区域时地标从灰色「长」出来（`reveal`），大事记路牌逐块立起（`.jr-bb`），卡片数字滚动（`countUp`）。自动跑速度 `AUTO_V`，到站停留 `STOP_MS` + 每条大事记 `STOP_PER`。
+  - 正面：追光仔固定在画面左侧，远景/中景/赛道/前景按 `F` 里的系数视差移动，天色随里程变化。跑进区域时地标从灰色「长」出来（`reveal`），大事记路牌逐块立起（`.jr-bb`），卡片数字滚动（`countUp`），区域卡片到站前 `ZONE_IN` 0.6 km 出现、过站 `ZONE_OUT` 0.4 km 收起。自动跑速度 `AUTO_V`，到站停留 `STOP_MS` + 每条大事记 `STOP_PER`。
   - 年份小路标（`YM`，来自 `history.timeline` 里带 `km` 的条目）：画在赛道层，往前跑过时点亮，并在追光仔右上方弹出卡片约 2.6 秒；轻点路标（`endDrag` 里按位移判断轻点，再用 `elementFromPoint` 找路标）卡片会停住，卡片上「在回顾里看」回调 `opt.onYear`。`showYear(y)` 跑到路标并打开卡片。
   - 背面：底图横向滑动，类别筛选，点标记弹出地点卡片。正反面翻转在翻到一半时切换可见性，不用 `backface-visibility`。
   - 尺寸跟随 root（`ResizeObserver` 重建），root 不可见时主循环跳过；`bottomInset` 给原型的悬浮 Tab 栏让位。

@@ -140,6 +140,7 @@
   const AUTO_V = 0.42;   // 自动跑：km/秒
   const STOP_MS = 3000;  // 自动跑到站停留，每条大事记再加 STOP_PER
   const STOP_PER = 500;
+  const ZONE_IN = 0.6, ZONE_OUT = 0.4; // 区域卡片：到站前 0.6 km 出现，跑过 0.4 km 就收起
 
   function mount(root, opt) {
     const D = opt.data, P = D.points, TOTAL = D.race.distanceKm;
@@ -414,7 +415,7 @@
     // ---------- 区域：卡片、数字滚动、地标长出来、路牌逐块立起 ----------
     function currentZone() {
       let best = -1, bd = 1e9;
-      P.forEach((z, i) => { const d = km - z.km; if (d > -0.9 && d < 2.4 && Math.abs(d) < bd) { bd = Math.abs(d); best = i; } });
+      P.forEach((z, i) => { const d = km - z.km; if (d > -ZONE_IN && d < ZONE_OUT && Math.abs(d) < bd) { bd = Math.abs(d); best = i; } });
       return best;
     }
     function reveal(i, instant) {
