@@ -1,26 +1,26 @@
 /* 「清新薄荷」视觉：薄荷底、底部一片薄荷光，选中态用薄荷绿，链接/数字用天蓝；圆润、留白、轻阴影。
    布局：手机单屏应用，内容区滚动 + 悬浮 Tab 栏；桌面端居中成手机宽度 */
 :root {
-  --bg: #e3f7f0;
+  --bg: #e9f9f4;
   --surface: #ffffff;
-  --surface-2: #ebfaf5;
+  --surface-2: #effbf7;
   --ink: #17222e;
   --muted: #5b7a77;
-  --line: #c6ede1;
+  --line: #d0f0e6;
   --brand: #3f86f5;
   --brand-ink: #ffffff;
   --brand-soft: #e6f0ff;
   --ok: #0fb48f;
   --ok-soft: #d8f7ee;
-  --shadow-sm: 0 2px 10px rgba(20, 150, 120, 0.1);
-  --shadow: 0 10px 30px rgba(20, 150, 120, 0.18);
+  --shadow-sm: 0 2px 10px rgba(25, 140, 115, 0.1);
+  --shadow: 0 10px 30px rgba(25, 140, 115, 0.18);
   --mint: #10b38e;        /* 薄荷主色：选中态、强调块 */
   --mint-ink: #077a62;    /* 薄荷字（浅底上可读） */
   --mint-soft: #ccf5e8;
 
   /* 品牌块（原「夜色」块，变量名沿用）：浅薄荷卡面 + 深色字 */
-  --night: #cff4e8;
-  --night-2: #b3edda;
+  --night: #d9f7ee;
+  --night-2: #c0f0e1;
   --night-ink: #17222e;
   --night-muted: #4f726d;
   --glow: #0aa583;   /* 点缀：薄荷绿（文字可读的深一档） */
@@ -29,9 +29,9 @@
   --light: linear-gradient(120deg, #3fa2f5 0%, #22cfc0 50%, #19c99d 100%);
   --veil: rgba(255, 255, 255, 0.7);
   --veil-line: rgba(23, 34, 46, 0.07);
-  --hero: radial-gradient(90% 120% at 100% 0%, rgba(79, 143, 247, 0.14), transparent 60%), radial-gradient(80% 90% at 0% 100%, rgba(25, 210, 165, 0.35), transparent 65%), linear-gradient(160deg, #effffa, #b9f0de);
-  --wash: radial-gradient(140% 50% at 50% 106%, rgba(30, 215, 172, 0.7), transparent 72%), radial-gradient(90% 35% at 100% 0%, rgba(120, 235, 205, 0.45), transparent 70%), linear-gradient(180deg, #ecfcf6, #d6f5ea);
-  --tabbar: rgba(240, 255, 250, 0.9);
+  --hero: radial-gradient(90% 120% at 100% 0%, rgba(79, 143, 247, 0.14), transparent 60%), radial-gradient(80% 90% at 0% 100%, rgba(25, 210, 165, 0.25), transparent 65%), linear-gradient(160deg, #f2fffb, #c8f3e5);
+  --wash: radial-gradient(140% 48% at 50% 106%, rgba(30, 215, 172, 0.58), transparent 72%), radial-gradient(90% 35% at 100% 0%, rgba(120, 235, 205, 0.35), transparent 70%), linear-gradient(180deg, #f0fcf8, #def7ee);
+  --tabbar: rgba(244, 255, 251, 0.9);
 
   --font-ui: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --font-display: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
@@ -149,7 +149,7 @@ button, input, select { font: inherit; color: inherit; }
   color: #17222e;
   display: flex; flex-direction: column; justify-content: space-between;
   position: relative; overflow: hidden;
-  box-shadow: 0 24px 50px rgba(20, 150, 120, 0.22), inset 0 0 0 1px rgba(23, 34, 46, 0.06);
+  box-shadow: 0 24px 50px rgba(25, 140, 115, 0.22), inset 0 0 0 1px rgba(23, 34, 46, 0.06);
 }
 .nfc-card::after { /* 掠过卡面的一道光 */
   content: ""; position: absolute; inset: -40% -60%;
@@ -165,7 +165,7 @@ button, input, select { font: inherit; color: inherit; }
 .nfc-card-km small { font-size: 18px; margin-left: 4px; }
 .nfc-card-foot { font-family: var(--font-num); font-weight: 600; font-size: 12px; letter-spacing: 0.2em; opacity: 0.85; }
 .nfc-card.is-tapped { animation: tap 0.7s ease; }
-@keyframes tap { 30% { transform: translateY(-12px) scale(1.03); box-shadow: 0 0 0 6px rgba(53, 224, 191, 0.5), 0 24px 50px rgba(20, 150, 120, 0.22); } 100% { transform: none; } }
+@keyframes tap { 30% { transform: translateY(-12px) scale(1.03); box-shadow: 0 0 0 6px rgba(53, 224, 191, 0.5), 0 24px 50px rgba(25, 140, 115, 0.22); } 100% { transform: none; } }
 
 /* ---------- 智能体 ---------- */
 .chat-hero {
@@ -230,7 +230,7 @@ button, input, select { font: inherit; color: inherit; }
 .sheet {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 21;
   max-height: 60%; overflow-y: auto;
-  background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: 0 -10px 40px rgba(20, 150, 120, 0.18);
+  background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: 0 -10px 40px rgba(25, 140, 115, 0.18);
   padding: 8px 16px 100px;
   animation: rise 0.25s ease-out;
 }
@@ -572,7 +572,7 @@ button, input, select { font: inherit; color: inherit; }
 .gen-layer .hx-close { background: var(--veil); color: var(--night-ink); box-shadow: none; }
 .gen-body { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 4px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .gen-drawing { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding-bottom: 60px; }
-.gen-easel { position: relative; width: 170px; height: 150px; border-radius: 18px; display: grid; place-items: center; background: #fdf6ea; box-shadow: 0 16px 40px rgba(20, 150, 120, 0.2); }
+.gen-easel { position: relative; width: 170px; height: 150px; border-radius: 18px; display: grid; place-items: center; background: #fdf6ea; box-shadow: 0 16px 40px rgba(25, 140, 115, 0.2); }
 .gen-easel .mascot { animation: bob 1.2s ease-in-out infinite; }
 .gen-pen { position: absolute; left: 18px; bottom: 22px; width: 60px; height: 3px; border-radius: 2px; background: var(--glow); transform-origin: left; animation: scribble 0.9s ease-in-out infinite; }
 @keyframes scribble { 0% { transform: scaleX(0.1); } 50% { transform: scaleX(1) translateY(-6px); } 100% { transform: scaleX(0.1) translateY(-12px); } }
@@ -666,7 +666,7 @@ button, input, select { font: inherit; color: inherit; }
   display: grid; grid-template-columns: repeat(4, 1fr);
   background: var(--tabbar); border-radius: 22px; padding: 6px;
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  box-shadow: 0 12px 30px rgba(20, 150, 120, 0.18), inset 0 0 0 1px var(--veil-line);
+  box-shadow: 0 12px 30px rgba(25, 140, 115, 0.18), inset 0 0 0 1px var(--veil-line);
 }
 .tab {
   border: 0; background: none; cursor: pointer; padding: 7px 0; border-radius: 16px;
@@ -713,7 +713,7 @@ button, input, select { font: inherit; color: inherit; }
 .celebrate-card {
   position: relative; width: min(280px, calc(100% - 32px)); padding: 24px 20px 22px; border-radius: 24px; text-align: center;
   background: radial-gradient(100% 80% at 50% 0%, rgba(53, 224, 191, 0.4), transparent 70%), var(--surface);
-  color: var(--ink); box-shadow: 0 20px 50px rgba(20, 150, 120, 0.25); animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  color: var(--ink); box-shadow: 0 20px 50px rgba(25, 140, 115, 0.25); animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
 .celebrate-card .mascot { margin-top: -70px; }
