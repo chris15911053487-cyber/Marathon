@@ -23,22 +23,23 @@
   "use strict";
 
   const RUNNER =
-    '<svg class="jr-runner" viewBox="-20 -20 240 230" aria-hidden="true"><defs><radialGradient id="jrGrad" cx="0.38" cy="0.32" r="0.8">' +
-    '<stop offset="0" stop-color="#fff6d6"/><stop offset="0.5" stop-color="#ffc65a"/><stop offset="1" stop-color="#ff7a3d"/></radialGradient></defs>' +
-    '<ellipse cx="100" cy="192" rx="42" ry="7" fill="#000" opacity="0.22"/>' +
+    '<svg class="jr-runner" viewBox="-20 -20 240 230" aria-hidden="true"><defs><radialGradient id="jrGrad" cx="0.42" cy="0.62" r="0.75">' +
+    '<stop offset="0" stop-color="#f6fffd"/><stop offset="0.7" stop-color="#e3faf4"/><stop offset="1" stop-color="#c6f3e8"/></radialGradient>' +
+    '<radialGradient id="jrGradB" cx="0.78" cy="0.42" r="0.5"><stop offset="0" stop-color="#4f8ff7" stop-opacity="0.22"/><stop offset="1" stop-color="#4f8ff7" stop-opacity="0"/></radialGradient></defs>' +
+    '<ellipse cx="100" cy="192" rx="44" ry="7" fill="#33dcbc" opacity="0.3"/>' +
     '<g class="lean"><g class="bob">' +
-    '<g class="arm a1"><path d="M58 126 q-16 10 -14 28" fill="none" stroke="#ff7a3d" stroke-width="9" stroke-linecap="round"/><circle cx="44" cy="155" r="7" fill="#ff7a3d"/></g>' +
-    '<g class="shoe s1"><ellipse cx="100" cy="180" rx="14" ry="8" fill="#e8642c"/><path d="M90 182 H110" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>' +
-    '<g class="ribbon"><path d="M152 98 l26 -8 -8 16 z" fill="#2f5bff"/></g>' +
-    '<path d="M100 14 C126 50 156 74 156 118 A56 56 0 0 1 44 118 C44 74 74 50 100 14 Z" fill="url(#jrGrad)"/>' +
-    '<path d="M86 52 C80 64 74 74 72 86" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round"/>' +
-    '<path d="M46 96 Q100 82 154 96 L155 107 Q100 93 45 107 Z" fill="#2f5bff"/>' +
-    '<ellipse cx="91" cy="128" rx="7" ry="9" fill="#0b1838"/><ellipse cx="127" cy="128" rx="7" ry="9" fill="#0b1838"/>' +
-    '<circle cx="93.7" cy="124.8" r="2.9" fill="#fff"/><circle cx="129.7" cy="124.8" r="2.9" fill="#fff"/>' +
-    '<path d="M102 146 Q110 154 118 146" fill="none" stroke="#0b1838" stroke-width="3.5" stroke-linecap="round"/>' +
-    '<ellipse cx="76" cy="144" rx="7" ry="4" fill="#ff5d6c" opacity="0.4"/><ellipse cx="142" cy="144" rx="7" ry="4" fill="#ff5d6c" opacity="0.4"/>' +
-    '<g class="shoe s2"><ellipse cx="100" cy="180" rx="14" ry="8" fill="#ff7a3d"/><path d="M90 182 H110" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>' +
-    '<g class="arm a2"><path d="M142 126 q16 10 14 28" fill="none" stroke="#ff7a3d" stroke-width="9" stroke-linecap="round"/><circle cx="156" cy="155" r="7" fill="#ff7a3d"/></g>' +
+    '<g class="arm a1"><path d="M58 126 q-12 8 -12 20" fill="none" stroke="#33dcbc" stroke-width="12" stroke-linecap="round"/><path d="M58 126 q-12 8 -12 20" fill="none" stroke="#e6fbf5" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="148" r="9" fill="#e6fbf5" stroke="#33dcbc" stroke-width="3.5"/></g>' +
+    '<g class="shoe s1"><path d="M86 188 a14 13 0 0 1 28 0 z" fill="#1fc4a3"/></g>' +
+    '<g class="ribbon"><path d="M152 97 l26 -8 -8 16 z" fill="#4f8ff7"/></g>' +
+    '<path d="M100 14 C126 50 156 74 156 118 A56 56 0 0 1 44 118 C44 74 74 50 100 14 Z" fill="url(#jrGrad)" stroke="#33dcbc" stroke-width="4.5" stroke-linejoin="round"/>' +
+    '<path d="M100 14 C126 50 156 74 156 118 A56 56 0 0 1 44 118 C44 74 74 50 100 14 Z" fill="url(#jrGradB)"/>' +
+    '<path d="M86 52 C80 64 74 74 72 86" fill="none" stroke="#fff" stroke-opacity="0.9" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M47 94 Q100 80 153 94 L155 106 Q100 92 45 106 Z" fill="#4f8ff7"/>' +
+    '<circle cx="92" cy="125" r="6" fill="#17222e"/><circle cx="128" cy="125" r="6" fill="#17222e"/>' +
+    '<path d="M94 141 Q110 155 126 141" fill="none" stroke="#17222e" stroke-width="5" stroke-linecap="round"/>' +
+    '<ellipse cx="76" cy="140" rx="7" ry="4" fill="#ff7a96" opacity="0.35"/><ellipse cx="144" cy="140" rx="7" ry="4" fill="#ff7a96" opacity="0.35"/>' +
+    '<g class="shoe s2"><path d="M86 188 a14 13 0 0 1 28 0 z" fill="#2fd9b6"/></g>' +
+    '<g class="arm a2"><path d="M142 126 q12 8 12 20" fill="none" stroke="#33dcbc" stroke-width="12" stroke-linecap="round"/><path d="M142 126 q12 8 12 20" fill="none" stroke="#e6fbf5" stroke-width="6" stroke-linecap="round"/><circle cx="154" cy="148" r="9" fill="#e6fbf5" stroke="#33dcbc" stroke-width="3.5"/></g>' +
     '</g></g></svg>';
 
   const ICON = {
@@ -493,7 +494,7 @@
 
     // 谁在跑：追光仔，或用户自己的形象
     let runnerHTML = null;
-    const MASCOT_ICON = '<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 14 C126 50 156 74 156 118 A56 56 0 0 1 44 118 C44 74 74 50 100 14 Z" fill="#ffc65a"/><path d="M46 96 Q100 82 154 96 L155 107 Q100 93 45 107 Z" fill="#2f5bff"/><circle cx="82" cy="128" r="8" fill="#0b1838"/><circle cx="118" cy="128" r="8" fill="#0b1838"/></svg>';
+    const MASCOT_ICON = '<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 14 C126 50 156 74 156 118 A56 56 0 0 1 44 118 C44 74 74 50 100 14 Z" fill="#e3faf4" stroke="#33dcbc" stroke-width="8"/><path d="M47 94 Q100 80 153 94 L155 106 Q100 92 45 106 Z" fill="#4f8ff7"/><circle cx="82" cy="125" r="8" fill="#17222e"/><circle cx="118" cy="125" r="8" fill="#17222e"/><path d="M80 142 Q100 158 120 142" fill="none" stroke="#17222e" stroke-width="6" stroke-linecap="round"/></svg>';
     function applyRunner() {
       const mine = opt.runner ? opt.runner() : null;
       const me = !!mine && (!opt.runAsMe || opt.runAsMe());
