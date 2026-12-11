@@ -22,31 +22,35 @@
 (function () {
   "use strict";
 
-  // 跑步版追光仔（立体薄荷画法，和 mascot.js 一致）
-  const RUNNER =
-    '<svg class="jr-runner" viewBox="-20 -20 240 230" aria-hidden="true"><defs>' +
-    '<radialGradient id="jrGrad" cx="0.36" cy="0.4" r="0.78" fx="0.32" fy="0.34"><stop offset="0" stop-color="#ffffff"/><stop offset="0.38" stop-color="#e2fbf3"/><stop offset="0.78" stop-color="#8ee8cf"/><stop offset="1" stop-color="#3fcfac"/></radialGradient>' +
-    '<radialGradient id="jrGradB" cx="0.86" cy="0.5" r="0.45"><stop offset="0" stop-color="#4f8ff7" stop-opacity="0.32"/><stop offset="1" stop-color="#4f8ff7" stop-opacity="0"/></radialGradient>' +
-    '<radialGradient id="jrHand" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#bdf3e4"/><stop offset="1" stop-color="#43cfae"/></radialGradient>' +
-    '<linearGradient id="jrFoot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ff2d3"/><stop offset="1" stop-color="#12b08e"/></linearGradient>' +
-    '<linearGradient id="jrBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86b9ff"/><stop offset="1" stop-color="#3577ea"/></linearGradient>' +
-    '<filter id="jrSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
-    '<ellipse cx="100" cy="192" rx="46" ry="8" fill="#14b98f" opacity="0.32" filter="url(#jrSoft)"/>' +
-    '<g class="lean"><g class="bob">' +
-    '<g class="arm a1"><path d="M58 128 q-10 7 -12 18" fill="none" stroke="#56d6b8" stroke-width="13" stroke-linecap="round"/><path d="M58 128 q-10 7 -12 18" fill="none" stroke="#c8f6ea" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="148" r="10" fill="url(#jrHand)"/><ellipse cx="43" cy="144" rx="3.5" ry="2.5" fill="#fff" opacity="0.9"/></g>' +
-    '<g class="shoe s1"><path d="M85 190 a15 15 0 0 1 30 0 z" fill="url(#jrFoot)" opacity="0.85"/></g>' +
-    '<g class="ribbon"><path d="M156 99 l26 -8 -8 16 z" fill="url(#jrBand)"/></g>' +
-    '<path d="M100 12 C128 48 160 74 160 120 A60 60 0 0 1 40 120 C40 74 72 48 100 12 Z" fill="url(#jrGrad)"/><path d="M100 12 C128 48 160 74 160 120 A60 60 0 0 1 40 120 C40 74 72 48 100 12 Z" fill="url(#jrGradB)"/>' +
-    '<path d="M100 12 C128 48 160 74 160 120 A60 60 0 0 1 40 120 C40 74 72 48 100 12 Z" fill="none" stroke="#2fcfa8" stroke-opacity="0.55" stroke-width="2.5"/>' +
-    '<path d="M84 46 C76 60 68 74 64 92" fill="none" stroke="#fff" stroke-opacity="0.95" stroke-width="7" stroke-linecap="round"/><circle cx="66" cy="104" r="3.5" fill="#fff" opacity="0.9"/>' +
-    '<path d="M42 96 Q100 80 158 96 L159 109 Q100 93 41 109 Z" fill="url(#jrBand)"/><path d="M50 96.5 Q100 84 150 96.5" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>' +
-    '<ellipse cx="92" cy="125" rx="6.5" ry="7.5" fill="#123033"/><ellipse cx="128" cy="125" rx="6.5" ry="7.5" fill="#123033"/>' +
-    '<circle cx="94.5" cy="122" r="2.4" fill="#fff"/><circle cx="130.5" cy="122" r="2.4" fill="#fff"/>' +
-    '<path d="M93 142 Q110 157 127 142" fill="none" stroke="#123033" stroke-width="5" stroke-linecap="round"/>' +
-    '<ellipse cx="75" cy="140" rx="8" ry="4.5" fill="#ff7a96" opacity="0.38"/><ellipse cx="145" cy="140" rx="8" ry="4.5" fill="#ff7a96" opacity="0.38"/>' +
-    '<g class="shoe s2"><path d="M85 190 a15 15 0 0 1 30 0 z" fill="url(#jrFoot)"/><ellipse cx="95" cy="181" rx="5" ry="2.6" fill="#fff" opacity="0.7"/></g>' +
-    '<g class="arm a2"><path d="M142 128 q10 7 12 18" fill="none" stroke="#56d6b8" stroke-width="13" stroke-linecap="round"/><path d="M142 128 q10 7 12 18" fill="none" stroke="#c8f6ea" stroke-width="6" stroke-linecap="round"/><circle cx="154" cy="148" r="10" fill="url(#jrHand)"/><ellipse cx="151" cy="144" rx="3.5" ry="2.5" fill="#fff" opacity="0.9"/></g>' +
-    '</g></g></svg>';
+  // 跑步版追光仔（薄荷圆球 + 头戴耳机，立体画法和 mascot.js 一致；journey.html 不加载 mascot.js，所以这里单独画）
+  const RUNNER = (() => {
+    const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="12" fill="url(#jrHand)" stroke="url(#jrLine)" stroke-width="3.5"/><ellipse cx="${x - 3}" cy="${y - 4}" rx="4" ry="2.6" fill="#fff" opacity="0.85"/>`;
+    const foot = (cls, op) => `<g class="shoe ${cls}"><path d="M85 190 a15 13 0 0 1 30 0 z" fill="url(#jrFoot)" opacity="${op}"/><ellipse cx="96" cy="182" rx="5" ry="2.4" fill="#fff" opacity="0.7"/></g>`;
+    return '<svg class="jr-runner" viewBox="-20 -20 240 230" aria-hidden="true"><defs>' +
+      '<radialGradient id="jrGrad" cx="0.42" cy="0.4" r="0.66" fx="0.36" fy="0.32"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#e8fcf6"/><stop offset="0.88" stop-color="#bdf3e3"/><stop offset="1" stop-color="#8fe9d0"/></radialGradient>' +
+      '<radialGradient id="jrGradB" cx="0.74" cy="0.24" r="0.42"><stop offset="0" stop-color="#4f8ff7" stop-opacity="0.32"/><stop offset="1" stop-color="#4f8ff7" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="jrLine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fd9b4"/><stop offset="1" stop-color="#7ef3db"/></linearGradient>' +
+      '<radialGradient id="jrHand" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#e2fbf4"/><stop offset="1" stop-color="#a6eedb"/></radialGradient>' +
+      '<linearGradient id="jrFoot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ff3d2"/><stop offset="1" stop-color="#14c79f"/></linearGradient>' +
+      '<linearGradient id="jrBand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fc0ff"/><stop offset="0.5" stop-color="#5a98f8"/><stop offset="1" stop-color="#3a74e6"/></linearGradient>' +
+      '<filter id="jrSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
+      '<ellipse cx="100" cy="192" rx="50" ry="8" fill="#14b98f" opacity="0.3" filter="url(#jrSoft)"/>' +
+      '<g class="lean"><g class="bob">' +
+      `<g class="arm a1">${hand(46, 146)}</g>` + foot("s1", 0.8) +
+      '<circle cx="100" cy="112" r="64" fill="url(#jrGrad)"/><circle cx="100" cy="112" r="64" fill="url(#jrGradB)"/><circle cx="100" cy="112" r="64" fill="none" stroke="url(#jrLine)" stroke-width="4.5"/>' +
+      '<path d="M62 84 Q70 66 88 58" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.95"/><circle cx="58" cy="98" r="3.5" fill="#fff" opacity="0.9"/>' +
+      '<path d="M70 164 Q100 178 130 164" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.6"/>' +
+      // 朝右跑：五官往右偏一点
+      '<ellipse cx="96" cy="103" rx="5.5" ry="7" fill="#13262b"/><ellipse cx="124" cy="103" rx="5.5" ry="7" fill="#13262b"/><circle cx="98" cy="100" r="1.9" fill="#fff"/><circle cx="126" cy="100" r="1.9" fill="#fff"/>' +
+      '<path d="M88 119 Q110 138 132 119" fill="none" stroke="#13262b" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="80" cy="122" rx="8" ry="4.5" fill="#ff7a96" opacity="0.3"/><ellipse cx="138" cy="122" rx="8" ry="4.5" fill="#ff7a96" opacity="0.3"/>' +
+      '<path d="M34 108 A68 70 0 0 1 166 108" fill="none" stroke="url(#jrBand)" stroke-width="13" stroke-linecap="round"/>' +
+      '<path d="M44 92 A62 62 0 0 1 104 46" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>' +
+      '<rect x="22" y="94" width="24" height="40" rx="12" fill="url(#jrBand)"/><rect x="154" y="94" width="24" height="40" rx="12" fill="url(#jrBand)"/>' +
+      '<ellipse cx="30" cy="104" rx="4" ry="6" fill="#fff" opacity="0.55"/><ellipse cx="162" cy="104" rx="4" ry="6" fill="#fff" opacity="0.55"/>' +
+      foot("s2", 1) + `<g class="arm a2">${hand(156, 146)}</g>` +
+      '</g></g></svg>';
+  })();
 
   const ICON = {
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>',
@@ -500,7 +504,7 @@
 
     // 谁在跑：追光仔，或用户自己的形象
     let runnerHTML = null;
-    const MASCOT_ICON = '<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="jrIcon" cx="0.36" cy="0.4" r="0.78"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#d6f8ee"/><stop offset="1" stop-color="#3fcfac"/></radialGradient></defs><path d="M100 12 C128 48 160 74 160 120 A60 60 0 0 1 40 120 C40 74 72 48 100 12 Z" fill="url(#jrIcon)"/><path d="M42 96 Q100 80 158 96 L159 109 Q100 93 41 109 Z" fill="#4f8ff7"/><ellipse cx="82" cy="125" rx="8" ry="9" fill="#123033"/><ellipse cx="118" cy="125" rx="8" ry="9" fill="#123033"/><path d="M80 142 Q100 158 120 142" fill="none" stroke="#123033" stroke-width="6" stroke-linecap="round"/></svg>';
+    const MASCOT_ICON = '<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="jrIcon" cx="0.4" cy="0.38" r="0.66"><stop offset="0" stop-color="#fff"/><stop offset="0.6" stop-color="#e3fbf4"/><stop offset="1" stop-color="#8fe9d0"/></radialGradient></defs><circle cx="100" cy="112" r="64" fill="url(#jrIcon)" stroke="#2fd9b4" stroke-width="6"/><path d="M34 108 A68 70 0 0 1 166 108" fill="none" stroke="#4f8ff7" stroke-width="14" stroke-linecap="round"/><rect x="20" y="92" width="26" height="44" rx="13" fill="#4f8ff7"/><rect x="154" y="92" width="26" height="44" rx="13" fill="#4f8ff7"/><ellipse cx="86" cy="104" rx="7" ry="9" fill="#13262b"/><ellipse cx="114" cy="104" rx="7" ry="9" fill="#13262b"/><path d="M78 121 Q100 140 122 121" fill="none" stroke="#13262b" stroke-width="7" stroke-linecap="round"/></svg>';
     function applyRunner() {
       const mine = opt.runner ? opt.runner() : null;
       const me = !!mine && (!opt.runAsMe || opt.runAsMe());

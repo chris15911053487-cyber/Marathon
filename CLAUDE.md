@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目现状
 
-- `docs/mascot-concepts.html`：吉祥物 5 个方向的提案页（含 AI 绘图提示词），已选定 A「追光仔」。
+- `docs/mascot-concepts.html`：吉祥物 5 个方向的提案页（含 AI 绘图提示词），曾选定 A「追光仔」；2026-12-11 起追光仔改用项目方提供的「薄荷圆球 + 耳机」形象。
 - `docs/后天开跑！武汉这场“马拉松”，跑了50年.html`：长江日报文章网页存档（图片未存下），赛事真实信息来源。
 - `docs/马拉松NFC小程序开发专项推进会-20261201.md`：甲方需求会议转写稿（语音转文字，有错字，如「光伏」应为「光谷」、「ir」为口头语）及甲方补充说明。需求以此为准。
 - `docs/待确认-地标与企业信息.md`：2026-12-11 核对地标名称和企业信息的结果，列出已改项和待向甲方确认项（34 km 插画写「电鹰科技」与「屏」站不符、4 张无文字插画待核、示例企业占位）。
@@ -43,7 +43,7 @@ Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/
   - `generate(text, n=4, seed)`：描述 → 4 个候选 `{look, name, bio}`。第 1 个最贴描述（`fromText` 认出的外观 + 最匹配人设），2–3 个同人设、只换描述里没提到的外观，第 4 个换第二匹配的人设；同 seed 可复现。
 - `journey.html`：长卷独立演示页（全屏、带开场页），地址加 `#km=21` 直接跳到某里程。**只在本地维护，不发布/更新到 claude.ai 在线 Artifact。**
 - `journey3d.js` + `journey3d.html`：产业地图的 3D 追跑版独立演示页（Three.js 0.149，CDN 引入，无构建步骤）。**只在本地维护，不发布/更新到 claude.ai 在线 Artifact；原型 `index.html` 的产业地图 Tab 和 `journey.js` 不动。** 镜头跟在追光仔身后沿 `data.js` 的 `course` 赛道往前跑（`CatmullRomCurve3`，`posAt(km)` 保证站点里程和位置一一对应）；站点用 `assets/journey/` 的地标 PNG 立在路边（billboard，跑近时从地面长出来），楼群/树程序生成（楼的亮窗在 shader 里按世界坐标画，夜里发光，生态大走廊换成树林），天色复用 2D 版 `SKY` 表（黎明到白天）。卡片和地标名牌显示地标全名；点位的企业只认 `points[].co`（地标本身就是哪家企业，对应 `industry.companies` 的 id，目前只有华工科技、小米、九峰山实验室三站确认），卡片只介绍这一家，不按产业类别凑；没有 `co` 的点位只显示点位自己的一句话。`stats` 的数字也只放和这个点位本身有关的（起点、光谷广场、屏、终点上不相关的数字已去掉）。停在有地标的站（`still > 0.6`）时镜头转到追光仔斜后方对着地标（`focus` 0→1 平滑过渡），自动跑在有地标的站多停一会儿（`STOP_LM`）；停站时一拖就把镜头交还给用户（`noFocus`，换站后恢复）。地标位置由 `siteOf` 算出，楼和树会给地标让位（`onSite`），镜头才不会被挡。对着地标时用 `camera.setViewOffset` 把画面中心挪到卡片下沿和底部按钮之间（`viewDy`），地标和名牌不被顶部卡片挡住。操作：拖动画面转视角（左右绕追光仔转、上下抬高放低，跑起来 5 秒后慢慢回到身后），轻点地标跑过去；往前跑靠自动跑、「按住跑」按钮、滚轮、方向键。区域卡片（到站前 `ZONE_IN` 0.6 km 出现、过站 `ZONE_OUT` 0.4 km 收起，比 2D 版短）、小地图、自动跑沿用 2D 版逻辑和 `journey.css` 的类名；`#km=21` 直达。不画年份小路标和大事记（甲方：时间线不适合放在马拉松的路上，和产业地图一致）。不做：背面休闲指南、换人跑、打卡回调。拿不到 WebGL 或 Three.js 时显示提示并链到 `journey.html`。本地看：`python3 -m http.server 8000 -d h5` 后打开 `/journey3d.html`；页面里自带 `<meta charset>`，因为本地静态服务不带编码声明。
-- `mascot.js`：吉祥物「追光仔」，一滴向上燃起的光、戴蓝色跑步发带，用 SVG 直接绘制（定稿方向见 `docs/mascot-concepts.html` 的 A 版；2026-12-11 随「清新薄荷」改成立体画法：薄荷球面渐变 + 高光、天蓝反光、点眼弯笑、立体圆手和圆顶小脚、柔影，原来是橙金色）。`data.js` 的 `mascot.images` 填图片路径可覆盖 SVG。姿势：idle / wave / cheer / point。`GGM_MASCOT.html()` 用于页面。长卷里奔跑的追光仔是 `journey.js` 里单独画的跑步版（`RUNNER`）。
+- `mascot.js`：吉祥物「追光仔」，2026-12-11 起换成项目方提供并已获授权的形象：薄荷色半透明圆球、蓝色头戴耳机、点眼弯笑、小圆手、薄荷半圆小脚，用 SVG 立体画法直接绘制（球面渐变、高光、柔影；`parts` 导出 `defs/ball/phones/feet`）。原来的「光滴 + 跑步发带」A 方向（`docs/mascot-concepts.html`）已弃用，可从 git 历史找回。`data.js` 的 `mascot.images` 填图片路径可覆盖 SVG。姿势：idle / wave / cheer / point。`GGM_MASCOT.html()` 用于页面。长卷里奔跑的追光仔是 `journey.js` 里单独画的跑步版（`RUNNER`）。
 - `app.js`：单个 IIFE，原生 JS + DOM，无框架。状态（卡号、昵称、头像、打卡记录）存 `localStorage` 的 `ggm-proto-v0`，仅原型用。
   - 碰卡激活：`#splash`，未绑定卡时显示；正式版由 NFC 链接直达并完成绑定。
   - 产业页（`renderIndustry`，分页 `inSeg`：企业 `co` / 政策发布 `policy` / 新闻报道 `news`）：企业可搜索、按产业筛选，`openCompany` 弹层显示介绍、大事记里的它（`coMilestones`）、跳到地图站点（只有某站 `co` 是这家企业时才有，目前华工科技、小米、九峰山实验室）；新闻报道 = 长江日报报道 + 产业快讯（`industryNews`，大事记 2025–2026 拆条）+ 示例企业动态。`openIndustry(seg, {cat, company})` 供智能体和地图站点详情跳转（站点详情里有「这一站的光谷企业」）。
