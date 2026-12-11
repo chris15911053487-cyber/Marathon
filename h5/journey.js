@@ -22,24 +22,30 @@
 (function () {
   "use strict";
 
+  // 跑步版追光仔（立体薄荷画法，和 mascot.js 一致）
   const RUNNER =
-    '<svg class="jr-runner" viewBox="-20 -20 240 230" aria-hidden="true"><defs><radialGradient id="jrGrad" cx="0.42" cy="0.62" r="0.75">' +
-    '<stop offset="0" stop-color="#f6fffd"/><stop offset="0.7" stop-color="#e3faf4"/><stop offset="1" stop-color="#c6f3e8"/></radialGradient>' +
-    '<radialGradient id="jrGradB" cx="0.78" cy="0.42" r="0.5"><stop offset="0" stop-color="#4f8ff7" stop-opacity="0.22"/><stop offset="1" stop-color="#4f8ff7" stop-opacity="0"/></radialGradient></defs>' +
-    '<ellipse cx="100" cy="192" rx="44" ry="7" fill="#33dcbc" opacity="0.3"/>' +
+    '<svg class="jr-runner" viewBox="-20 -20 240 230" aria-hidden="true"><defs>' +
+    '<radialGradient id="jrGrad" cx="0.36" cy="0.4" r="0.78" fx="0.32" fy="0.34"><stop offset="0" stop-color="#ffffff"/><stop offset="0.38" stop-color="#e2fbf3"/><stop offset="0.78" stop-color="#8ee8cf"/><stop offset="1" stop-color="#3fcfac"/></radialGradient>' +
+    '<radialGradient id="jrGradB" cx="0.86" cy="0.5" r="0.45"><stop offset="0" stop-color="#4f8ff7" stop-opacity="0.32"/><stop offset="1" stop-color="#4f8ff7" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="jrHand" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#bdf3e4"/><stop offset="1" stop-color="#43cfae"/></radialGradient>' +
+    '<linearGradient id="jrFoot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ff2d3"/><stop offset="1" stop-color="#12b08e"/></linearGradient>' +
+    '<linearGradient id="jrBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86b9ff"/><stop offset="1" stop-color="#3577ea"/></linearGradient>' +
+    '<filter id="jrSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
+    '<ellipse cx="100" cy="192" rx="46" ry="8" fill="#14b98f" opacity="0.32" filter="url(#jrSoft)"/>' +
     '<g class="lean"><g class="bob">' +
-    '<g class="arm a1"><path d="M58 126 q-12 8 -12 20" fill="none" stroke="#33dcbc" stroke-width="12" stroke-linecap="round"/><path d="M58 126 q-12 8 -12 20" fill="none" stroke="#e6fbf5" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="148" r="9" fill="#e6fbf5" stroke="#33dcbc" stroke-width="3.5"/></g>' +
-    '<g class="shoe s1"><path d="M86 188 a14 13 0 0 1 28 0 z" fill="#1fc4a3"/></g>' +
-    '<g class="ribbon"><path d="M152 97 l26 -8 -8 16 z" fill="#4f8ff7"/></g>' +
-    '<path d="M100 14 C126 50 156 74 156 118 A56 56 0 0 1 44 118 C44 74 74 50 100 14 Z" fill="url(#jrGrad)" stroke="#33dcbc" stroke-width="4.5" stroke-linejoin="round"/>' +
-    '<path d="M100 14 C126 50 156 74 156 118 A56 56 0 0 1 44 118 C44 74 74 50 100 14 Z" fill="url(#jrGradB)"/>' +
-    '<path d="M86 52 C80 64 74 74 72 86" fill="none" stroke="#fff" stroke-opacity="0.9" stroke-width="5" stroke-linecap="round"/>' +
-    '<path d="M47 94 Q100 80 153 94 L155 106 Q100 92 45 106 Z" fill="#4f8ff7"/>' +
-    '<circle cx="92" cy="125" r="6" fill="#17222e"/><circle cx="128" cy="125" r="6" fill="#17222e"/>' +
-    '<path d="M94 141 Q110 155 126 141" fill="none" stroke="#17222e" stroke-width="5" stroke-linecap="round"/>' +
-    '<ellipse cx="76" cy="140" rx="7" ry="4" fill="#ff7a96" opacity="0.35"/><ellipse cx="144" cy="140" rx="7" ry="4" fill="#ff7a96" opacity="0.35"/>' +
-    '<g class="shoe s2"><path d="M86 188 a14 13 0 0 1 28 0 z" fill="#2fd9b6"/></g>' +
-    '<g class="arm a2"><path d="M142 126 q12 8 12 20" fill="none" stroke="#33dcbc" stroke-width="12" stroke-linecap="round"/><path d="M142 126 q12 8 12 20" fill="none" stroke="#e6fbf5" stroke-width="6" stroke-linecap="round"/><circle cx="154" cy="148" r="9" fill="#e6fbf5" stroke="#33dcbc" stroke-width="3.5"/></g>' +
+    '<g class="arm a1"><path d="M58 128 q-10 7 -12 18" fill="none" stroke="#56d6b8" stroke-width="13" stroke-linecap="round"/><path d="M58 128 q-10 7 -12 18" fill="none" stroke="#c8f6ea" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="148" r="10" fill="url(#jrHand)"/><ellipse cx="43" cy="144" rx="3.5" ry="2.5" fill="#fff" opacity="0.9"/></g>' +
+    '<g class="shoe s1"><path d="M85 190 a15 15 0 0 1 30 0 z" fill="url(#jrFoot)" opacity="0.85"/></g>' +
+    '<g class="ribbon"><path d="M156 99 l26 -8 -8 16 z" fill="url(#jrBand)"/></g>' +
+    '<path d="M100 12 C128 48 160 74 160 120 A60 60 0 0 1 40 120 C40 74 72 48 100 12 Z" fill="url(#jrGrad)"/><path d="M100 12 C128 48 160 74 160 120 A60 60 0 0 1 40 120 C40 74 72 48 100 12 Z" fill="url(#jrGradB)"/>' +
+    '<path d="M100 12 C128 48 160 74 160 120 A60 60 0 0 1 40 120 C40 74 72 48 100 12 Z" fill="none" stroke="#2fcfa8" stroke-opacity="0.55" stroke-width="2.5"/>' +
+    '<path d="M84 46 C76 60 68 74 64 92" fill="none" stroke="#fff" stroke-opacity="0.95" stroke-width="7" stroke-linecap="round"/><circle cx="66" cy="104" r="3.5" fill="#fff" opacity="0.9"/>' +
+    '<path d="M42 96 Q100 80 158 96 L159 109 Q100 93 41 109 Z" fill="url(#jrBand)"/><path d="M50 96.5 Q100 84 150 96.5" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>' +
+    '<ellipse cx="92" cy="125" rx="6.5" ry="7.5" fill="#123033"/><ellipse cx="128" cy="125" rx="6.5" ry="7.5" fill="#123033"/>' +
+    '<circle cx="94.5" cy="122" r="2.4" fill="#fff"/><circle cx="130.5" cy="122" r="2.4" fill="#fff"/>' +
+    '<path d="M93 142 Q110 157 127 142" fill="none" stroke="#123033" stroke-width="5" stroke-linecap="round"/>' +
+    '<ellipse cx="75" cy="140" rx="8" ry="4.5" fill="#ff7a96" opacity="0.38"/><ellipse cx="145" cy="140" rx="8" ry="4.5" fill="#ff7a96" opacity="0.38"/>' +
+    '<g class="shoe s2"><path d="M85 190 a15 15 0 0 1 30 0 z" fill="url(#jrFoot)"/><ellipse cx="95" cy="181" rx="5" ry="2.6" fill="#fff" opacity="0.7"/></g>' +
+    '<g class="arm a2"><path d="M142 128 q10 7 12 18" fill="none" stroke="#56d6b8" stroke-width="13" stroke-linecap="round"/><path d="M142 128 q10 7 12 18" fill="none" stroke="#c8f6ea" stroke-width="6" stroke-linecap="round"/><circle cx="154" cy="148" r="10" fill="url(#jrHand)"/><ellipse cx="151" cy="144" rx="3.5" ry="2.5" fill="#fff" opacity="0.9"/></g>' +
     '</g></g></svg>';
 
   const ICON = {
@@ -494,7 +500,7 @@
 
     // 谁在跑：追光仔，或用户自己的形象
     let runnerHTML = null;
-    const MASCOT_ICON = '<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 14 C126 50 156 74 156 118 A56 56 0 0 1 44 118 C44 74 74 50 100 14 Z" fill="#e3faf4" stroke="#33dcbc" stroke-width="8"/><path d="M47 94 Q100 80 153 94 L155 106 Q100 92 45 106 Z" fill="#4f8ff7"/><circle cx="82" cy="125" r="8" fill="#17222e"/><circle cx="118" cy="125" r="8" fill="#17222e"/><path d="M80 142 Q100 158 120 142" fill="none" stroke="#17222e" stroke-width="6" stroke-linecap="round"/></svg>';
+    const MASCOT_ICON = '<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="jrIcon" cx="0.36" cy="0.4" r="0.78"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#d6f8ee"/><stop offset="1" stop-color="#3fcfac"/></radialGradient></defs><path d="M100 12 C128 48 160 74 160 120 A60 60 0 0 1 40 120 C40 74 72 48 100 12 Z" fill="url(#jrIcon)"/><path d="M42 96 Q100 80 158 96 L159 109 Q100 93 41 109 Z" fill="#4f8ff7"/><ellipse cx="82" cy="125" rx="8" ry="9" fill="#123033"/><ellipse cx="118" cy="125" rx="8" ry="9" fill="#123033"/><path d="M80 142 Q100 158 120 142" fill="none" stroke="#123033" stroke-width="6" stroke-linecap="round"/></svg>';
     function applyRunner() {
       const mine = opt.runner ? opt.runner() : null;
       const me = !!mine && (!opt.runAsMe || opt.runAsMe());
