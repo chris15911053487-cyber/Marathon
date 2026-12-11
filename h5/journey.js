@@ -124,8 +124,8 @@
 
   // 天色：随里程从黎明到白天。p, 天顶, 地平线, 远景, 远景2, 草地, 路面
   const SKY = [
-    [0.00, "#0b1838", "#3a2f6b", "#1c2a55", "#26386b", "#2e5146", "#323e57"],
-    [0.12, "#1d2c6e", "#ff9a6b", "#3a3f78", "#51548c", "#4b7a5c", "#46506a"],
+    [0.00, "#6fa6ea", "#ffd9c4", "#93abd6", "#adc0e2", "#5f9f78", "#4f5c76"],
+    [0.12, "#4f93e8", "#ffe2c0", "#8aa6d4", "#a8bde2", "#6aab74", "#55617a"],
     [0.30, "#3f7fe0", "#ffd8a8", "#7f95c9", "#9fb0d8", "#7fb069", "#5c6780"],
     [0.65, "#3d97ef", "#d4ecff", "#9db8de", "#bccde8", "#86c06f", "#626d86"],
     [1.00, "#5b86e6", "#ffe0ad", "#9fb0dc", "#c3c9e6", "#8cbf6c", "#5f6a84"],
@@ -216,9 +216,9 @@
     function arch(x, label, top, bottom) {
       const w = 210, h = bottom - top;
       return `<div style="left:${x - w / 2}px;top:${top}px">${svg(w, h,
-        `<rect x="6" y="0" width="16" height="${h}" rx="4" fill="#ff7a3d"/><rect x="${w - 22}" y="0" width="16" height="${h}" rx="4" fill="#ff7a3d"/>` +
-        `<rect x="0" y="0" width="${w}" height="38" rx="10" fill="#0b1838"/><rect x="3" y="3" width="${w - 6}" height="32" rx="8" fill="none" stroke="#ffc65a" stroke-width="2"/>` +
-        `<text x="${w / 2}" y="26" text-anchor="middle" font-family="Barlow Condensed, Noto Sans SC, sans-serif" font-weight="700" font-size="20" fill="#ffc65a">${esc(label)}</text>`)}</div>`;
+        `<rect x="6" y="0" width="16" height="${h}" rx="4" fill="#3f86f5"/><rect x="${w - 22}" y="0" width="16" height="${h}" rx="4" fill="#3f86f5"/>` +
+        `<rect x="0" y="0" width="${w}" height="38" rx="10" fill="#ffffff"/><rect x="3" y="3" width="${w - 6}" height="32" rx="8" fill="none" stroke="#33dcbc" stroke-width="2"/>` +
+        `<text x="${w / 2}" y="26" text-anchor="middle" font-family="Barlow Condensed, Noto Sans SC, sans-serif" font-weight="700" font-size="20" fill="#3f86f5">${esc(label)}</text>`)}</div>`;
     }
 
     function build() {
@@ -333,9 +333,9 @@
       const d = "M" + COURSE.map((p) => p[0] + " " + p[1]).join(" L");
       R.minimap.innerHTML =
         `<path d="${d}" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>` +
-        `<path data-mm="lit" d="${d}" fill="none" stroke="#ff9a3d" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>` +
+        `<path data-mm="lit" d="${d}" fill="none" stroke="#33dcbc" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>` +
         P.map((z, i) => { const [x, y] = courseAt(z.km); return `<circle data-mm-pt="${i}" cx="${x}" cy="${y}" r="9" fill="#9fb0d6"/>`; }).join("") +
-        `<g data-mm="dot"><circle r="20" fill="#ffc65a" opacity="0.35"/><circle r="11" fill="#ffc65a" stroke="#fff" stroke-width="4"/></g>`;
+        `<g data-mm="dot"><circle r="20" fill="#3f86f5" opacity="0.3"/><circle r="11" fill="#3f86f5" stroke="#fff" stroke-width="4"/></g>`;
       mmLens = [0];
       for (let i = 1; i < COURSE.length; i++) mmLens.push(mmLens[i - 1] + Math.hypot(COURSE[i][0] - COURSE[i - 1][0], COURSE[i][1] - COURSE[i - 1][1]));
       mmLen = mmLens[mmLens.length - 1];
@@ -391,7 +391,7 @@
       while (i < SKY.length - 1 && p > SKY[i][0]) i++;
       const a = SKY[i - 1], b = SKY[i], t = Math.min(1, Math.max(0, (p - a[0]) / (b[0] - a[0])));
       SKY_VARS.forEach((v, k) => root.style.setProperty(v, mix(a[k + 1], b[k + 1], t)));
-      R.stars.style.opacity = Math.max(0, 1 - p / 0.16);
+      R.stars.style.opacity = Math.max(0, 0.35 - p / 0.16);
       const rise = Math.min(1, p / 0.4);
       R.sun.style.left = W * 0.8 + "px";
       R.sun.style.top = (G0 - rise * (G0 - H * 0.4) + 30 * (1 - rise)) + "px";
@@ -520,7 +520,7 @@
           const tag = R.mid.querySelector(`[data-tag="${i}"]`);
           if (tag) tag.classList.toggle("is-done", done);
           const pt = R.minimap.querySelector(`[data-mm-pt="${i}"]`);
-          if (pt) pt.setAttribute("fill", done ? "#ffc65a" : "#9fb0d6");
+          if (pt) pt.setAttribute("fill", done ? "#33dcbc" : "#9fb0d6");
         });
         if (zoneIdx >= 0) fillActions(P[zoneIdx]);
       }
