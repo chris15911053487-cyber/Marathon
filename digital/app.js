@@ -87,9 +87,13 @@
   const KIND = Object.fromEntries(D.kinds.map((k) => [k.id, k]));
   const COLOR = { opto: "#e47f24", ic: "#7a5cd6", display: "#2f6fb3", terminal: "#1f8a8a", health: "#c2477a", future: "#58a84e" };
   const BADGE_C = ["#e47f24", "#e9a23b", "#d6b43a", "#9fb840", "#6fae4a", "#3f9a5c", "#2f8a74", "#1f6b45"];
-  const chOf = (y) => D.chapters.findIndex((c) => y >= c.from && y <= c.to);
-  const nodesOf = (i) => D.nodes.filter((n) => chOf(n.y) === i);
-  const chDone = (i) => nodesOf(i).every((n) => S.read[n.y]);
+  const SPOT = Object.fromEntries(D.stops.map((s) => [s.id, s]));
+  const chOf = (id) => D.chapters.findIndex((c) => c.stops.includes(id));
+  const stopsOf = (i) => D.chapters[i].stops.map((id) => SPOT[id]);
+  const chDone = (i) => stopsOf(i).every((s) => S.read[s.id]);
+  // 2026-12-15 长卷换图后「已读」改按地标记，丢掉旧版按年份记的进度
+  S.read = Object.fromEntries(Object.entries(S.read).filter(([k]) => SPOT[k]));
+  if (!SPOT[S.lastNode]) S.lastNode = null;
   const chGlyph = (c) => (c.no === "序章" ? "序" : c.no === "终章" ? "终" : c.no.replace(/[第章]/g, ""));
   const coInText = (t) => D.companies.filter((c) => c.keys.some((k) => t.includes(k)));
   const raceStops = D.pois.filter((p) => p.km != null).sort((a, b) => a.km - b.km);
@@ -195,8 +199,7 @@
   function renderHome() {
     const v = $("#v-home");
     const readN = Object.keys(S.read).length;
-    const last = S.lastNode && NODE[S.lastNode];
-    const ci = last ? chOf(last.y) : 0;
+    const ci = S.lastNode ? chOf(S.lastNode) : 0;
     const ch = D.chapters[ci];
     const checkedN = D.checkins.filter((id) => S.checked[id]).length;
     const chDoneN = D.chapters.filter((c, i) => chDone(i)).length;
@@ -211,7 +214,7 @@
       ]),
       el("button", { type: "button", class: "scroll-band", "aria-label": "打开手绘长卷", onclick: () => go("book") }, [
         el("img", { class: "scroll-band-img", src: D.scroll.thumb, alt: "" }),
-        el("span", { class: "scroll-band-cta" }, ["打开《追光 50 年》手绘长卷", ico("right")]),
+        el("span", { class: "scroll-band-cta" }, ["打开光谷手绘长卷", ico("right")]),
       ]),
       el("div", { class: "view-pad", style: "padding-top:22px" }, [
         el("section", { class: "sec" }, [
@@ -221,8 +224,8 @@
               el("span", { class: "path-no n1", text: "读" }),
               el("div", { style: "min-width:0" }, [
                 el("b", { text: readN ? "继续阅读" : "从序章读起" }),
-                el("small", { text: `${ch.no}「${ch.title}」 · 已读 ${readN}/${D.nodes.length} 个节点` }),
-                el("div", { class: "path-prog" }, el("i", { style: `width:${(readN / D.nodes.length) * 100}%` })),
+                el("small", { text: `${ch.no}「${ch.title}」 · 已读 ${readN}/${D.stops.length} 个地标` }),
+                el("div", { class: "path-prog" }, el("i", { style: `width:${(readN / D.stops.length) * 100}%` })),
               ]),
               ico("right"),
             ]),
@@ -240,7 +243,7 @@
         ]),
         el("section", { class: "sec" }, [
           secH("精选产业故事", "产业星图", () => go("star")),
-          el("div", { class: "row-scroll" }, D.stories.map((s) => el("button", { type: "button", class: "story-card", onclick: () => showNode(s.year) }, [
+          el("div", { class: "row-scroll" }, D.stories.map((s) => el("button", { type: "button", class: "story-card", onclick: () => openStory(s.year) }, [
             el("img", { src: `assets/history/${s.img}.jpg`, alt: "", loading: "lazy" }),
             el("div", null, [el("span", { class: "glyph", text: `${CAT[s.cat].glyph} · ${CAT[s.cat].name}` }), el("b", { text: s.title }), el("small", { text: s.sub })]),
           ]))),
@@ -275,7 +278,7 @@
   // ======================================================================
   const ZOOMS = [1, 1.6, 2.4, 3.4];
   const B = { built: false, z: 0, ch: 0, lock: 0 };
-  const chStart = D.chapters.map((c, i) => (i === 0 ? 0 : Math.min(...nodesOf(i).map((n) => n.x)) - 0.012));
+  const chStart = D.chapters.map((c, i) => (i === 0 ? 0 : Math.min(...stopsOf(i).map((s) => s.r[0])) - 0.012));
 
   function buildBook() {
     const v = $("#v-book");
@@ -283,15 +286,9 @@
     B.strip = el("div", { class: "strip" });
     D.scroll.tiles.forEach((t) => B.strip.append(el("img", { src: t.src, alt: "", "data-w": t.w, draggable: "false" })));
     const W = D.scroll.w, H = D.scroll.h;
-    D.nodes.forEach((n) => {
-      const lines = 1 + Math.ceil(n.t.length / 17);
-      const b = el("button", { type: "button", class: "hs", "data-y": n.y, "aria-label": `${n.y} 年：${n.t}`, style: `left:${n.x * 100}%;top:${n.top * 100}%;width:${(470 / W) * 100}%;height:${((lines * 33 + 8) / H) * 100}%` });
-      b.onclick = () => { if (!B.dragged()) openStory(n.y); };
-      B.strip.append(b);
-    });
-    Object.entries(D.photos).forEach(([y, r]) => {
-      const b = el("button", { type: "button", class: "hs-photo", "data-y": y, "aria-label": `${y} 年的照片`, style: `left:${r[0] * 100}%;top:${r[1] * 100}%;width:${r[2] * 100}%;height:${r[3] * 100}%` });
-      b.onclick = () => { if (!B.dragged()) openStory(+y); };
+    D.stops.forEach((p) => {
+      const b = el("button", { type: "button", class: "hs", "data-id": p.id, "aria-label": `${p.name}：${p.t}`, style: `left:${p.r[0] * 100}%;top:${p.r[1] * 100}%;width:${p.r[2] * 100}%;height:${p.r[3] * 100}%` });
+      b.onclick = () => { if (!B.dragged()) openStop(p.id); };
       B.strip.append(b);
     });
     B.viewer.append(B.strip);
@@ -301,7 +298,7 @@
     B.zout = el("button", { type: "button", "aria-label": "缩小", onclick: () => zoom(-1) }, ico("minus"));
     B.win = el("div", { class: "mini-win" });
     B.mini = el("div", { class: "mini", role: "slider", "aria-label": "长卷位置" }, [el("div", { class: "mini-bar" }), B.win,
-      ...[1976, 1986, 1996, 2006, 2016, 2026].map((y) => el("span", { class: "mini-tick", style: `left:${Math.min(97, Math.max(3, (NODE[y].x + 0.02) * 100))}%`, text: y }))]);
+      ...D.scroll.kms.filter(([k]) => [0, 8, 16, 22, 30, 40].includes(k)).map(([k, x]) => el("span", { class: "mini-tick", style: `left:${Math.min(94, Math.max(4, x * 100))}%`, text: k + " KM" }))]);
     const seek = (e) => { const r = B.mini.getBoundingClientRect(); const f = (e.clientX - r.left) / r.width; B.viewer.scrollLeft = f * B.viewer.scrollWidth - B.viewer.clientWidth / 2; };
     let md = false;
     B.mini.addEventListener("pointerdown", (e) => { md = true; B.mini.setPointerCapture(e.pointerId); seek(e); });
@@ -312,7 +309,7 @@
     const listen = el("button", { type: "button", class: "icon-btn", "aria-label": "听本章导读", "aria-pressed": "false" }, ico("sound"));
     listen.onclick = () => { const c = D.chapters[B.ch]; speak(`${c.no}，${c.title}。${c.intro}`, listen); };
     fill(v, 
-      vh("数字绘本", "《追光 50 年》手绘长卷 · 1976—2026", [listen]),
+      vh("数字绘本", "光谷手绘长卷 · 一路向东 42.195 公里", [listen]),
       B.chips,
       el("div", { class: "viewer-wrap" }, [B.viewer, B.level, el("div", { class: "zoom" }, [B.zin, B.zout])]),
       B.mini,
@@ -382,15 +379,15 @@
   }
   function renderChapterPanel() {
     const c = D.chapters[B.ch];
-    const ns = nodesOf(B.ch);
-    const readN = ns.filter((n) => S.read[n.y]).length;
+    const ns = stopsOf(B.ch);
+    const readN = ns.filter((n) => S.read[n.id]).length;
     fill(B.panel, 
-      el("div", { class: "chapter-no", text: `${c.no} · ${c.from === c.to ? c.from : c.from + "—" + c.to} · 已读 ${readN}/${ns.length}` }),
+      el("div", { class: "chapter-no", text: `${c.no} · 已读 ${readN}/${ns.length}` }),
       el("h2", { class: "chapter-title", text: c.title }),
       el("p", { class: "chapter-theme", text: c.theme }),
       el("p", { class: "chapter-intro", text: c.intro }),
       el("div", { class: "chapter-actions" }, [
-        el("button", { type: "button", class: "btn small", onclick: () => showNode((ns.find((n) => !S.read[n.y]) || ns[0]).y) }, [ico("book"), readN ? "接着读" : "从这一章读起"]),
+        el("button", { type: "button", class: "btn small", onclick: () => showStop((ns.find((n) => !S.read[n.id]) || ns[0]).id) }, [ico("book"), readN ? "接着读" : "从这一章读起"]),
         speakBtn(`${c.no}，${c.title}。${c.intro}`, "听导读"),
         el("button", { type: "button", class: "btn ghost small", onclick: () => openAI(`讲讲长卷${c.no}「${c.title}」`) }, [ico("chat"), "问 AI"]),
       ]),
@@ -400,8 +397,8 @@
         el("p", { class: "note", text: `${D.race.route}。${D.race.story}` }),
         el("span", { class: "note", text: `来源：${D.race.source}` }),
       ]) : null,
-      el("div", { class: "node-list" }, ns.map((n) => el("button", { type: "button", class: "node-item" + (S.read[n.y] ? " is-read" : ""), onclick: () => showNode(n.y) }, [
-        el("span", { class: "yr", text: n.y }), el("p", { text: n.t }), ico("right"),
+      el("div", { class: "node-list" }, ns.map((n) => el("button", { type: "button", class: "node-item" + (S.read[n.id] ? " is-read" : ""), onclick: () => showStop(n.id) }, [
+        el("span", { class: "yr", text: String(D.stops.indexOf(n) + 1).padStart(2, "0") }), el("p", null, [el("b", { text: n.name }), ` · ${n.seg}　${n.t}`]), ico("right"),
       ])))
     );
   }
@@ -414,48 +411,79 @@
     });
   }
   function markHotspots(on) {
-    B.strip.querySelectorAll(".hs").forEach((h) => { h.classList.toggle("is-read", !!S.read[h.dataset.y]); h.classList.toggle("is-on", +h.dataset.y === on); });
-    B.strip.querySelectorAll(".hs-photo").forEach((h) => h.classList.toggle("is-on", +h.dataset.y === on));
+    B.strip.querySelectorAll(".hs").forEach((h) => { h.classList.toggle("is-read", !!S.read[h.dataset.id]); h.classList.toggle("is-on", h.dataset.id === on); });
   }
   // 「点击长卷上的节点，画面定位并放大该区域，打开故事卡片」
-  function showNode(y) {
-    const n = NODE[y];
+  function showStop(id) {
+    const p = SPOT[id];
     if (cur !== "book") go("book");
     else if (!$("#page").hidden) closePage();
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (B.z < 2) { B.z = 2; layoutBook(n.x); }
+      if (B.z < 2) { B.z = 2; layoutBook(p.r[0]); }
       const vw = B.viewer;
       B.lock = Date.now() + 900;
-      vw.scrollTo({ left: (n.x + 0.016) * vw.scrollWidth - vw.clientWidth / 2, top: (n.top + 0.04) * vw.scrollHeight - vw.clientHeight / 2, behavior: "smooth" });
-      const ci = chOf(y);
+      vw.scrollTo({ left: (p.r[0] + p.r[2] / 2) * vw.scrollWidth - vw.clientWidth / 2, top: (p.r[1] + p.r[3] / 2) * vw.scrollHeight - vw.clientHeight / 2, behavior: "smooth" });
+      const ci = chOf(id);
       if (ci !== B.ch) setChapter(ci, false);
-      openStory(y);
+      openStop(id);
     }));
   }
-  function openStory(y) {
-    const n = NODE[y];
-    const ci = chOf(y);
+  function openStop(id) {
+    const p = SPOT[id];
+    const ci = chOf(id);
     const c = D.chapters[ci];
     const wasDone = chDone(ci);
-    if (!S.read[y]) { S.read[y] = true; S.lastNode = y; save(); }
-    S.lastNode = y; save();
+    S.read[id] = true; S.lastNode = id; save();
     if (!wasDone && chDone(ci)) { addTrail("badge", `读完${c.no}「${c.title}」，获得章节徽章`); setTimeout(() => toast(`读完${c.no}，点亮「${chGlyph(c)}」章节徽章`), 400); }
-    if (B.built) { markHotspots(y); renderChapterPanel(); setChapter(B.ch, false); }
+    if (B.built) { markHotspots(id); setChapter(ci, false); }
+    const idx = D.stops.indexOf(p);
+    const prev = D.stops[idx - 1], next = D.stops[idx + 1];
+    const cos = coInText(p.name + p.t);
+    const pois = cos.map((co) => co.poi && POI[co.poi]).filter(Boolean);
+    const go2 = (n) => (cur === "book" ? showStop(n.id) : openStop(n.id));
+    openSheet([
+      closeX(),
+      el("div", { class: "story-head" }, [el("span", { class: "story-seg", text: p.seg }), el("span", { class: "story-ch", text: `${c.no}「${c.title}」` })]),
+      el("h2", { class: "story-name", text: p.name }),
+      el("p", { class: "story-text", text: p.t }),
+      el("div", { class: "actions" }, [
+        speakBtn(`${p.name}。${p.t}`),
+        favBtn("stop", id, p.name),
+        el("button", { type: "button", class: "btn ghost small", onclick: () => openAI(`讲讲${p.name}`) }, [ico("chat"), "问 AI"]),
+        cur !== "book" ? el("button", { type: "button", class: "btn ghost small", onclick: () => showStop(id) }, [ico("eye"), "在长卷上看"]) : null,
+      ]),
+      cos.length || pois.length ? el("div", { class: "sec" }, [
+        el("div", { class: "cites-h", text: "延伸阅读" }),
+        el("div", { class: "co-list" }, [
+          ...cos.map((co) => coItem(co)),
+          ...pois.map((x) => el("button", { type: "button", class: "co-item", onclick: () => openPoi(x.id) }, [
+            el("span", { class: "badge small is-on", style: "--b:#2f6fb3", text: x.tag }), el("div", null, [el("b", { text: `地图上的${x.name}` }), el("small", { text: `赛道 ${x.km} km · 光谷漫游` })]), ico("right"),
+          ])),
+        ]),
+      ]) : null,
+      el("div", { class: "pager" }, [
+        el("button", { type: "button", class: "btn ghost", disabled: !prev, onclick: () => go2(prev) }, [ico("left"), prev ? prev.name.split(" · ")[0] : "已是开头"]),
+        el("button", { type: "button", class: "btn", disabled: !next, onclick: () => go2(next) }, [next ? next.name.split(" · ")[0] : "已是终点", ico("right")]),
+      ]),
+      el("div", { class: "src" }, [el("span", { text: `来源：${D.scroll.source}原文` }), el("span", { text: "长卷文字 · 逐字抄录" })]),
+    ]);
+  }
+  // 光谷大事记（年份）：新长卷不按年份排，只出故事卡
+  function openStory(y) {
+    const n = NODE[y];
     const idx = D.nodes.indexOf(n);
     const prev = D.nodes[idx - 1], next = D.nodes[idx + 1];
     const cos = coInText(n.t);
     const pois = cos.map((co) => co.poi && POI[co.poi]).filter(Boolean);
     openSheet([
       closeX(),
-      el("div", { class: "story-head" }, [el("span", { class: "story-year", text: y }), el("span", { class: "story-ch", text: `${c.no}「${c.title}」` })]),
-      n.img ? el("img", { class: "story-photo", src: `assets/history/${n.img}.jpg`, alt: `${y} 年长卷里的照片` }) : null,
+      el("div", { class: "story-head" }, [el("span", { class: "story-year", text: y }), el("span", { class: "story-ch", text: "光谷大事记" })]),
+      n.img ? el("img", { class: "story-photo", src: `assets/history/${n.img}.jpg`, alt: `${y} 年的照片` }) : null,
       el("p", { class: "story-text", text: n.t }),
-      el("div", { class: "story-more", text: "故事解读（约 300—500 字）待撰写：正式版由编辑依据长卷原文和公开资料扩写，重要节点可做成专题，并配真人旁白。" }),
       el("div", { class: "actions" }, [
         speakBtn(`${y} 年。${n.t}`),
         favBtn("node", y, `${y} · ${n.t.slice(0, 18)}…`),
         el("button", { type: "button", class: "btn ghost small", onclick: () => openAI(`${y} 年发生了什么？`) }, [ico("chat"), "问 AI"]),
-        cur !== "book" ? el("button", { type: "button", class: "btn ghost small", onclick: () => showNode(y) }, [ico("eye"), "在长卷上看"]) : null,
       ]),
       cos.length || pois.length ? el("div", { class: "sec" }, [
         el("div", { class: "cites-h", text: "延伸阅读" }),
@@ -467,10 +495,10 @@
         ]),
       ]) : null,
       el("div", { class: "pager" }, [
-        el("button", { type: "button", class: "btn ghost", disabled: !prev, onclick: () => (cur === "book" ? showNode(prev.y) : openStory(prev.y)) }, [ico("left"), prev ? prev.y : "已是开头"]),
-        el("button", { type: "button", class: "btn", disabled: !next, onclick: () => (cur === "book" ? showNode(next.y) : openStory(next.y)) }, [next ? next.y : "已是结尾", ico("right")]),
+        el("button", { type: "button", class: "btn ghost", disabled: !prev, onclick: () => openStory(prev.y) }, [ico("left"), prev ? prev.y : "已是开头"]),
+        el("button", { type: "button", class: "btn", disabled: !next, onclick: () => openStory(next.y) }, [next ? next.y : "已是结尾", ico("right")]),
       ]),
-      el("div", { class: "src" }, [el("span", { text: "来源：甲方《追光 50 年》手绘长卷原文" }), el("span", { text: "历史事实 · 已核对原文" })]),
+      el("div", { class: "src" }, [el("span", { text: "来源：甲方《追光 50 年》长卷原文" }), el("span", { text: "历史事实 · 已核对原文" })]),
     ]);
   }
   function coItem(co) {
@@ -789,7 +817,7 @@
           el("dt", { text: "官方链接" }), el("dd", { text: "待企业提供" }),
         ])]),
         el("section", { class: "sec" }, [secH("企业故事 · 长卷里的它"), ys.length
-          ? el("div", { class: "tl" }, ys.map((n) => el("button", { type: "button", onclick: () => showNode(n.y) }, [el("span", { class: "yr", text: n.y }), el("span", { text: n.t })])))
+          ? el("div", { class: "tl" }, ys.map((n) => el("button", { type: "button", onclick: () => openStory(n.y) }, [el("span", { class: "yr", text: n.y }), el("span", { text: n.t })])))
           : el("p", { class: "note", text: "长卷原文里还没有这家企业的节点，可通过「长卷故事共创」补充。" })]),
         el("section", { class: "sec" }, [secH("多媒体"), el("div", { class: "media-row" }, ["宣传片", "产品图片", "技术动画"].map((t) => el("div", { class: "media", text: `${t} · 待企业提供` })))]),
         el("section", { class: "sec" }, [secH("和企业连接"), el("div", { class: "connect" }, [["briefcase", "招聘"], ["calendar", "活动报名"], ["chat", "产品咨询"], ["building", "参观预约"]].map(([i, t]) =>
@@ -817,11 +845,12 @@
 
   // 知识库条目：长卷原文、企业档案、地图地标、产业专题、赛事资料。正式版换成 RAG 检索审核过的知识库
   const KB = [
-    ...D.nodes.map((n) => ({ kind: "长卷原文", tag: String(n.y), label: `${n.y} 年`, text: n.t, open: () => showNode(n.y) })),
+    ...D.stops.map((p) => ({ kind: "长卷原文", tag: "卷", label: p.name, text: `${p.name}（长卷 ${p.seg}）：${p.t}`, keys: [p.name.split(" · ")[0]], open: () => showStop(p.id) })),
+    ...D.nodes.map((n) => ({ kind: "光谷大事记", tag: String(n.y), label: `${n.y} 年`, text: n.t, open: () => openStory(n.y) })),
     ...D.companies.map((c) => ({ kind: "企业档案", tag: CAT[c.cat].glyph, label: c.name, text: `${c.name}（${c.type}，${CAT[c.cat].name}，${c.role}）：${c.intro}`, keys: c.keys.concat(c.name), open: () => openHall(c.id) })),
     ...D.pois.map((p) => ({ kind: "地图地标", tag: p.km != null ? p.km + "km" : p.id, label: p.name, text: `${p.name}（${KIND[p.kind].name}${p.km != null ? `，赛道 ${p.km} km` : ""}）：${poiStory(p)}`, keys: [p.name], poi: p, open: () => { go("roam"); setTimeout(() => { centerMap(p.xy); openPoi(p.id); }, 80); } })),
     ...D.cats.map((c) => ({ kind: "产业专题", tag: c.glyph, label: c.name, text: `${c.name}：${c.show}。${c.story}`, keys: [c.name], open: () => { closePage(); ST.cat = c.id; go("star"); } })),
-    ...D.chapters.map((c) => ({ kind: "绘本章节", tag: chGlyph(c), label: `${c.no}「${c.title}」`, text: `${c.no}「${c.title}」（${c.from}—${c.to}）：${c.theme}。${c.intro}`, keys: [c.title, c.no], open: () => { go("book"); setChapter(D.chapters.indexOf(c), true); } })),
+    ...D.chapters.map((c) => ({ kind: "绘本章节", tag: chGlyph(c), label: `${c.no}「${c.title}」`, text: `${c.no}「${c.title}」（${c.theme}）：${c.intro}`, keys: [c.title, c.no], open: () => { go("book"); setChapter(D.chapters.indexOf(c), true); } })),
     { kind: "赛事资料", tag: "赛", label: D.race.name, text: `${D.race.name}，主题「${D.race.theme}」，${D.race.date}开跑，${D.race.runners}，路线：${D.race.route}。${D.race.story}`, keys: ["马拉松", "开跑", "赛事", "起点", "终点"], open: () => { go("book"); setChapter(D.chapters.length - 1, true); } },
   ];
   const grams = (s) => { const t = s.replace(/[\s，。？！、,.?!「」“”]/g, ""); const g = new Set(); for (let i = 0; i < t.length - 1; i++) g.add(t.slice(i, i + 2)); return g; };
@@ -836,7 +865,7 @@
       let s = 0;
       qg.forEach((g) => { if (k.g.has(g)) s += 1 / Math.log(1.6 + DF[g]); });
       if (k.keys) k.keys.forEach((key) => { if (q.includes(key)) s += 3; });
-      if (k.kind === "长卷原文" && yrs.includes(+k.tag)) s += 5;
+      if (k.kind === "光谷大事记" && yrs.includes(+k.tag)) s += 5;
       return [k, s];
     }).filter((x) => x[1] > 0.45).sort((a, b) => b[1] - a[1]).slice(0, n).map((x) => x[0]);
   }
@@ -889,9 +918,9 @@
       const co = D.companies.find((x) => x.cat === c.id && x.poi);
       const y = c.years[0];
       return {
-        text: `从「${c.name}」开始：先在数字绘本里读 ${y} 年——${NODE[y].t.slice(0, 30)}……；再看产业星图里的${c.name}专题${co ? `；想去现场，可以到赛道 ${POI[co.poi].km} km 的${POI[co.poi].name}打卡` : ""}。`,
+        text: `从「${c.name}」开始：先看 ${y} 年的大事记——${NODE[y].t.slice(0, 30)}……；再看产业星图里的${c.name}专题${co ? `；想去现场，可以到赛道 ${POI[co.poi].km} km 的${POI[co.poi].name}打卡` : ""}。`,
         cites: [KB.find((k) => k.kind === "产业专题" && k.label === c.name), KB.find((k) => k.tag === String(y))],
-        extra: [actBtn(`读 ${y} 年`, () => showNode(y)), co ? actBtn(`去${POI[co.poi].name}`, () => { closePage(); go("roam"); setTimeout(() => openPoi(co.poi), 80); }) : null],
+        extra: [actBtn(`看 ${y} 年`, () => openStory(y)), co ? actBtn(`去${POI[co.poi].name}`, () => { closePage(); go("roam"); setTimeout(() => openPoi(co.poi), 80); }) : null],
       };
     }
     // 懂光谷：检索 + 大模型（或本地拼答案）
@@ -917,12 +946,12 @@
     }
     // 本地回答
     if (RT_Q.test(q)) {
-      const rel = src.filter((k) => k.kind !== "长卷原文").slice(0, 2);
+      const rel = src.filter((k) => k.kind !== "光谷大事记").slice(0, 2);
       return { text: "这个问题要用实时或企业确认过的信息，知识库里还没有，我不编。" + (rel.length ? `能确定的是：${rel[0].text}` : ""), cites: rel, unsure: true };
     }
     if (!src.length) return { text: "知识库里没找到和这个问题直接相关的资料，我不乱说。可以换个问法，或者问光谷的历史、产业、企业和附近去处。", cites: [], unsure: true };
     const [a, b] = src;
-    const say = (k) => (k.kind === "长卷原文" ? `${k.label}，${k.text}` : k.text);
+    const say = (k) => (k.kind === "光谷大事记" ? `${k.label}，${k.text}` : k.text).replace(/。$/, "");
     return { text: say(a) + "。" + (b && b !== a ? `另外，${say(b)}。` : ""), cites: src.slice(0, 3) };
   }
   function actBtn(t, fn) { return el("button", { type: "button", text: t, onclick: fn }); }
@@ -1019,7 +1048,7 @@
         el("div", { class: "me-card" }, [
           el("div", { class: "me-top" }, [el("span", { class: "avatar", text: S.identity[0] }), el("div", { style: "min-width:0" }, [nameIn, el("small", { text: `我的光谷身份：${S.identity}${S.interests.length ? " · 关注 " + S.interests.join("、") : ""}` })])]),
           el("div", { class: "chips" }, D.identities.map((t) => el("button", { type: "button", class: "chip", "aria-pressed": String(S.identity === t), onclick: () => { S.identity = t; save(); renderMe(); } }, t))),
-          el("div", { class: "stats" }, [[readN, "读过节点"], [ckN, "地标打卡"], [bN, "徽章"], [S.favs.length, "收藏"]].map(([n, t]) => el("div", { class: "stat" }, [el("b", { text: n }), el("small", { text: t })]))),
+          el("div", { class: "stats" }, [[readN, "读过地标"], [ckN, "地标打卡"], [bN, "徽章"], [S.favs.length, "收藏"]].map(([n, t]) => el("div", { class: "stat" }, [el("b", { text: n }), el("small", { text: t })]))),
           el("button", { type: "button", class: "btn", onclick: openShare }, [ico("share"), "生成我的光谷故事卡"]),
         ]),
         el("section", { class: "sec" }, [secH("我感兴趣的"), el("div", { class: "actions" }, D.interests.map((t) => el("button", { type: "button", class: "chip", "aria-pressed": String(S.interests.includes(t)), onclick: () => {
@@ -1030,7 +1059,7 @@
         el("section", { class: "sec" }, [secH("探索足迹"), el("div", { class: "trail" }, S.trail.slice(0, 12).map((t) => el("div", { class: "trail-item" }, [
           ico(TRAIL_ICO[t.kind] || "pin"), el("span", { style: "min-width:0" }, [t.text, t.sample ? el("span", { class: "tag is-demo", style: "margin-left:6px", text: "示例" }) : null]), el("small", { text: t.date }),
         ])))]),
-        el("section", { class: "sec" }, [secH("我的收藏"), S.favs.length ? el("div", { class: "fav-list" }, S.favs.map((f) => el("button", { type: "button", class: "fav", onclick: () => (f.t === "node" ? openStory(f.id) : f.t === "poi" ? openPoi(f.id) : openHall(f.id)) }, [
+        el("section", { class: "sec" }, [secH("我的收藏"), S.favs.length ? el("div", { class: "fav-list" }, S.favs.map((f) => el("button", { type: "button", class: "fav", onclick: () => (f.t === "node" ? openStory(f.id) : f.t === "stop" ? showStop(f.id) : f.t === "poi" ? openPoi(f.id) : openHall(f.id)) }, [
           el("span", { style: "display:flex;gap:8px;align-items:center;min-width:0" }, [ico(favIcon[f.t]), f.label]), el("small", { text: { node: "故事", poi: "地标", co: "企业" }[f.t] }),
         ]))) : el("p", { class: "note", text: "在故事卡、地标和企业展厅里点「收藏」。" })]),
         el("section", { class: "sec" }, [secH("我的 AI 记忆"), el("div", { class: "mem" }, [
@@ -1044,11 +1073,10 @@
   }
   function openShare() {
     const readN = Object.keys(S.read).length, ckN = D.checkins.filter((id) => S.checked[id]).length, bN = badges().filter((b) => b.on).length;
-    const ys = Object.keys(S.read).map(Number).sort((a, b) => a - b);
-    const far = ys.length ? ys[ys.length - 1] : 1976;
-    const line = ys.length ? `我在《追光 50 年》长卷里读到了 ${far} 年` : "我从 1976 年的第一根光纤出发";
-    const sx = Math.min(0, 150 - NODE[far].x * 1574 * (150 / 160)) + "px";
-    const text = `${S.name}的光谷故事：${line}，读过 ${readN} 个节点，打卡 ${ckN} 个地标，收集 ${bN} 枚徽章。数字光谷 · ${D.meta.slogan}`;
+    const far = D.stops.filter((p) => S.read[p.id]).pop();
+    const line = far ? `我在光谷手绘长卷里跑到了${far.name}（${far.seg}）` : "我从华中科技大学南大门出发";
+    const sx = Math.min(0, 150 - (far ? far.r[0] : 0.09) * D.scroll.w * (150 / D.scroll.h)) + "px";
+    const text = `${S.name}的光谷故事：${line}，读过 ${readN} 个地标，打卡 ${ckN} 个地标，收集 ${bN} 枚徽章。数字光谷 · ${D.meta.slogan}`;
     const copy = el("button", { type: "button", class: "btn ghost" }, [ico("copy"), "复制分享文案"]);
     copy.onclick = () => {
       const done = () => toast("分享文案已复制");
@@ -1062,7 +1090,7 @@
           el("span", { class: "wm", text: "数字光谷 · 42.195 KM" }),
           el("h2", { text: `${S.name}的光谷故事` }),
           el("p", { text: `${line}。身份：${S.identity}${S.interests.length ? "，关注" + S.interests.slice(0, 3).join("、") : ""}。` }),
-          el("div", { class: "share-stats" }, [[readN, "读过节点"], [ckN, "地标打卡"], [bN, "徽章"]].map(([n, t]) => el("div", null, [el("b", { text: n }), el("small", { text: t })]))),
+          el("div", { class: "share-stats" }, [[readN, "读过地标"], [ckN, "地标打卡"], [bN, "徽章"]].map(([n, t]) => el("div", null, [el("b", { text: n }), el("small", { text: t })]))),
           el("div", { class: "share-foot" }, [el("div", null, [el("b", { text: D.meta.slogan }), el("small", { text: "扫码打开数字光谷小程序" })]), el("span", { class: "qr", "aria-label": "小程序码占位" })]),
         ]),
       ]),
