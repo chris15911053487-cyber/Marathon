@@ -9,11 +9,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `docs/马拉松NFC小程序开发专项推进会-20261201.md`：甲方需求会议转写稿（语音转文字，有错字，如「光伏」应为「光谷」、「ir」为口头语）及甲方补充说明。需求以此为准。
 - `docs/待确认-地标与企业信息.md`：2026-12-11 核对地标名称和企业信息的结果，列出已改项和待向甲方确认项（34 km 插画写「电鹰科技」与「屏」站不符、4 张无文字插画待核、示例企业占位）。
 - `docs/方案-文创与角色生成.md`：文创展示 + 用户描述生成角色的实施方案（2026-12-05 已实施）。2026-12-07 甲方调整：第三板块改为「产业」，文创挪进「我的」页。
+- `digital/`：「数字光谷」改版原型（2026-12-14 起），按甲方《数字光谷_小程序产品框架.docx》（2026-12-11 讨论稿，在 `~/Documents/AI/过程讨论/武汉光谷马拉松/`）搭建，独立于 `h5/`，不改动 `h5/`。五块：首页（读长卷 / 问 AI / 去探索三条主路径）、01 数字绘本（甲方《追光 50 年》长卷原图切成 `assets/scroll/s0–s7`，4 档缩放、51 个年份热点 + 8 张照片热点、8 章、故事卡、浏览器合成语音讲述）、02 光谷漫游（《城市休闲指南图》底图，附近/沿线/路线/打卡，模拟定位）、03 光谷 AI（全局浮动入口；`KB` 本地检索出编号资料，有 `sample` 能力时让模型只按资料回 JSON 并标来源，没有时本地拼答案；懂位置/懂需求/懂你（记忆）走本地规则；实时信息一律标「不确定」不编）、04 产业星图（6 个产业方向 + 企业星点，企业数字展厅子页，企业合作意向）、05 我的光谷（身份、兴趣、徽章、足迹、收藏、可改可删的 AI 记忆、分享卡）。数据全在 `data.js`（`window.DGG`），逻辑在 `app.js`，状态存 `localStorage` 的 `dgg-proto-v1`。`mascot.js` 从 `h5/` 复制。章节划分、路线、活动、共创专题、企业介绍为示意，待甲方确认。在线预览：https://claude.ai/artifact/M48rkMsahbPVUihvU1F5Ap ，改完后用 Artifact 工具重新发布 `digital/index.html`（`root` 设为 `digital/`，`files` 带上 css/js 和 `assets/` 下全部图片，`capabilities: {sample: {}}`）。
 - `h5/`：V0 H5 可点击原型，纯静态页面，无构建步骤、无依赖、无测试。底部 Tab：你问我答（智能体）/ 产业地图（原「长卷」）/ 产业 / 我的；回顾面板在产业地图页里；「我的」分生活（吃喝玩乐 = 光谷休闲指南）/ 技能（青年夜校）/ 商城（纪念文创）三个板块，吃喝玩乐和文创是「我的」下面的二级页。
 
 ## 部署
 
-Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/`，健康检查 `/healthz`。`Dockerfile` 在构建时给 `h5/*.html` 补上 `<!doctype>` 和 `<head>`（源文件按 Artifact 约定不写），nginx 配置在 `deploy/nginx.conf`。新增页面要同时加进 Dockerfile 的 for 循环。独立部署没有 `window.claude`，智能体走 `localReply` 本地回答。
+Docker（nginx 静态服务）：`docker compose up -d --build`，访问 `:3301/`（数字光谷原型在 `:3301/digital/`），健康检查 `/healthz`。`Dockerfile` 在构建时给 `h5/*.html` 补上 `<!doctype>` 和 `<head>`（源文件按 Artifact 约定不写），nginx 配置在 `deploy/nginx.conf`。新增页面要同时加进 Dockerfile 的 for 循环。独立部署没有 `window.claude`，智能体走 `localReply` 本地回答。
 
 代码仓库：git@github.com:chris15911053487-cyber/Marathon.git（公开仓库，main 分支）。
 

@@ -1,0 +1,52 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}</style>
+<title>数字光谷</title>
+<meta name="description" content="一路向东 · 数字光谷：42.195 公里，读懂一座未来之城。小程序可点击原型。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600&family=Noto+Serif+SC:wght@600;900&display=swap">
+<link rel="stylesheet" href="style.css">
+
+<div class="app" id="app">
+  <!-- 首页 -->
+  <section class="view" id="v-home" data-view="home" aria-label="首页"></section>
+  <!-- 01 数字绘本 -->
+  <section class="view" id="v-book" data-view="book" aria-label="数字绘本" hidden></section>
+  <!-- 02 光谷漫游 -->
+  <section class="view" id="v-roam" data-view="roam" aria-label="光谷漫游" hidden></section>
+  <!-- 04 产业星图 -->
+  <section class="view" id="v-star" data-view="star" aria-label="产业星图" hidden></section>
+  <!-- 05 我的光谷 -->
+  <section class="view" id="v-me" data-view="me" aria-label="我的光谷" hidden></section>
+
+  <!-- 03 光谷 AI：全局入口 -->
+  <button type="button" class="ai-fab" id="aiFab" aria-label="问光谷 AI">
+    <span class="ai-fab-face" id="aiFabFace"></span>
+    <span class="ai-fab-label">问 AI</span>
+  </button>
+
+  <nav class="tabbar" id="tabbar" aria-label="主导航">
+    <button type="button" class="tab is-active" data-tab="home"><span class="tab-ico" data-ico="home"></span><span>首页</span></button>
+    <button type="button" class="tab" data-tab="book"><span class="tab-ico" data-ico="book"></span><span>绘本</span></button>
+    <button type="button" class="tab" data-tab="roam"><span class="tab-ico" data-ico="compass"></span><span>漫游</span></button>
+    <button type="button" class="tab" data-tab="star"><span class="tab-ico" data-ico="stars"></span><span>星图</span></button>
+    <button type="button" class="tab" data-tab="me"><span class="tab-ico" data-ico="user"></span><span>我的</span></button>
+  </nav>
+
+  <!-- 全屏子页：光谷 AI、企业数字展厅、我的光谷故事 -->
+  <div class="page" id="page" hidden></div>
+
+  <!-- 底部弹层 -->
+  <div class="sheet-mask" id="sheetMask" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden>
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<script src="data.js"></script>
+<script src="mascot.js"></script>
+<script src="app.js"></script>
