@@ -18,8 +18,8 @@ window.DGG = {
   // 长卷：甲方手绘长卷原图（57508×2500，2026-12-15 换图），去掉左侧留白后按高 1400 切成 15 张，tiles 宽度单位 px
   scroll: {
     w: 29954, h: 1400,
-    tiles: [...Array(14).fill(1997), 1996].map((w, i) => ({ src: `assets/scroll/s${i}.jpg`, w })),
-    thumb: "assets/scroll/thumb.jpg",
+    tiles: [...Array(14).fill(1997), 1996].map((w, i) => ({ src: `assets/scroll/s${i}.jpg?v=1215`, w })),
+    thumb: "assets/scroll/thumb.jpg?v=1215",
     source: "甲方光谷马拉松手绘长卷",
     // 画面上的里程路牌：[公里, 占宽比例]
     kms: [[0, .094], [4, .1309], [8, .1997], [12, .3206], [16, .4102], [18, .478], [22, .5544], [26, .69], [30, .7466], [37, .876], [40, .9867]],
