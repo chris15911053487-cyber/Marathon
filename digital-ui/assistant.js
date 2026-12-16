@@ -4,7 +4,8 @@ function setupAssistant(){
  let start,dragged=false,side='right',y
  function fit(){
   const limit=main.clientHeight-fab.offsetHeight-6
-  fab.style.top=Math.max(6,Math.min(y??$('.scene').offsetHeight-fab.offsetHeight+8,limit))+'px'
+  const start=$('.start')
+  fab.style.top=Math.max(6,Math.min(y??(start?start.offsetTop-22:$('.scene').offsetHeight-fab.offsetHeight+8),limit))+'px'
   fab.style.left=(side==='left'?8:app.clientWidth-fab.offsetWidth-8)+'px'
  }
  fab.onpointerdown=e=>{
@@ -28,6 +29,7 @@ function setupAssistant(){
  fab.onclick=e=>{if(!dragged||!e.detail)openAssistant()}
  new ResizeObserver(()=>{if(!fab.hidden&&$('.scene'))fit()}).observe(fab)
  window.addEventListener('resize',()=>{if(!fab.hidden)fit()})
+ return ()=>{if(!fab.hidden)fit()}
 }
 const guideHistory=[]
 function guideReply(q){

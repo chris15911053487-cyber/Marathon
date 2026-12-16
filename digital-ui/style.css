@@ -35,8 +35,8 @@ em{position:absolute;background:#ff823c;border:3px solid white;border-radius:50%
 .shortcuts button{flex:1;font-size:13px}
 .shortcuts div{display:grid;place-items:center;width:54px;height:54px;border-radius:19px;margin:0 auto 7px;background:#dfedff;color:#1969db}
 .shortcuts svg{width:29px;height:29px}
-.shortcuts button:nth-child(2) div{color:#008875;background:#d7f7ec}
-.shortcuts button:nth-child(3) div{color:#7455d9;background:#eee7ff}
+.shortcuts button:nth-child(1) div{color:#008875;background:#d7f7ec}
+.shortcuts button:nth-child(2) div{color:#7455d9;background:#eee7ff}
 .mascot{display:inline-block}.mascot svg{width:100%;height:100%}
 .stories{display:flex;gap:12px;overflow:auto;margin:0 -5.56%;padding:0 5.56%}
 .stories button{flex:0 0 61%;position:relative;text-align:left}
@@ -144,6 +144,11 @@ input{width:100%;appearance:none;background:var(--line);height:5px;margin:23px 0
 @media(max-width:355px){.street:not(.far) .map-art:not(.focused) .map-tag img{display:none}}
 
 .page0 #book{padding-top:6px}
+.hero{cursor:pointer}#book.closed{padding-top:0}#book.closed .title,#book.closed .scene{display:none}
+#book .pad{padding-bottom:0}#book input{border-radius:10px;margin:22px 0 9px}
+#book input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:#ff823c;border:3px solid white;box-shadow:0 0 0 2px #ff904960}
+#book input::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:#ff823c;border:3px solid white;box-shadow:0 0 0 2px #ff904960}
+#book .pad header small:first-child{font-size:11px;color:#607591}
 #book .title{padding-inline:4%;gap:5px}
 #book .title h2{font-size:clamp(18px,5.6vw,23px)}
 .title .tour-mode{background:#e3ede5;border-radius:18px;padding:8px 10px;font-size:12px}
