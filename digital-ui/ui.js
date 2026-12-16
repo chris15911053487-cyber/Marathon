@@ -21,7 +21,7 @@ function story(i){
  sheet(`<img class="cover" src="assets/history/${s.img}.jpg"><small>追光档案 / ${s.year}</small><h2>${s.title}</h2><p>${D.cats.find(c=>c.id===s.cat).story}</p>${D.nodes.filter(n=>n.y===s.year).map(n=>'<p>'+n.t+'</p>').join('')}`)
 }
 function home(){
- main.innerHTML=`<section class="hero" onclick="openScroll()"><header><b><i></i>武汉 · 中国光谷</b><small>1976 — 2026</small></header>
+ main.innerHTML=`<section class="hero" onclick="openScroll()">
  <div class="sun"></div><h1>数字光谷</h1><div class="sub">一路向东，追光五十年</div>
  <div class="skyline" role="img" aria-label="光谷马拉松终点，武汉新能源研究院马蹄莲"></div><button class="primary start">开启追光之旅 ${icon(5)}</button></section>
  ${bookHTML()}
