@@ -37,7 +37,6 @@ em{position:absolute;background:#ff823c;border:3px solid white;border-radius:50%
 .shortcuts svg{width:29px;height:29px}
 .shortcuts button:nth-child(2) div{color:#008875;background:#d7f7ec}
 .shortcuts button:nth-child(3) div{color:#7455d9;background:#eee7ff}
-.shortcuts button:last-child div{background:#fff0da}
 .mascot{display:inline-block}.mascot svg{width:100%;height:100%}
 .stories{display:flex;gap:12px;overflow:auto;margin:0 -5.56%;padding:0 5.56%}
 .stories button{flex:0 0 61%;position:relative;text-align:left}
@@ -169,3 +168,24 @@ input{width:100%;appearance:none;background:var(--line);height:5px;margin:23px 0
 @keyframes hello{from{opacity:0;transform:translateY(8px)}}
 
 .page3{overflow:hidden}.star-host{display:block;height:100%}
+#app{position:relative}
+#guideFab{position:absolute;top:44%;right:8px;width:clamp(58px,16vw,70px);touch-action:none;user-select:none;cursor:grab;filter:drop-shadow(0 4px 7px #16457830)}
+#guideFab:active{cursor:grabbing;opacity:1}
+#guideFab img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 0 2px white)}
+#guideFab span{display:block;width:max-content;margin:-4px auto 0;background:#155fce;color:white;border:2px solid white;border-radius:18px;padding:2px 6px;font-size:11px;position:relative;line-height:1.4}
+@media(prefers-reduced-motion:no-preference){#guideFab:not(:active) img{animation:bob 2.6s ease-in-out infinite alternate}}
+@keyframes bob{to{transform:translateY(-4px)}}
+article:has(.guide-chat){padding:18px 5% calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#e4f4ff,#f6faff 35%,white)}
+.guide-chat header{justify-content:flex-start;gap:10px}
+.guide-chat header img{width:54px}
+.guide-chat header b{font-size:19px}
+.guide-chat small{display:block}
+.guide-log{height:31dvh;overflow:auto;overscroll-behavior:contain;margin:15px 0}
+.guide-log p{background:white;border:1px solid #e1edf8;margin:0 0 10px;padding:11px 14px;width:fit-content;max-width:90%;border-radius:4px 16px 16px;color:#233f5c;line-height:1.65;font-size:14px;overflow-wrap:anywhere}
+.guide-log .user{margin-left:auto;background:var(--blue);color:white;border-radius:16px 4px 16px 16px}
+.guide-log button{display:block;margin-top:7px;color:var(--blue)}
+.guide-prompts,.guide-chat form{display:flex;gap:7px;flex-wrap:wrap}
+.guide-prompts button{font-size:12px;border-radius:22px;color:#1455a7;background:#eef6ff;padding:8px 10px}
+.guide-chat form{flex-wrap:nowrap;margin-top:14px}
+.guide-chat input{margin:0;min-width:0;height:44px;border-radius:14px;background:white;border:1px solid #ceddec;padding:0 12px;font:inherit;font-size:16px}
+.guide-chat form button{background:var(--blue);color:white;border-radius:14px;padding:0 15px;flex:none}

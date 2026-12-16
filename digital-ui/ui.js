@@ -16,10 +16,6 @@ function sheet(content){
  modal.showModal();modal.scrollTop=0
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()}
-function ai(i=0){
- const qs=['光谷为什么叫光谷？','这场马拉松从哪里出发？','附近有什么好去处？']
- sheet(`${pet(78)}<small>追光仔 · AI 问答演示</small><h2>${qs[i]}</h2><p>${['光谷的名字来自光电子信息产业。1976 年，南望山下诞生了中国第一根通信光纤。从那束光出发，武汉逐渐聚集起一批研究光、制造光纤的院所和企业。',D.race.route,'去光谷图书馆坐坐吧。也可以从这里出发，经过光谷书房，到篮球公园看一场球。'][i]}</p>${qs.map((q,j)=>j===i?'':`<button class="row" onclick="ai(${j})">${q}${icon(5)}</button>`).join('')}`)
-}
 function story(i){
  const s=D.stories[i]
  sheet(`<img class="cover" src="assets/history/${s.img}.jpg"><small>追光档案 / ${s.year}</small><h2>${s.title}</h2><p>${D.cats.find(c=>c.id===s.cat).story}</p>${D.nodes.filter(n=>n.y===s.year).map(n=>'<p>'+n.t+'</p>').join('')}`)
@@ -29,7 +25,7 @@ function home(){
  <div class="sun"></div><h1>数字光谷</h1><div class="sub">一路向东，追光五十年</div>
  <div class="skyline" role="img" aria-label="光谷马拉松终点，武汉新能源研究院马蹄莲"></div><button class="primary start" onclick="go(1)">${read.size?'继续':'开启'}追光之旅 ${icon(5)}</button></section>
  <section class="pad"><button class="progress" onclick="go(1)"><header><b>我的探索进度</b><span><strong>${read.size}</strong> / 32 地标</span></header><div class="track"><em style="left:${read.size/32*100}%"></em></div><header><small>起点 · 华中科技大学</small><small>42.195 KM</small></header></button>
- <div class="shortcuts">${['数字绘本','光谷漫游','产业星图','问追光仔'].map((s,i)=>`<button onclick="${i===3?'ai()':'go('+(i+1)+')'}"><div>${i===3?pet(54):icon(i+1)}</div>${s}</button>`).join('')}</div>
+ <div class="shortcuts">${['数字绘本','光谷漫游','产业星图'].map((s,i)=>`<button onclick="go(${i+1})"><div>${icon(i+1)}</div>${s}</button>`).join('')}</div>
  <header><h2>光谷故事</h2><small>追光档案 / 01 — 03</small></header><div class="stories">${D.stories.map((s,i)=>`<button onclick="story(${i})"><img src="assets/history/${s.img}.jpg" alt=""><small>${s.year}</small><b>${s.title}</b></button>`).join('')}</div></section>`
 }
 const chapters=D.chapters, stops=D.stops
@@ -156,10 +152,12 @@ function me(){
  main.innerHTML=`<header class="title"><h2>我的光谷</h2><small>个人纪念册</small></header><div class="pad">${passport()}<button class="row" onclick="poster()">预览我的纪念海报 ${icon(5)}</button><header><h2>城市印章</h2><small>${checked.size} / ${places.length}</small></header><div class="album">${places.map((p,i)=>`<button onclick="stamp(${i})"><div class="stamp ${checked.has(i)?'':'locked'}">${art(p)}</div>${p.name}</button>`).join('')}</div></div>`
 }
 function go(i){
+ $('#guideFab').hidden=i!==0
  disposeMap()
  if(main.classList.contains("page3"))star.leave?.()
  modal.close();main.className='page'+i;main.scrollTop=0
  $('nav').innerHTML=['首页','绘本','漫游','星图','我的'].map((s,j)=>`<button class="${i===j?'active':''}" onclick="go(${j})">${icon(j)}${s}</button>`).join('')
  ;[home,book,roam,star,me][i]()
 }
+setupAssistant()
 go(0)

@@ -1,0 +1,73 @@
+// Homepage guide. All answers come from the local demonstration data.
+function setupAssistant(){
+ const fab=$('#guideFab'),app=$('#app')
+ let start,dragged=false,side='right',y
+ function fit(){
+  const limit=main.clientHeight-fab.offsetHeight-6
+  fab.style.top=Math.max(6,Math.min(y??$('.start').offsetTop-22,limit))+'px'
+  fab.style.left=(side==='left'?8:app.clientWidth-fab.offsetWidth-8)+'px'
+ }
+ fab.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  start={x:e.clientX,y:e.clientY,top:fab.offsetTop,left:fab.offsetLeft}
+  dragged=false
+  fab.setPointerCapture(e.pointerId)
+ }
+ fab.onpointermove=e=>{
+  if(!start||!fab.hasPointerCapture(e.pointerId))return
+  const dx=e.clientX-start.x,dy=e.clientY-start.y
+  if(!dragged&&Math.hypot(dx,dy)<6)return
+  dragged=true
+  y=start.top+dy
+  const left=Math.max(8,Math.min(start.left+dx,app.clientWidth-fab.offsetWidth-8))
+  side=left+fab.offsetWidth/2<app.clientWidth/2?'left':'right'
+  fit()
+  fab.style.left=left+'px'
+ }
+ fab.onlostpointercapture=()=>{start=null;fit()}
+ fab.onclick=e=>{if(!dragged||!e.detail)openAssistant()}
+ new ResizeObserver(()=>{if(!fab.hidden&&$('.start'))fit()}).observe(fab)
+ window.addEventListener('resize',()=>{if(!fab.hidden)fit()})
+}
+const guideHistory=[]
+function guideReply(q){
+ const spot=places.find(p=>q.includes(p.name))
+ if(spot)return [spot.story||spot.name,'在地图上看',()=>{place=places.indexOf(spot);filter=0;go(2)}]
+ const stop=stops.find(p=>q.includes(p.name))
+ if(stop)return [stop.t,'去绘本看看',()=>{go(1);jump(chapters.findIndex(c=>c.stops.includes(stop.id)))}]
+ const co=D.companies.find(c=>q.includes(c.name)||c.keys.some(k=>k.length>=2&&q.includes(k)))
+ if(co)return [co.intro,'打开产业星图',()=>go(3)]
+ if(/路线|起点|终点|公里|马拉松|出发|赛道/.test(q))return ['光谷马拉松全程 42.195 公里。'+D.race.route+'。','查看赛道示意',()=>{go(2);if(streetMap)overview()}]
+ if(/全景|实景|华科|画中游/.test(q))return ['跟我到华中科技大学这一站，可以读校园故事，也能进入武汉人才会客厅的 360° 全景。','去画中游',()=>{go(1);demoTour()}]
+ if(/去哪|哪里玩|推荐|逛|打卡|附近|好玩|漫游/.test(q))return ['想慢慢逛，可以从光谷图书馆开始，再去光谷中央生态大走廊散步。点开地图上的地标，还能收集印章。','去光谷漫游',()=>{place=5;filter=0;go(2)}]
+ if(/产业|企业|芯片|科技|星图/.test(q))return ['光谷的六个产业方向包括'+D.cats.map(c=>c.name).join('、')+'。点亮星图上的产业星球，就能看企业故事。','探索产业星图',()=>go(3)]
+ if(/光谷|历史|光纤|绘本|追光/.test(q))return ['光谷因光电子信息产业而得名。1976 年，赵梓森团队在武汉南望山下拉出了中国第一根石英光纤。长卷里的故事就从这里开始。','从序章读起',()=>{go(1);jump(0)}]
+ return ['我的本地资料里还没有这个问题的答案。试试问“光谷为什么叫光谷？”或输入一个地标名称。']
+}
+function openAssistant(){
+ sheet(`<section class="guide-chat">
+ <header><img src="assets/guide-wave.svg" alt=""><div><b>追光仔</b><small>光谷向导 · 本地问答演示</small></div></header>
+ <div class="guide-log" role="log" aria-live="polite"><p>你好，我是追光仔！想听光谷的故事，还是找个地方逛逛？</p></div>
+ <div class="guide-prompts">${['光谷为什么叫光谷？','附近去哪逛？','马拉松从哪出发？','想看全景'].map(q=>`<button>${q}</button>`).join('')}</div>
+ <form><input type="text" maxlength="120" placeholder="问问光谷、地标或赛道…" aria-label="向追光仔提问"><button>发送</button></form></section>`)
+ const log=$('.guide-log'),form=$('.guide-chat form'),field=form.querySelector('input')
+ function show(q){
+  const [text,label,fn]=guideReply(q)
+  const ask=document.createElement('p'),reply=document.createElement('p')
+  ask.className='user';ask.textContent=q;reply.textContent=text
+  if(label){
+   const link=document.createElement('button')
+   link.textContent=label+' →';link.onclick=fn;reply.append(link)
+  }
+  log.append(ask,reply)
+  log.scrollTop=log.scrollHeight
+ }
+ guideHistory.forEach(show)
+ function send(q){
+  if(!q)return
+  guideHistory.push(q);if(guideHistory.length>20)guideHistory.shift()
+  show(q)
+ }
+ form.onsubmit=e=>{e.preventDefault();send(field.value.trim());field.value=''}
+ document.querySelectorAll('.guide-prompts button').forEach(b=>b.onclick=()=>send(b.textContent))
+}
