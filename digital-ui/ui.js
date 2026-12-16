@@ -27,7 +27,7 @@ function story(i){
 function home(){
  main.innerHTML=`<section class="hero"><header><b><i></i>武汉 · 中国光谷</b><small>1976 — 2026</small></header>
  <div class="sun"></div><h1>数字光谷</h1><div class="sub">一路向东，追光五十年</div>
- <div class="skyline"></div><button class="primary start" onclick="go(1)">${read.size?'继续':'开启'}追光之旅 ${icon(5)}</button></section>
+ <div class="skyline" role="img" aria-label="光谷马拉松终点，武汉新能源研究院马蹄莲"></div><button class="primary start" onclick="go(1)">${read.size?'继续':'开启'}追光之旅 ${icon(5)}</button></section>
  <section class="pad"><button class="progress" onclick="go(1)"><header><b>我的探索进度</b><span><strong>${read.size}</strong> / 32 地标</span></header><div class="track"><em style="left:${read.size/32*100}%"></em></div><header><small>起点 · 华中科技大学</small><small>42.195 KM</small></header></button>
  <div class="shortcuts">${['数字绘本','光谷漫游','产业星图','问追光仔'].map((s,i)=>`<button onclick="${i===3?'ai()':'go('+(i+1)+')'}"><div>${i===3?pet(54):icon(i+1)}</div>${s}</button>`).join('')}</div>
  <header><h2>光谷故事</h2><small>追光档案 / 01 — 03</small></header><div class="stories">${D.stories.map((s,i)=>`<button onclick="story(${i})"><img src="assets/history/${s.img}.jpg" alt=""><small>${s.year}</small><b>${s.title}</b></button>`).join('')}</div></section>`

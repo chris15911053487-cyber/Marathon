@@ -25,6 +25,7 @@ i{display:inline-block;width:22px;height:11px;background:var(--line);transform:s
 .sub{font-size:14px;letter-spacing:4px;margin:7px 0 10px;color:#315777}
 .sun{position:absolute;width:32%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#ffd285,#fff7df00);top:15%;left:62%}
 .skyline{aspect-ratio:2.13;background:url(assets/scroll/panorama.png) 35.36% top/1500% auto no-repeat;mask-image:linear-gradient(transparent,#000 17%,#000 86%,transparent)}
+.hero .skyline{aspect-ratio:1.62;background-position:right top;background-size:1930% auto;mask-image:linear-gradient(transparent,#000 5%,#000 88%,transparent)}
 .start{position:relative;margin:-26px auto 0;min-width:52%;letter-spacing:1px}
 .progress{width:100%;font-size:14px}.progress span{font-weight:400;font-size:12px;color:#607591}.progress strong{font:bold 19px Arial;color:var(--blue)}
 .progress small{font-size:11px;font-weight:400}
