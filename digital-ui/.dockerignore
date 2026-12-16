@@ -1,0 +1,9 @@
+*
+!nginx.conf
+!index.html
+!*.js
+!*.css
+!assets/
+!vendor/
+assets/scroll/*.jpg
+**/.DS_Store

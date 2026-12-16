@@ -1,0 +1,165 @@
+const D=window.DGG,$=s=>document.querySelector(s),main=$('main'),modal=$('dialog')
+const paths=[
+'M3 10 12 3l9 7v10H15v-6H9v6H3Z',
+'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-3 5-5 3 3-5Z',
+'M10 3Q9 11 2 12q7 1 8 9 1-8 8-9-7-1-8-9M19 2v6m-3-3h6',
+'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+'M3 12h17m-6-6 6 6-6 6','M5 5l14 14M5 19 19 5','M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6']
+const icon=i=>`<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[i]}"/></svg>`
+const pet=n=>GGM_MASCOT.html('wave',n).outerHTML
+const places=D.pois.filter(p=>p.img),art=p=>`<img alt="" src="assets/landmark/${p.img}.png">`
+let chapter=0,place=5,filter=0
+const read=new Set(),checked=new Set()
+function sheet(content){
+ $('article').innerHTML='<button class="close" aria-label="关闭" onclick="modal.close()">'+icon(6)+'</button>'+content
+ modal.showModal();modal.scrollTop=0
+}
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+function ai(i=0){
+ const qs=['光谷为什么叫光谷？','这场马拉松从哪里出发？','附近有什么好去处？']
+ sheet(`${pet(78)}<small>追光仔 · AI 问答演示</small><h2>${qs[i]}</h2><p>${['光谷的名字来自光电子信息产业。1976 年，南望山下诞生了中国第一根通信光纤。从那束光出发，武汉逐渐聚集起一批研究光、制造光纤的院所和企业。',D.race.route,'去光谷图书馆坐坐吧。也可以从这里出发，经过光谷书房，到篮球公园看一场球。'][i]}</p>${qs.map((q,j)=>j===i?'':`<button class="row" onclick="ai(${j})">${q}${icon(5)}</button>`).join('')}`)
+}
+function story(i){
+ const s=D.stories[i]
+ sheet(`<img class="cover" src="assets/history/${s.img}.jpg"><small>追光档案 / ${s.year}</small><h2>${s.title}</h2><p>${D.cats.find(c=>c.id===s.cat).story}</p>${D.nodes.filter(n=>n.y===s.year).map(n=>'<p>'+n.t+'</p>').join('')}`)
+}
+function home(){
+ main.innerHTML=`<section class="hero"><header><b><i></i>武汉 · 中国光谷</b><small>1976 — 2026</small></header>
+ <div class="sun"></div><h1>数字光谷</h1><div class="sub">一路向东，追光五十年</div>
+ <div class="skyline"></div><button class="primary start" onclick="go(1)">${read.size?'继续':'开启'}追光之旅 ${icon(5)}</button></section>
+ <section class="pad"><button class="progress" onclick="go(1)"><header><b>我的探索进度</b><span><strong>${read.size}</strong> / 32 地标</span></header><div class="track"><em style="left:${read.size/32*100}%"></em></div><header><small>起点 · 华中科技大学</small><small>42.195 KM</small></header></button>
+ <div class="shortcuts">${['数字绘本','光谷漫游','产业星图','问追光仔'].map((s,i)=>`<button onclick="${i===3?'ai()':'go('+(i+1)+')'}"><div>${i===3?pet(54):icon(i+1)}</div>${s}</button>`).join('')}</div>
+ <header><h2>光谷故事</h2><small>追光档案 / 01 — 03</small></header><div class="stories">${D.stories.map((s,i)=>`<button onclick="story(${i})"><img src="assets/history/${s.img}.jpg" alt=""><small>${s.year}</small><b>${s.title}</b></button>`).join('')}</div></section>`
+}
+const chapters=D.chapters, stops=D.stops
+const first=c=>stops.find(p=>p.id===c.stops[0]).r[0]
+const panorama='https://www.720yun.com/vr/e7ajeztnev7'
+function book(){
+ main.innerHTML=`<header class="title"><h2>数字绘本</h2><button class="tour-mode" onclick="demoTour()">画中游 · 华科</button><button onclick="contents()">章节目录 ☰</button></header><div class="scene"><div class="viewer"><div class="strip"><img style="aspect-ratio:${D.scroll.w}/${D.scroll.h}" draggable="false" src="${D.scroll.src}" alt="光谷马拉松手绘长卷">${stops.map(landmark).join('')}</div></div><div id="tour"></div><button class="expand" aria-label="切换全屏" onclick="expandBook()">${icon(7)}</button></div>
+ <div class="pad"><input aria-label="移动长卷" type="range" min="0" max="1000"><header><small id="km"></small><small>左右滑动 · 点地标读故事</small></header><div id="chapter"></div></div>`
+ const v=$('.viewer'),range=$('input')
+ range.oninput=()=>v.scrollLeft=range.value/1000*(v.scrollWidth-v.clientWidth)
+ v.onscroll=syncBook
+ dismissed=false;lastVisible=false;jump(chapter);drag(v);tourVisibility()
+}
+function drag(v){
+ let x,left
+ v.onpointerdown=e=>{if(e.pointerType==='mouse'){x=e.clientX;left=v.scrollLeft}}
+ v.onpointermove=e=>{if(x!=null&&e.buttons&&Math.abs(x-e.clientX)>4){v.setPointerCapture(e.pointerId);v.scrollLeft=left+x-e.clientX}}
+ v.onpointerup=()=>x=null
+}
+function expandBook(){main.classList.toggle('full');jump(chapter)}
+function jump(i){
+ if($(".real"))handDrawn()
+ modal.close();const v=$('.viewer')
+ v.scrollLeft=i?first(chapters[i])*v.scrollWidth-v.clientWidth*.18:0
+ syncBook()
+}
+function syncBook(){
+ const v=$('.viewer');if(!v)return
+ const f=(v.scrollLeft+v.clientWidth*.19)/v.scrollWidth
+ chapter=Math.max(0,chapters.findLastIndex(c=>first(c)<=f))
+ $('input').value=1000*v.scrollLeft/(v.scrollWidth-v.clientWidth)
+ const points=[[0,0],...D.scroll.kms,[42.195,1]]
+ const j=points.findIndex(a=>a[1]>=f),[a,b]=points[j-1],[c,d]=points[j]
+ $('#km').textContent=(v.scrollLeft>=v.scrollWidth-v.clientWidth-1?42.195:a+(c-a)*(f-b)/(d-b)).toFixed(3)+' KM'
+ tourVisibility()
+ layoutLandmarks()
+ const ch=chapters[chapter]
+ $('#chapter').innerHTML=`<small>${ch.no} / ${ch.theme}</small><h2>${ch.title}</h2><p>${ch.intro}</p>${ch.stops.map(id=>{const i=stops.findIndex(p=>p.id===id);return `<button class="row" onclick="detail(${i})">${read.has(i)?'✓ ':''}${stops[i].name}${icon(5)}</button>`}).join('')}${chapter<7?'<button class="primary" onclick="jump(chapter+1)">下一章 →</button>':''}`
+}
+function contents(){sheet('<h2>长卷目录</h2>'+chapters.map((c,i)=>`<button class="row" onclick="jump(${i})">${c.no} · ${c.title}${icon(5)}</button>`).join(''))}
+function detail(i){if(i===campus)return visitCampus();read.add(i);syncBook();sheet(`<small>地标 ${i+1} / 32 · ${stops[i].seg}</small><h2>${stops[i].name}</h2><p>${stops[i].t}</p><button class="primary" onclick="modal.close()">继续阅读 →</button>`)}
+const campus=stops.findIndex(p=>p.id==='hust')
+const guided=true
+let lastVisible=false, dismissed=false
+function demoTour(){
+ dismissed=false;lastVisible=false
+ jump(chapters.findIndex(c=>c.stops.includes('hust')))
+ visitCampus()
+}
+function tourVisibility(){
+ const host=$('#tour'),v=$('.viewer')
+ if(!host||!v||$('.real'))return
+ const x=stops[campus].r[0]*v.scrollWidth-v.scrollLeft
+ const visible=x>0&&x<v.clientWidth
+ if(visible===lastVisible&&host.childElementCount)return
+ lastVisible=visible
+ if(!visible){dismissed=false;host.innerHTML='';return}
+ drawTour()
+}
+function drawTour(){
+ $('#tour').innerHTML=guided&&!dismissed?`
+ <aside class="invite" aria-label="追光仔的全景邀请">
+  <button class="quiet" aria-label="收起邀请" onclick="dismissed=true;drawTour();layoutLandmarks()">${icon(6)}</button>
+  <img src="assets/guide-wave.svg" alt="追光仔挥手">
+  <b>一起逛逛武汉人才会客厅？</b>
+  <div class="invite-actions">
+   <button onclick="realTour()">看 360° 全景</button>
+   <button onclick="campusCard()">读华科故事</button>
+  </div>
+ </aside>`:
+ `<div class="switcher"><span>手绘</span><button onclick="realTour()">实景</button></div>`
+}
+function visitCampus(){
+ if(!lastVisible)jump(chapters.findIndex(c=>c.stops.includes('hust')))
+ if(guided){dismissed=false;drawTour();$('.scene').scrollIntoView({block:'nearest'})}
+ else campusCard()
+}
+function campusCard(){
+ read.add(campus);syncBook()
+ sheet(`<small>画中游　 /　 0 KM · 马拉松起点</small><h2>华中科技大学</h2>
+ <button class="campus-cover" onclick="realTour()">
+ <span>360°　进入实景 →</span><b>武汉人才会客厅</b></button>
+ <div class="credit">手绘封面 · 720 云全景由第三方提供，限时观看</div>
+ <p>${stops[campus].t}</p><button class="row" onclick="modal.close()">回到手绘长卷 ${icon(5)}</button>`)
+}
+function realTour(){
+ modal.close()
+ $('#tour').innerHTML=`<section class="real"><header><button onclick="handDrawn()">‹ 返回手绘</button><b>武汉人才会客厅</b><a href="${panorama}" target="_blank" rel="noopener">新窗口 ↗</a></header>
+ <iframe title="武汉人才会客厅 720 云全景" src="${panorama}" allow="fullscreen; gyroscope; accelerometer" allowfullscreen></iframe>
+ <small>720 云限时观看 · 无法加载时请点「新窗口」</small></section>`
+ $('.scene').scrollIntoView({block:'nearest'})
+}
+function handDrawn(){
+ dismissed=true;$('#tour').innerHTML='';lastVisible=false;tourVisibility()
+}
+
+function roam(){
+ const p=places[place],list=places.filter(x=>!filter||x.kind===D.kinds[filter-1].id)
+ const top=`<div class="floating"><header><h2>光谷漫游</h2><button onclick="choose()">全部地点 ☰</button></header><div class="chips">${['全部','产业','文化','休闲'].map((s,i)=>`<button class="${i===filter?'active':''}" onclick="filter=${i};place=filter?places.findIndex(x=>x.kind===D.kinds[filter-1].id):5;roam()">${s}</button>`).join('')}</div></div>`
+ const dock=`<section class="dock"><button class="grip" aria-expanded="false">上拉详情 ⌃</button><header><small>${topics[p.id]} · ${p.km} KM（示意）</small><button onclick="place=${places.indexOf(list[(list.indexOf(p)+1)%list.length])};roam()">${list.length>1?'下一站 →':''}</button></header>${art(p)}<h2>${p.name}</h2><a class="find" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent(p.name)}&city=武汉&view=map">高德地图 ↗</a><p>${p.story||'沿着光谷马拉松赛道，探索这座城市。'}</p><button class="tour360" onclick="tour360()">360°　武汉人才会客厅 ↗</button><button class="primary" onclick="checked.add(place);roam();stamp(place)">${checked.has(place)?'查看印章':'模拟打卡 · 收集印章'}</button></section>`
+ if(layerMode==='paper'){
+ main.innerHTML=top+` <div class="map"><div class="paper"><img style="aspect-ratio:2095/609" draggable="false" src="assets/map.jpg" alt="光谷休闲指南图">${list.map(x=>`<button class="pin ${p===x?'selected':''}" onclick="place=${places.indexOf(x)};roam()" style="left:${x.xy[0]/16}%;top:${x.xy[1]/4.65}%">${x.name}</button>`).join('')}</div></div>
+<button class="backmap" onclick="layerMode='street';roam()">返回街道地图</button>`+dock
+ bindDock();const m=$('.map');drag(m);m.scrollLeft=p.xy[0]/1600*m.scrollWidth-m.clientWidth/2
+ m.scrollTop=p.xy[1]/465*m.scrollHeight-m.clientHeight*.53
+ return
+ }
+ if(!streetMap){
+ main.innerHTML=top+`<div class="mapbox"><div class="street" aria-label="光谷地图"></div>
+ <div class="layers"><span class="active">街道</span><button onclick="showPaper()">手绘</button></div>
+ <button class="overview" onclick="overview()">看全线</button><button class="locate" aria-label="回到模拟位置" onclick="centerHere()">${icon(2)}</button><small class="map-note">赛道及位置示意</small></div>`+dock
+ }else{
+ $('.floating').outerHTML=top
+ $('.dock').outerHTML=dock
+ }
+ bindDock();streetView(list,p)
+
+}
+function choose(){sheet('<h2>选择地标</h2>'+places.map((p,i)=>`<button class="row" onclick="place=${i};filter=0;modal.close();roam()">${p.name}${icon(5)}</button>`).join(''))}
+function stamp(i){sheet(`<div class="stamp">${art(places[i])}</div><h2>${places[i].name}</h2><p>${checked.has(i)?'已收录到你的数字护照':'到访这个地标，收集专属印章。'}</p><button class="primary" onclick="place=${i};filter=0;go(${checked.has(i)?4:2})">${checked.has(i)?'查看护照':'前往地图'} →</button>`)}
+function passport(){return `<div class="passport"><header>OPTICS VALLEY <span>✦ 2026</span></header>${pet(105)}<h2>光谷数字护照</h2>追光探索者 · 武汉<div>已读 ${read.size} 个地标　 /　 收集 ${checked.size} 枚印章</div></div>`}
+function poster(){sheet(`<div class="poster"><small>武汉 · 1976 — 2026</small><h1>我的光谷故事</h1><div class="skyline"></div>${passport()}</div>`)}
+function me(){
+ main.innerHTML=`<header class="title"><h2>我的光谷</h2><small>个人纪念册</small></header><div class="pad">${passport()}<button class="row" onclick="poster()">预览我的纪念海报 ${icon(5)}</button><header><h2>城市印章</h2><small>${checked.size} / ${places.length}</small></header><div class="album">${places.map((p,i)=>`<button onclick="stamp(${i})"><div class="stamp ${checked.has(i)?'':'locked'}">${art(p)}</div>${p.name}</button>`).join('')}</div></div>`
+}
+function go(i){
+ disposeMap()
+ if(main.classList.contains("page3"))star.leave?.()
+ modal.close();main.className='page'+i;main.scrollTop=0
+ $('nav').innerHTML=['首页','绘本','漫游','星图','我的'].map((s,j)=>`<button class="${i===j?'active':''}" onclick="go(${j})">${icon(j)}${s}</button>`).join('')
+ ;[home,book,roam,star,me][i]()
+}
+go(0)

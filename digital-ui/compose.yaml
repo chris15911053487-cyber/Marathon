@@ -1,0 +1,8 @@
+services:
+  digital-ui:
+    image: digital-ui:2026.12.16
+    build: .
+    network_mode: bridge
+    ports:
+      - "${DIGITAL_UI_BIND:-0.0.0.0}:${DIGITAL_UI_PORT:-3302}:8080"
+    restart: unless-stopped
