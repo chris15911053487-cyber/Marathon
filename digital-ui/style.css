@@ -199,22 +199,10 @@ article:has(.guide-chat){padding:18px 5% calc(16px + env(safe-area-inset-bottom)
 .home-ask input::placeholder{font-size:13px;color:#516f91}
 .home-ask button{display:grid;place-items:center;width:44px;height:44px}
 .home-ask svg{background:var(--blue);color:white;width:31px;height:31px;padding:5px;transform:rotate(-90deg);border-radius:50%}
-.story-shelf button{display:flex;text-align:left;align-items:center;width:100%;gap:13px}
-.story-shelf strong{display:block;font-size:16px}
-.story-shelf svg{flex:none;margin-left:auto}
-.story-shelf img{width:78px;height:60px;object-fit:cover;border-radius:12px}
-.story-shelf .story-pick{position:relative;min-height:194px;align-items:end;padding:16px;isolation:isolate;border-radius:18px;overflow:hidden;color:white;font-size:12px;font-weight:400}
-.story-pick img,.story-pick:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.story-pick:before{content:"";background:linear-gradient(transparent,#071e3aeb);z-index:-1}
-.story-pick small{color:#ffdd92}
-.story-pick strong{font-size:21px;margin:2px 0}
-.story-link{padding:15px 0;border-bottom:1px solid #dfebf8}
-.story-link svg{margin-right:52px}
 @media(max-width:370px){
  .home-guide{padding:9px}.guide-welcome img{width:48px}.guide-welcome{gap:7px}
  .guide-welcome small{font-size:11px}
  .home-ask input::placeholder{font-size:12px}
- .story-link svg{display:none}
 }
 @media(max-height:710px){
  .hero{padding-top:14px}
@@ -222,3 +210,11 @@ article:has(.guide-chat){padding:18px 5% calc(16px + env(safe-area-inset-bottom)
  .guide-welcome{padding-bottom:6px}
  #book.closed input{margin-top:13px}
 }
+
+#book:not(.closed){display:flex;flex-direction:column;height:100%}
+#book:not(.closed) .scene{flex:1;min-height:180px}
+#book:not(.closed) .pad{min-height:100px;padding:8px 90px 12px 5%}
+#book:not(.closed) .pad header{flex-wrap:wrap;gap:2px 8px}
+#book:not(.closed) .pad small{font-size:11px;letter-spacing:0}
+#guideFab{z-index:5}
+@media(max-width:365px){#book:not(.closed) .pad{padding-right:76px}}

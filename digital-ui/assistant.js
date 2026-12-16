@@ -27,8 +27,7 @@ function setupAssistant(){
  fab.onlostpointercapture=()=>{start=null;fit()}
  fab.onclick=e=>{if(!dragged||!e.detail)openAssistant()}
  function update(){
-  const form=$('.home-ask')
-  fab.hidden=!form||form.getBoundingClientRect().top>=main.getBoundingClientRect().top
+  fab.hidden=!$('#book:not(.closed)')
   if(!fab.hidden&&!start)fit()
  }
  main.addEventListener('scroll',update,{passive:true})
@@ -111,14 +110,4 @@ function bindGuidePanel(){
   field.value=''
  }
  fitGuide()
-}
-function storyShelf(){
- const date=new Date()
- const today=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000)%D.stories.length
- const stories=[today,...D.stories.map((_,i)=>i).filter(i=>i!==today)]
- return `<section class="story-shelf"><header><h2>光谷故事</h2><small>追光仔 · 今日推荐</small></header>
- ${stories.map((i,n)=>{
-  const s=D.stories[i]
-  return `<button class="${n?'story-link':'story-pick'}" onclick="story(${i})"><img src="assets/history/${s.img}.jpg" alt=""><span><small>${s.year} · ${D.cats.find(c=>c.id===s.cat).name}</small><strong>${s.title}</strong>${n?'':'<span>'+s.sub+'</span>'}</span>${icon(5)}</button>`
- }).join('')}</section>`
 }

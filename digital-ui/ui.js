@@ -16,16 +16,12 @@ function sheet(content){
  modal.showModal();modal.scrollTop=0
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()}
-function story(i){
- const s=D.stories[i]
- sheet(`<img class="cover" src="assets/history/${s.img}.jpg"><small>追光档案 / ${s.year}</small><h2>${s.title}</h2><p>${D.cats.find(c=>c.id===s.cat).story}</p>${D.nodes.filter(n=>n.y===s.year).map(n=>'<p>'+n.t+'</p>').join('')}`)
-}
 function home(){
  main.innerHTML=`<section class="hero" onclick="openScroll()">
  <div class="sun"></div><h1>数字光谷</h1><div class="sub">一路向东，追光五十年</div>
  <div class="skyline" role="img" aria-label="光谷马拉松终点，武汉新能源研究院马蹄莲"></div><button class="primary start">开启追光之旅 ${icon(5)}</button></section>
  ${bookHTML()}
- <section class="pad">${guidePanel()}${storyShelf()}</section>`
+ <section class="pad" id="homeAssistant">${guidePanel()}</section>`
  bindGuidePanel()
  $('#book input').oninput=openScroll
 }
@@ -35,7 +31,10 @@ const panorama='https://www.720yun.com/vr/e7ajeztnev7'
 // 首页上方先显示马蹄莲主图，点进去换成绘本长卷并从头开始；go(1) 等于回首页并打开长卷
 function openScroll(){
  if(!$('.hero'))return
- $('.hero').remove();$('#book').classList.remove('closed')
+ clearInterval(promptTimer)
+ $('.hero').remove()
+ $('#homeAssistant').remove()
+ $('#book').classList.remove('closed')
  chapter=0;initBook();main.scrollTop=0;fitGuide()
 }
 function bookHTML(){
