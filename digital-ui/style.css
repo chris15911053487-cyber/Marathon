@@ -143,8 +143,9 @@ input{width:100%;appearance:none;background:var(--line);height:5px;margin:23px 0
 .street.far .map-tag b{font-weight:600}
 @media(max-width:355px){.street:not(.far) .map-art:not(.focused) .map-tag img{display:none}}
 
-.page1 .title{padding-inline:4%;gap:5px}
-.page1 .title h2{font-size:clamp(18px,5.6vw,23px)}
+.page0 #book{padding-top:6px}
+#book .title{padding-inline:4%;gap:5px}
+#book .title h2{font-size:clamp(18px,5.6vw,23px)}
 .title .tour-mode{background:#e3ede5;border-radius:18px;padding:8px 10px;font-size:12px}
 .switcher,.invite,.real{position:absolute;z-index:2}
 .switcher{bottom:14px;left:50%;transform:translateX(-50%);display:flex;background:#093f42e8;color:white;padding:4px;border-radius:28px;box-shadow:0 3px 14px #092f3944;font-size:13px}

@@ -23,18 +23,24 @@ function story(i){
 function home(){
  main.innerHTML=`<section class="hero"><header><b><i></i>武汉 · 中国光谷</b><small>1976 — 2026</small></header>
  <div class="sun"></div><h1>数字光谷</h1><div class="sub">一路向东，追光五十年</div>
- <div class="skyline" role="img" aria-label="光谷马拉松终点，武汉新能源研究院马蹄莲"></div><button class="primary start" onclick="go(1)">${read.size?'继续':'开启'}追光之旅 ${icon(5)}</button></section>
- <section class="pad"><button class="progress" onclick="go(1)"><header><b>我的探索进度</b><span><strong>${read.size}</strong> / 32 地标</span></header><div class="track"><em style="left:${read.size/32*100}%"></em></div><header><small>起点 · 华中科技大学</small><small>42.195 KM</small></header></button>
- <div class="shortcuts">${['数字绘本','光谷漫游','产业星图'].map((s,i)=>`<button onclick="go(${i+1})"><div>${icon(i+1)}</div>${s}</button>`).join('')}</div>
+ <div class="skyline" role="img" aria-label="光谷马拉松终点，武汉新能源研究院马蹄莲"></div><button class="primary start" onclick="toBook()">${read.size?'继续':'开启'}追光之旅 ${icon(5)}</button></section>
+ ${bookHTML()}
+ <section class="pad"><button class="progress" onclick="toBook()"><header><b>我的探索进度</b><span><strong>${read.size}</strong> / 32 地标</span></header><div class="track"><em style="left:${read.size/32*100}%"></em></div><header><small>起点 · 华中科技大学</small><small>42.195 KM</small></header></button>
+ <div class="shortcuts">${['数字绘本','光谷漫游','产业星图'].map((s,i)=>`<button onclick="${i?'go('+(i+1)+')':'toBook()'}"><div>${icon(i+1)}</div>${s}</button>`).join('')}</div>
  <header><h2>光谷故事</h2><small>追光档案 / 01 — 03</small></header><div class="stories">${D.stories.map((s,i)=>`<button onclick="story(${i})"><img src="assets/history/${s.img}.jpg" alt=""><small>${s.year}</small><b>${s.title}</b></button>`).join('')}</div></section>`
+ initBook()
 }
 const chapters=D.chapters, stops=D.stops
 const first=c=>stops.find(p=>p.id===c.stops[0]).r[0]
 const panorama='https://www.720yun.com/vr/e7ajeztnev7'
-function book(){
- main.innerHTML=`<header class="title"><h2>数字绘本</h2><button class="tour-mode" onclick="demoTour()">画中游 · 华科</button><button onclick="contents()">章节目录 ☰</button></header><div class="scene"><div class="viewer"><div class="strip"><img style="aspect-ratio:${D.scroll.w}/${D.scroll.h}" draggable="false" src="${D.scroll.src}" alt="光谷马拉松手绘长卷">${stops.map(landmark).join('')}</div></div><div id="tour"></div><button class="expand" aria-label="切换全屏" onclick="expandBook()">${icon(7)}</button></div>
- <div class="pad"><input aria-label="移动长卷" type="range" min="0" max="1000"><header><small id="km"></small><small>左右滑动 · 点地标读故事</small></header><div id="chapter"></div></div>`
- const v=$('.viewer'),range=$('input')
+// 绘本长卷并在首页里，go(1) 等于回首页并滚到长卷
+function toBook(){$('#book').scrollIntoView({behavior:'smooth'})}
+function bookHTML(){
+ return `<section id="book"><header class="title"><h2>数字绘本</h2><button class="tour-mode" onclick="demoTour()">画中游 · 华科</button><button onclick="contents()">章节目录 ☰</button></header><div class="scene"><div class="viewer"><div class="strip"><img style="aspect-ratio:${D.scroll.w}/${D.scroll.h}" draggable="false" src="${D.scroll.src}" alt="光谷马拉松手绘长卷">${stops.map(landmark).join('')}</div></div><div id="tour"></div><button class="expand" aria-label="切换全屏" onclick="expandBook()">${icon(7)}</button></div>
+ <div class="pad"><input aria-label="移动长卷" type="range" min="0" max="1000"><header><small id="km"></small><small>左右滑动 · 点地标读故事</small></header><div id="chapter"></div></div></section>`
+}
+function initBook(){
+ const v=$('.viewer'),range=$('#book input')
  range.oninput=()=>v.scrollLeft=range.value/1000*(v.scrollWidth-v.clientWidth)
  v.onscroll=syncBook
  dismissed=false;lastVisible=false;jump(chapter);drag(v);tourVisibility()
@@ -56,7 +62,7 @@ function syncBook(){
  const v=$('.viewer');if(!v)return
  const f=(v.scrollLeft+v.clientWidth*.19)/v.scrollWidth
  chapter=Math.max(0,chapters.findLastIndex(c=>first(c)<=f))
- $('input').value=1000*v.scrollLeft/(v.scrollWidth-v.clientWidth)
+ $('#book input').value=1000*v.scrollLeft/(v.scrollWidth-v.clientWidth)
  const points=[[0,0],...D.scroll.kms,[42.195,1]]
  const j=points.findIndex(a=>a[1]>=f),[a,b]=points[j-1],[c,d]=points[j]
  $('#km').textContent=(v.scrollLeft>=v.scrollWidth-v.clientWidth-1?42.195:a+(c-a)*(f-b)/(d-b)).toFixed(3)+' KM'
@@ -152,12 +158,13 @@ function me(){
  main.innerHTML=`<header class="title"><h2>我的光谷</h2><small>个人纪念册</small></header><div class="pad">${passport()}<button class="row" onclick="poster()">预览我的纪念海报 ${icon(5)}</button><header><h2>城市印章</h2><small>${checked.size} / ${places.length}</small></header><div class="album">${places.map((p,i)=>`<button onclick="stamp(${i})"><div class="stamp ${checked.has(i)?'':'locked'}">${art(p)}</div>${p.name}</button>`).join('')}</div></div>`
 }
 function go(i){
+ if(i===1){go(0);$('#book').scrollIntoView();return}
  $('#guideFab').hidden=i!==0
  disposeMap()
  if(main.classList.contains("page3"))star.leave?.()
  modal.close();main.className='page'+i;main.scrollTop=0
- $('nav').innerHTML=['首页','绘本','漫游','星图','我的'].map((s,j)=>`<button class="${i===j?'active':''}" onclick="go(${j})">${icon(j)}${s}</button>`).join('')
- ;[home,book,roam,star,me][i]()
+ $('nav').innerHTML=[0,2,3,4].map(j=>`<button class="${i===j?'active':''}" onclick="go(${j})">${icon(j)}${['首页','','漫游','星图','我的'][j]}</button>`).join('')
+ ;[home,,roam,star,me][i]()
 }
 setupAssistant()
 go(0)
