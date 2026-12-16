@@ -23,16 +23,10 @@ function story(i){
 function home(){
  main.innerHTML=`<section class="hero"><header><b><i></i>武汉 · 中国光谷</b><small>1976 — 2026</small></header>
  <div class="sun"></div><h1>数字光谷</h1><div class="sub">一路向东，追光五十年</div>
- <div class="skyline" role="img" aria-label="光谷马拉松终点，武汉新能源研究院马蹄莲"></div><button class="primary start" onclick="go(1)">${read.size?'继续阅读':'展开长卷'} ${icon(5)}</button></section>
+ <div class="skyline" role="img" aria-label="光谷马拉松终点，武汉新能源研究院马蹄莲"></div><button class="primary start" onclick="go(1)">${read.size?'继续':'开启'}追光之旅 ${icon(5)}</button></section>
  <section class="pad"><button class="progress" onclick="go(1)"><header><b>我的探索进度</b><span><strong>${read.size}</strong> / 32 地标</span></header><div class="track"><em style="left:${read.size/32*100}%"></em></div><header><small>起点 · 华中科技大学</small><small>42.195 KM</small></header></button>
+ <div class="shortcuts">${['数字绘本','光谷漫游','产业星图'].map((s,i)=>`<button onclick="go(${i+1})"><div>${icon(i+1)}</div>${s}</button>`).join('')}</div>
  <header><h2>光谷故事</h2><small>追光档案 / 01 — 03</small></header><div class="stories">${D.stories.map((s,i)=>`<button onclick="story(${i})"><img src="assets/history/${s.img}.jpg" alt=""><small>${s.year}</small><b>${s.title}</b></button>`).join('')}</div></section>`
- swipeOpen($('.hero'))
-}
-// 封面往左滑展开长卷
-function swipeOpen(el){
- let x,y
- el.onpointerdown=e=>{x=e.clientX;y=e.clientY}
- el.onpointerup=e=>{if(x!=null&&x-e.clientX>60&&Math.abs(x-e.clientX)>Math.abs(y-e.clientY)*1.5)go(1);x=null}
 }
 const chapters=D.chapters, stops=D.stops
 const first=c=>stops.find(p=>p.id===c.stops[0]).r[0]
@@ -71,7 +65,7 @@ function syncBook(){
  const ch=chapters[chapter]
  $('#chapter').innerHTML=`<small>${ch.no} / ${ch.theme}</small><h2>${ch.title}</h2><p>${ch.intro}</p>${ch.stops.map(id=>{const i=stops.findIndex(p=>p.id===id);return `<button class="row" onclick="detail(${i})">${read.has(i)?'✓ ':''}${stops[i].name}${icon(5)}</button>`}).join('')}${chapter<7?'<button class="primary" onclick="jump(chapter+1)">下一章 →</button>':''}`
 }
-function contents(){sheet('<h2>长卷目录</h2>'+chapters.map((c,i)=>`<button class="row" onclick="jump(${i})">${c.no} · ${c.title}${icon(5)}</button>`).join('')+'<h2>光谷故事</h2>'+D.stories.map((s,i)=>`<button class="row" onclick="story(${i})">${s.year} · ${s.title}${icon(5)}</button>`).join('')+`<button class="row" onclick="go(0)">回到封面${icon(5)}</button>`)}
+function contents(){sheet('<h2>长卷目录</h2>'+chapters.map((c,i)=>`<button class="row" onclick="jump(${i})">${c.no} · ${c.title}${icon(5)}</button>`).join(''))}
 function detail(i){if(i===campus)return visitCampus();read.add(i);syncBook();sheet(`<small>地标 ${i+1} / 32 · ${stops[i].seg}</small><h2>${stops[i].name}</h2><p>${stops[i].t}</p><button class="primary" onclick="modal.close()">继续阅读 →</button>`)}
 const campus=stops.findIndex(p=>p.id==='hust')
 const guided=true
@@ -157,17 +151,13 @@ function poster(){sheet(`<div class="poster"><small>武汉 · 1976 — 2026</sma
 function me(){
  main.innerHTML=`<header class="title"><h2>我的光谷</h2><small>个人纪念册</small></header><div class="pad">${passport()}<button class="row" onclick="poster()">预览我的纪念海报 ${icon(5)}</button><header><h2>城市印章</h2><small>${checked.size} / ${places.length}</small></header><div class="album">${places.map((p,i)=>`<button onclick="stamp(${i})"><div class="stamp ${checked.has(i)?'':'locked'}">${art(p)}</div>${p.name}</button>`).join('')}</div></div>`
 }
-// 封面（0）和长卷（1）同属「绘本」页签；展开过长卷后，点页签直接回长卷
-let opened=false
 function go(i){
- if(i===1)opened=true
- $('#guideFab').hidden=i>1
+ $('#guideFab').hidden=i!==0
  disposeMap()
  if(main.classList.contains("page3"))star.leave?.()
  modal.close();main.className='page'+i;main.scrollTop=0
- $('nav').innerHTML=['绘本','漫游','星图','我的'].map((s,j)=>`<button class="${(i||1)===j+1?'active':''}" onclick="go(${j?j+1:'opened?1:0'})">${icon(j+1)}${s}</button>`).join('')
+ $('nav').innerHTML=['首页','绘本','漫游','星图','我的'].map((s,j)=>`<button class="${i===j?'active':''}" onclick="go(${j})">${icon(j)}${s}</button>`).join('')
  ;[home,book,roam,star,me][i]()
- fitGuide()
 }
-const fitGuide=setupAssistant()
+setupAssistant()
 go(0)
