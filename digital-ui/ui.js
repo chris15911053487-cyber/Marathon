@@ -25,8 +25,8 @@ function home(){
  <div class="sun"></div><h1>数字光谷</h1><div class="sub">一路向东，追光五十年</div>
  <div class="skyline" role="img" aria-label="光谷马拉松终点，武汉新能源研究院马蹄莲"></div><button class="primary start">开启追光之旅 ${icon(5)}</button></section>
  ${bookHTML()}
- <section class="pad"><div class="shortcuts">${['光谷漫游','产业星图'].map((s,i)=>`<button onclick="go(${i+2})"><div>${icon(i+2)}</div>${s}</button>`).join('')}</div>
- <header><h2>光谷故事</h2><small>追光档案 / 01 — 03</small></header><div class="stories">${D.stories.map((s,i)=>`<button onclick="story(${i})"><img src="assets/history/${s.img}.jpg" alt=""><small>${s.year}</small><b>${s.title}</b></button>`).join('')}</div></section>`
+ <section class="pad">${guidePanel()}${storyShelf()}</section>`
+ bindGuidePanel()
  $('#book input').oninput=openScroll
 }
 const chapters=D.chapters, stops=D.stops
@@ -161,14 +161,15 @@ function poster(){sheet(`<div class="poster"><small>武汉 · 1976 — 2026</sma
 function me(){
  main.innerHTML=`<header class="title"><h2>我的光谷</h2><small>个人纪念册</small></header><div class="pad">${passport()}<button class="row" onclick="poster()">预览我的纪念海报 ${icon(5)}</button><header><h2>城市印章</h2><small>${checked.size} / ${places.length}</small></header><div class="album">${places.map((p,i)=>`<button onclick="stamp(${i})"><div class="stamp ${checked.has(i)?'':'locked'}">${art(p)}</div>${p.name}</button>`).join('')}</div></div>`
 }
-function go(i){
+function go(i,topic){
  if(i===1){go(0);openScroll();return}
- $('#guideFab').hidden=i!==0
+ $('#guideFab').hidden=true
+ clearInterval(promptTimer)
  disposeMap()
  if(main.classList.contains("page3"))star.leave?.()
  modal.close();main.className='page'+i;main.scrollTop=0
  $('nav').innerHTML=[0,2,3,4].map(j=>`<button class="${i===j?'active':''}" onclick="go(${j})">${icon(j)}${['首页','','漫游','星图','我的'][j]}</button>`).join('')
- ;[home,,roam,star,me][i]()
+ ;[home,,roam,star,me][i](topic)
 }
 const fitGuide=setupAssistant()
 go(0)

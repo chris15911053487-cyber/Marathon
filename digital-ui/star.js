@@ -1,5 +1,5 @@
 // Port of digital's industry map. Keep its stylesheet and dialogs local to this tab.
-function star(){
+function star(topic=""){
   const host=document.createElement('div')
   host.className='star-host'
   main.replaceChildren(host)
@@ -201,7 +201,7 @@ function star(){
       ico("right"),
     ]);
   }
-  const ST = { cat: "", q: "" };
+  const ST = { cat: topic, q: "" };
   function renderStar() {
     const v = $("#v-star");
     const cx = 200, cy = 172, Rr = 88;

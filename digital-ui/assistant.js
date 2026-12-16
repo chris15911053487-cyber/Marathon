@@ -4,8 +4,7 @@ function setupAssistant(){
  let start,dragged=false,side='right',y
  function fit(){
   const limit=main.clientHeight-fab.offsetHeight-6
-  const start=$('.start')
-  fab.style.top=Math.max(6,Math.min(y??(start?start.offsetTop-22:$('.scene').offsetHeight-fab.offsetHeight+8),limit))+'px'
+  fab.style.top=Math.max(6,Math.min(y??(limit-8),limit))+'px'
   fab.style.left=(side==='left'?8:app.clientWidth-fab.offsetWidth-8)+'px'
  }
  fab.onpointerdown=e=>{
@@ -27,9 +26,14 @@ function setupAssistant(){
  }
  fab.onlostpointercapture=()=>{start=null;fit()}
  fab.onclick=e=>{if(!dragged||!e.detail)openAssistant()}
- new ResizeObserver(()=>{if(!fab.hidden&&$('.scene'))fit()}).observe(fab)
- window.addEventListener('resize',()=>{if(!fab.hidden)fit()})
- return ()=>{if(!fab.hidden)fit()}
+ function update(){
+  const form=$('.home-ask')
+  fab.hidden=!form||form.getBoundingClientRect().top>=main.getBoundingClientRect().top
+  if(!fab.hidden&&!start)fit()
+ }
+ main.addEventListener('scroll',update,{passive:true})
+ new ResizeObserver(update).observe(main)
+ return update
 }
 const guideHistory=[]
 function guideReply(q){
@@ -46,7 +50,7 @@ function guideReply(q){
  if(/光谷|历史|光纤|绘本|追光/.test(q))return ['光谷因光电子信息产业而得名。1976 年，赵梓森团队在武汉南望山下拉出了中国第一根石英光纤。长卷里的故事就从这里开始。','从序章读起',()=>{go(1);jump(0)}]
  return ['我的本地资料里还没有这个问题的答案。试试问“光谷为什么叫光谷？”或输入一个地标名称。']
 }
-function openAssistant(){
+function openAssistant(question){
  sheet(`<section class="guide-chat">
  <header><img src="assets/guide-wave.svg" alt=""><div><b>追光仔</b><small>光谷向导 · 本地问答演示</small></div></header>
  <div class="guide-log" role="log" aria-live="polite"><p>你好，我是追光仔！想听光谷的故事，还是找个地方逛逛？</p></div>
@@ -70,6 +74,65 @@ function openAssistant(){
   guideHistory.push(q);if(guideHistory.length>20)guideHistory.shift()
   show(q)
  }
+ if(question)send(question)
  form.onsubmit=e=>{e.preventDefault();send(field.value.trim());field.value=''}
  document.querySelectorAll('.guide-prompts button').forEach(b=>b.onclick=()=>send(b.textContent))
+}
+
+let promptTimer
+function guidePanel(){
+ return `<section class="home-guide" aria-label="追光仔智能向导">
+  <button class="guide-welcome" onclick="openAssistant()" aria-haspopup="dialog">
+   <img src="assets/guide-wave.svg" alt="">
+   <span><strong>你好，我是追光仔</strong><small>今天想去哪里，还是想听个光谷故事？</small></span>
+  </button>
+  <form class="home-ask">
+   <input type="text" maxlength="120" enterkeyhint="send" aria-label="向追光仔提问">
+   <button aria-label="发送问题">${icon(5)}</button>
+  </form>
+  <div class="guide-options">
+   <button class="walk" onclick="explorePark()"><strong>光谷漫游 <span>›</span></strong><small>带我去绿道走走</small><img src="assets/landmark/park.png" alt=""></button>
+   <button class="industry" onclick="go(3,'opto')"><strong>产业星图 <span>›</span></strong><small>一根光纤如何改变光谷？</small>
+    <svg width="118" height="48" viewBox="0 0 118 48" aria-hidden="true">
+     <path d="M4 33 36 17 63 28 86 9 107 21M63 28 92 41M36 17 20 5" fill="none" stroke="#9ccfff"/>
+     <g fill="#92e6ff"><circle cx="4" cy="33" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="36" cy="17" r="5"/><circle cx="63" cy="28" r="10" fill="#ffca5d"/><circle cx="86" cy="9" r="5" fill="#bcabff"/><circle cx="107" cy="21" r="2"/><circle cx="92" cy="41" r="3"/></g>
+    </svg>
+   </button>
+  </div>
+ </section>`
+}
+function explorePark(){
+ place=places.findIndex(p=>p.id==='green')
+ filter=0
+ go(2)
+}
+function bindGuidePanel(){
+ const form=$('.home-ask'),field=form.querySelector('input')
+ const suggestions=['光谷为什么叫光谷？','马拉松从哪里出发？','中国第一根光纤诞生在哪？','光谷有哪些产业？']
+ let index=0
+ function prompt(){field.placeholder='问我「'+suggestions[index]+'」'}
+ prompt()
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  promptTimer=setInterval(()=>{
+   if(field.value||form.matches(':focus-within')||modal.open||document.hidden)return
+   index=(index+1)%suggestions.length
+   prompt()
+  },5500)
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  openAssistant(field.value.trim()||suggestions[index])
+  field.value=''
+ }
+ fitGuide()
+}
+function storyShelf(){
+ const date=new Date()
+ const today=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000)%D.stories.length
+ const stories=[today,...D.stories.map((_,i)=>i).filter(i=>i!==today)]
+ return `<section class="story-shelf"><header><h2>光谷故事</h2><small>追光仔 · 今日推荐</small></header>
+ ${stories.map((i,n)=>{
+  const s=D.stories[i]
+  return `<button class="${n?'story-link':'story-pick'}" onclick="story(${i})"><img src="assets/history/${s.img}.jpg" alt=""><span><small>${s.year} · ${D.cats.find(c=>c.id===s.cat).name}</small><strong>${s.title}</strong>${n?'':'<span>'+s.sub+'</span>'}</span>${icon(5)}</button>`
+ }).join('')}</section>`
 }
