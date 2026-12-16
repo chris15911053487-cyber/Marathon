@@ -199,14 +199,6 @@ article:has(.guide-chat){padding:18px 5% calc(16px + env(safe-area-inset-bottom)
 .home-ask input::placeholder{font-size:13px;color:#516f91}
 .home-ask button{display:grid;place-items:center;width:44px;height:44px}
 .home-ask svg{background:var(--blue);color:white;width:31px;height:31px;padding:5px;transform:rotate(-90deg);border-radius:50%}
-.guide-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
-.guide-options button{position:relative;text-align:left;display:flex;flex-direction:column;padding:10px;overflow:hidden;border-radius:15px;background:linear-gradient(125deg,#edfffa,#bcf2e1);height:98px;color:#076054}
-.guide-options strong{font-size:15px}
-.guide-options strong span{margin-left:5px}
-.guide-options small{font-size:11px;font-weight:500;color:#195e5c;letter-spacing:0}
-.guide-options img,.guide-options svg{position:absolute;right:0;bottom:-3px;max-height:48px}
-.guide-options .industry{background:radial-gradient(ellipse at 85% 90%,#345996,#10274e);color:white}
-.industry small{color:#d1eaff}
 .story-shelf button{display:flex;text-align:left;align-items:center;width:100%;gap:13px}
 .story-shelf strong{display:block;font-size:16px}
 .story-shelf svg{flex:none;margin-left:auto}
@@ -220,8 +212,7 @@ article:has(.guide-chat){padding:18px 5% calc(16px + env(safe-area-inset-bottom)
 .story-link svg{margin-right:52px}
 @media(max-width:370px){
  .home-guide{padding:9px}.guide-welcome img{width:48px}.guide-welcome{gap:7px}
- .guide-welcome small{font-size:11px}.guide-options button{padding:9px 6px}
- .guide-options .industry small{font-size:10px}
+ .guide-welcome small{font-size:11px}
  .home-ask input::placeholder{font-size:12px}
  .story-link svg{display:none}
 }
@@ -229,8 +220,5 @@ article:has(.guide-chat){padding:18px 5% calc(16px + env(safe-area-inset-bottom)
  .hero{padding-top:14px}
  .home-guide{margin-top:10px}
  .guide-welcome{padding-bottom:6px}
- .guide-options{margin-top:7px}
- .guide-options button{height:80px;padding-top:6px}
- .guide-options img,.guide-options svg{max-height:37px;max-width:82%}
  #book.closed input{margin-top:13px}
 }

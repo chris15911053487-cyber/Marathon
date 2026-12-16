@@ -90,21 +90,7 @@ function guidePanel(){
    <input type="text" maxlength="120" enterkeyhint="send" aria-label="向追光仔提问">
    <button aria-label="发送问题">${icon(5)}</button>
   </form>
-  <div class="guide-options">
-   <button class="walk" onclick="explorePark()"><strong>光谷漫游 <span>›</span></strong><small>带我去绿道走走</small><img src="assets/landmark/park.png" alt=""></button>
-   <button class="industry" onclick="go(3,'opto')"><strong>产业星图 <span>›</span></strong><small>一根光纤如何改变光谷？</small>
-    <svg width="118" height="48" viewBox="0 0 118 48" aria-hidden="true">
-     <path d="M4 33 36 17 63 28 86 9 107 21M63 28 92 41M36 17 20 5" fill="none" stroke="#9ccfff"/>
-     <g fill="#92e6ff"><circle cx="4" cy="33" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="36" cy="17" r="5"/><circle cx="63" cy="28" r="10" fill="#ffca5d"/><circle cx="86" cy="9" r="5" fill="#bcabff"/><circle cx="107" cy="21" r="2"/><circle cx="92" cy="41" r="3"/></g>
-    </svg>
-   </button>
-  </div>
  </section>`
-}
-function explorePark(){
- place=places.findIndex(p=>p.id==='green')
- filter=0
- go(2)
 }
 function bindGuidePanel(){
  const form=$('.home-ask'),field=form.querySelector('input')
