@@ -211,10 +211,33 @@ article:has(.guide-chat){padding:18px 5% calc(16px + env(safe-area-inset-bottom)
  #book.closed input{margin-top:13px}
 }
 
+
+.page0:has(.hero){display:flex;flex-direction:column}
+.page0:has(.hero)>*{flex-shrink:0}
+.page0 .hero{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding-top:clamp(16px,4vh,48px)}
+.hero .skyline{width:100%;aspect-ratio:1.42;max-height:39dvh}
+.hero .start{margin-top:-24px}
+#homeAssistant{padding-bottom:clamp(10px,2.5vh,26px)}
+.quick-asks{display:flex;justify-content:space-evenly;gap:4px;margin:12px 0 1px}
+.quick-asks button{padding:6px 10px;border-radius:20px;background:#ffffffb8;color:#1654a4;font-size:12px}
+@media(max-width:360px){.quick-asks button{padding:6px;font-size:11px}}
+@media(max-height:730px){.page0 .hero{padding-top:12px}.hero .skyline{aspect-ratio:1.64}.quick-asks{margin-top:6px}#homeAssistant{padding-bottom:5px}}
 #book:not(.closed){display:flex;flex-direction:column;height:100%}
-#book:not(.closed) .scene{flex:1;min-height:180px}
-#book:not(.closed) .pad{min-height:100px;padding:8px 90px 12px 5%}
-#book:not(.closed) .pad header{flex-wrap:wrap;gap:2px 8px}
+#book:not(.closed) .scene{flex:1;min-height:205px}
+#book:not(.closed) .pad{padding:0 5% 6px}
 #book:not(.closed) .pad small{font-size:11px;letter-spacing:0}
 #guideFab{z-index:5}
-@media(max-width:365px){#book:not(.closed) .pad{padding-right:76px}}
+.journey-stories{padding:0 5% 9px;flex:none}
+.journey-stories header button,.story-steps button{font-size:13px;color:var(--blue)}
+.journey-stories h2{font-size:21px;margin:7px 0}
+.current-story{display:flex;align-items:center;width:100%;gap:12px;padding:10px;background:white;border-radius:16px;box-shadow:0 3px 14px #163d7310;border:1px solid #dee9fa;text-align:left}
+.current-story>span:last-child{min-width:0}
+.current-story strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}
+.current-story img,.story-art{flex:none;width:86px;height:68px;border-radius:10px;object-fit:cover}
+.story-art{background:url(assets/scroll/panorama.png) center/auto 100% no-repeat}
+.excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;font-weight:400;color:#506582}
+.story-steps{display:flex;align-items:center;justify-content:space-between;padding-right:72px}
+.story-steps button{padding:10px 0}
+.story-steps button:disabled{color:#8796a6;cursor:default}
+.current-story{padding-right:70px}
+@media(max-width:360px){.current-story img,.story-art{width:55px;height:56px}.current-story{padding-right:58px;gap:8px}}

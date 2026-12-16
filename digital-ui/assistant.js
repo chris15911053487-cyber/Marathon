@@ -89,6 +89,7 @@ function guidePanel(){
    <input type="text" maxlength="120" enterkeyhint="send" aria-label="向追光仔提问">
    <button aria-label="发送问题">${icon(5)}</button>
   </form>
+ <div class="quick-asks"><button onclick="openAssistant('光谷为什么叫光谷？')">光谷名字的由来</button><button onclick="openAssistant('马拉松从哪里出发？')">马拉松路线</button><button onclick="openAssistant('想看全景')">看全景</button></div>
  </section>`
 }
 function bindGuidePanel(){

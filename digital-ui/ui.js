@@ -35,6 +35,11 @@ function openScroll(){
  $('.hero').remove()
  $('#homeAssistant').remove()
  $('#book').classList.remove('closed')
+ $('#book').insertAdjacentHTML('beforeend',`<section class="journey-stories">
+  <header><h2>光谷故事</h2><button onclick="storyArchive()">追光档案　›</button></header>
+  <button class="current-story" onclick="detail(Number(this.dataset.stop))"></button>
+  <div class="story-steps"><button onclick="stepStory(-1)">‹ 上一站</button><small></small><button onclick="stepStory(1)">下一站 ›</button></div>
+ </section>`)
  chapter=0;initBook();main.scrollTop=0;fitGuide()
 }
 function bookHTML(){
@@ -53,29 +58,63 @@ function drag(v){
  v.onpointermove=e=>{if(x!=null&&e.buttons&&Math.abs(x-e.clientX)>4){v.setPointerCapture(e.pointerId);v.scrollLeft=left+x-e.clientX}}
  v.onpointerup=()=>x=null
 }
-function expandBook(){main.classList.toggle('full');jump(chapter)}
+function expandBook(){
+ const v=$('.viewer'),mid=(v.scrollLeft+v.clientWidth/2)/v.scrollWidth
+ main.classList.toggle('full')
+ v.scrollLeft=mid*v.scrollWidth-v.clientWidth/2
+ syncBook()
+}
 function jump(i){
  if($('.hero'))openScroll()
  if($(".real"))handDrawn()
  modal.close();const v=$('.viewer')
- v.scrollLeft=i?first(chapters[i])*v.scrollWidth-v.clientWidth*.18:0
+ v.scrollLeft=i?first(chapters[i])*v.scrollWidth-v.clientWidth*.5:0
  syncBook()
 }
 function syncBook(){
  const v=$('.viewer');if(!v)return
- const f=(v.scrollLeft+v.clientWidth*.19)/v.scrollWidth
- chapter=Math.max(0,chapters.findLastIndex(c=>first(c)<=f))
+ const f=(v.scrollLeft+v.clientWidth*.5)/v.scrollWidth
+ chapter=Math.max(0,chapters.findLastIndex(c=>first(c)<=(v.scrollLeft+v.clientWidth*.5+1)/v.scrollWidth))
  $('#book input').value=1000*v.scrollLeft/(v.scrollWidth-v.clientWidth)
  const points=[[0,0],...D.scroll.kms,[42.195,1]]
  const j=points.findIndex(a=>a[1]>=f),[a,b]=points[j-1],[c,d]=points[j]
  $('#km').textContent=(v.scrollLeft>=v.scrollWidth-v.clientWidth-1?42.195:a+(c-a)*(f-b)/(d-b)).toFixed(3)+' / 42.195 KM'
  tourVisibility()
  layoutLandmarks()
- const ch=chapters[chapter]
- if($('#chapter'))$('#chapter').innerHTML=`<small>${ch.no} / ${ch.theme}</small><h2>${ch.title}</h2><p>${ch.intro}</p>${ch.stops.map(id=>{const i=stops.findIndex(p=>p.id===id);return `<button class="row" onclick="detail(${i})">${read.has(i)?'✓ ':''}${stops[i].name}${icon(5)}</button>`}).join('')}${chapter<7?'<button class="primary" onclick="jump(chapter+1)">下一章 →</button>':''}`
+ const nearest=trail.slice(0,-1).reduce((a,b)=>Math.abs(stops[b].r[0]-f)<Math.abs(stops[a].r[0]-f)?b:a)
+ showStory(v.scrollLeft===0?0:v.scrollLeft>=v.scrollWidth-v.clientWidth-1?stops.length-1:nearest)
+}
+const trail=stops.map((_,i)=>i).sort((a,b)=>stops[a].r[0]-stops[b].r[0])
+function showStory(i){
+ const card=$('.current-story')
+ if(!card||card.dataset.stop===String(i))return
+ const p=stops[i],n=trail.indexOf(i)
+ card.dataset.stop=i
+ const thumb=i===0?'<img src="assets/history/1976.jpg" alt="">':`<span class="story-art" style="background-position:${100*(p.r[0]-.03)/.94}% center"></span>`
+ card.innerHTML=`${thumb}<span><strong>${p.name}</strong><span class="excerpt">${p.t}</span></span>`
+ const steps=$('.story-steps')
+ steps.firstElementChild.disabled=n===0
+ steps.lastElementChild.disabled=n===trail.length-1
+ steps.querySelector('small').textContent=(n+1)+' / '+trail.length
+ $('#book .pad small').textContent=p.seg
+}
+function stepStory(direction){
+ const i=trail[trail.indexOf(Number($('.current-story').dataset.stop))+direction]
+ if(i===undefined)return
+ const v=$('.viewer')
+ const end=v.scrollWidth-v.clientWidth
+ v.scrollLeft=i===stops.length-1?end:Math.min(end-3,stops[i].r[0]*v.scrollWidth-v.clientWidth/2)
+ syncBook()
+}
+function storyArchive(){
+ sheet('<h2>追光档案</h2>'+D.stories.map((s,i)=>`<button class="row" onclick="story(${i})"><img src="assets/history/${s.img}.jpg" alt="" width="64" height="44" style="object-fit:cover;border-radius:9px">${s.title}${icon(5)}</button>`).join(''))
+}
+function story(i){
+ const s=D.stories[i]
+ sheet(`<img class="cover" src="assets/history/${s.img}.jpg"><small>追光档案 / ${s.year}</small><h2>${s.title}</h2><p>${D.cats.find(c=>c.id===s.cat).story}</p>${D.nodes.filter(n=>n.y===s.year).map(n=>'<p>'+n.t+'</p>').join('')}<button class="row" onclick="storyArchive()">‹ 返回追光档案</button>`)
 }
 function contents(){sheet('<h2>长卷目录</h2>'+chapters.map((c,i)=>`<button class="row" onclick="jump(${i})">${c.no} · ${c.title}${icon(5)}</button>`).join(''))}
-function detail(i){if(i===campus)return visitCampus();read.add(i);syncBook();sheet(`<small>地标 ${i+1} / 32 · ${stops[i].seg}</small><h2>${stops[i].name}</h2><p>${stops[i].t}</p><button class="primary" onclick="modal.close()">继续阅读 →</button>`)}
+function detail(i){showStory(i);if(i===campus)return visitCampus();read.add(i);layoutLandmarks();sheet(`<small>地标 ${i+1} / 32 · ${stops[i].seg}</small><h2>${stops[i].name}</h2><p>${stops[i].t}</p><button class="primary" onclick="modal.close()">继续阅读 →</button>`)}
 const campus=stops.findIndex(p=>p.id==='hust')
 const guided=true
 let lastVisible=false, dismissed=false
